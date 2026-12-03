@@ -68,22 +68,21 @@
         </activity>
 
         <!-- USB: lets Android treat YK Manager as the app for a plugged-in YubiKey
+             (an alias of the main screen, as Yubico Authenticator does, so Android opens it
+             directly with no hand-off activity that background-launch rules could block)
              ("Always open YK Manager when YubiKey is connected"). Settings > USB can
              turn this off (AppSettings.syncUsbAttachHandler). -->
-        <activity
-            android:name=".UsbAttachActivity"
-            android:exported="true"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay">
+        <activity-alias
+            android:name=".UsbAttach"
+            android:targetActivity=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
             </intent-filter>
             <meta-data
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/yubikey_usb_filter" />
-        </activity>
+        </activity-alias>
 
         <!-- NDEF text records (text mode / static password) when the tap action is
              "copy" or "show" the OTP. Disabled by default; AppSettings.syncNfcTextHandler()

@@ -97,6 +97,12 @@ class AppSettings(context: Context) {
             runCatching { pm.setComponentEnabledSetting(cn, state, PackageManager.DONT_KILL_APP) }
     }
 
+    /** Whether the USB-attach entry point is currently enabled in the package manager. */
+    fun usbAttachComponentEnabled(): Boolean {
+        val st = appContext.packageManager.getComponentEnabledSetting(ComponentName(appContext, USB_ATTACH_ACTIVITY))
+        return st == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT || st == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+    }
+
     init { syncNfcTextHandler(); syncUsbAttachHandler() }
 
     fun setCopyOnShow(v: Boolean) {
@@ -120,8 +126,8 @@ class AppSettings(context: Context) {
     companion object {
         /** Activity alias in the manifest that receives NDEF text-record taps. */
         const val NFC_TEXT_ALIAS = "net.skorchin.ykmanager.NdefTextTap"
-        /** Activity that receives USB_DEVICE_ATTACHED for YubiKeys. */
-        const val USB_ATTACH_ACTIVITY = "net.skorchin.ykmanager.UsbAttachActivity"
+        /** Activity alias of the main screen that receives USB_DEVICE_ATTACHED for YubiKeys. */
+        const val USB_ATTACH_ACTIVITY = "net.skorchin.ykmanager.UsbAttach"
         private const val KEY_OPEN_ON_USB = "open_on_usb_attach"
         private const val KEY_NFC_TAP = "nfc_tap_action"
         private const val KEY_COPY_ON_SHOW = "nfc_copy_on_show"

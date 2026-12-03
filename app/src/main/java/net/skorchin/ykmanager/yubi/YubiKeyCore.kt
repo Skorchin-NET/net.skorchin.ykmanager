@@ -222,16 +222,6 @@ class YubiKeyCore(app: Application) {
         }
     }
 
-    /**
-     * Make sure a YubiKey that is plugged in right now is actually being used. Called
-     * whenever the main screen comes to the front (including when Android opens the app
-     * because a key was connected).
-     *
-     * Android sends its "device attached" broadcast before it grants USB access to the
-     * default app, so YubiKit can see the key without access, ask for it, and never hear
-     * back. A key plugged in during a passkey prompt is also deliberately left unread.
-     * In both cases the key sits there unused until it is unplugged; this picks it up.
-     */
     // ------------------------------------------------------------------
     // USB diagnostics (Settings > USB > USB status)
     // ------------------------------------------------------------------
@@ -271,6 +261,55 @@ class YubiKeyCore(app: Application) {
         appendLine("Recent USB events:")
         synchronized(usbEvents) { if (usbEvents.isEmpty()) appendLine("  (none)") else usbEvents.forEach { appendLine("  $it") } }
     }.trimEnd()
+
+    /** One-line description of a USB device for the event log (IDs only, no key data). */
+    private fun describeUsb(d: android.hardware.usb.UsbDevice?): String {
+        if (d == null) return "no device in the intent"
+        val access = runCatching { usbManager?.hasPermission(d) }.getOrNull()
+        val listed = runCatching { usbManager?.deviceList?.values?.any { it.deviceName == d.deviceName } }.getOrNull()
+        return "%04x:%04x, %d interfaces, access %s, listed by Android %s".format(
+            d.vendorId, d.productId, d.interfaceCount,
+            when (access) { true -> "granted"; false -> "NOT granted"; null -> "unknown" },
+            when (listed) { true -> "yes"; false -> "NO"; null -> "unknown" })
+    }
+
+    private val usbWatch = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Log, now and shortly after, whether Android still lists the key (shows drops right after plug-in). */
+    private fun watchAfterAttach(d: android.hardware.usb.UsbDevice?) {
+        if (d == null) return
+        for (delay in longArrayOf(1_000, 3_000)) usbWatch.postDelayed({
+            val listed = runCatching { usbManager?.deviceList?.values?.any { it.deviceName == d.deviceName } }.getOrNull()
+            usbLog("${delay / 1000} s after plug-in: Android ${if (listed == true) "still lists the key" else "no longer lists the key"}, handed to the app: ${usbDevice != null}")
+            if (listed == true) rescanUsb()
+        }, delay)
+    }
+
+    /** Android opened the app for a plugged-in key: record what it delivered and make sure the key gets used. */
+    fun onUsbAttachIntent(d: android.hardware.usb.UsbDevice?) {
+        usbLog("opened by Android for a plugged-in key: ${describeUsb(d)}")
+        rescanUsb()
+        watchAfterAttach(d)
+    }
+
+    init {
+        // System attach/detach broadcasts, logged so USB status shows exactly when Android connects and drops the key.
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+                val d = androidx.core.content.IntentCompat.getParcelableExtra(i, android.hardware.usb.UsbManager.EXTRA_DEVICE, android.hardware.usb.UsbDevice::class.java)
+                when (i.action) {
+                    android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED -> { usbLog("Android: device attached ${describeUsb(d)}"); watchAfterAttach(d) }
+                    android.hardware.usb.UsbManager.ACTION_USB_DEVICE_DETACHED -> usbLog("Android: device detached " + (d?.let { "%04x:%04x".format(it.vendorId, it.productId) } ?: ""))
+                }
+            }
+        }
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED)
+            addAction(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_DETACHED)
+        }
+        runCatching { androidx.core.content.ContextCompat.registerReceiver(app, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED) }
+            .onFailure { usbLog("could not watch USB attach/detach: ${it.javaClass.simpleName}") }
+    }
 
     /** Restart USB discovery: YubiKit lists attached keys again and asks for access if it is missing. */
     fun reconnectUsb() {
@@ -313,6 +352,16 @@ class YubiKeyCore(app: Application) {
         usbManager?.deviceList?.values?.any { it.vendorId == YUBICO_VENDOR_ID }
     }.getOrNull() == true
 
+    /**
+     * Make sure a YubiKey that is plugged in right now is actually being used. Called
+     * whenever the main screen comes to the front (including when Android opens the app
+     * because a key was connected).
+     *
+     * Android sends its "device attached" broadcast before it grants USB access to the
+     * default app, so YubiKit can see the key without access, ask for it, and never hear
+     * back. A key plugged in during a passkey prompt is also deliberately left unread.
+     * In both cases the key sits there unused until it is unplugged; this picks it up.
+     */
     fun rescanUsb() {
         if (net.skorchin.ykmanager.passkey.PasskeyPromptState.active) return
         val um = usbManager ?: return
