@@ -81,12 +81,40 @@ class FidoFeature(private val core: YubiKeyCore) {
     private val _state = MutableStateFlow(FidoState())
     val state: StateFlow<FidoState> = _state.asStateFlow()
 
-    /** PIN remembered for this app session once the user unlocks passkeys. */
-    private var rememberedPin: CharArray? = null
+    /**
+     * PIN typed in to unlock passkeys, kept in memory only (never stored) while the same YubiKey
+     * is in use. It is bound to that key's serial on first use and dropped as soon as a different
+     * key shows up, so it is never tried on another key (each wrong try costs one of 8 PIN retries).
+     */
+    private var enteredPin: CharArray? = null
+    /** Serial of the key [enteredPin] belongs to; null until it has been used on a key with a serial. */
+    private var pinSerial: Int? = null
+
+    private var rememberedPin: CharArray?
+        get() {
+            val pin = enteredPin ?: return null
+            val now = core.keyInfo.value?.serial
+            if (pinSerial != null && now != null && now != pinSerial) {
+                forgetPin()
+                core.usbLog("FIDO: a different YubiKey is connected; the PIN typed for the previous key was forgotten")
+                return null
+            }
+            return pin
+        }
+        set(v) { forgetPin(); enteredPin = v }
+
+    private fun forgetPin() {
+        enteredPin?.fill('\u0000')
+        enteredPin = null
+        pinSerial = null
+    }
+
+    /** The PIN worked on the key that is connected now: tie it to that key. */
+    private fun bindPin() { if (pinSerial == null) pinSerial = core.keyInfo.value?.serial }
 
     fun clear() {
         _state.value = FidoState()
-        rememberedPin = null
+        forgetPin()
     }
 
     private fun protocol(info: Ctap2Session.InfoData): PinUvAuthProtocol =
@@ -111,6 +139,7 @@ class FidoFeature(private val core: YubiKeyCore) {
                 "PIN length ${pin?.size ?: 0}, list supported $cmSupported")
             if (pin != null && pinSet && cmSupported) {
                 runCatching { enumerate(s, info, pin) }.onSuccess {
+                    bindPin()
                     passkeys = it.first; existing = it.second
                     core.usbLog("passkeys listed over $via: ${it.second}")
                 }.onFailure { e ->
@@ -125,7 +154,7 @@ class FidoFeature(private val core: YubiKeyCore) {
                     maxName = runCatching { be.sensorInfo.maxTemplateFriendlyName }.getOrDefault(15)
                     be.enumerateEnrollments().map { (id, name) -> Fingerprint(id, name ?: "(unnamed)") }
                         .sortedBy { it.name }
-                }.onSuccess { fingerprints = it }
+                }.onSuccess { fingerprints = it; bindPin() }
             }
             FidoState(
                 loaded = true,
@@ -415,7 +444,7 @@ class FidoFeature(private val core: YubiKeyCore) {
                     throw UserFacingException("Could not change PIN (${KeyErrors.ctap(e)}).")
                 }
             }
-            if (rememberedPin != null) rememberedPin = newPin
+            if (rememberedPin != null) { rememberedPin = newPin; bindPin() }
             core.toast("FIDO2 PIN changed")
         }
     }
