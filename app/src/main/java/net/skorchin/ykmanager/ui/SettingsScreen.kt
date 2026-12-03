@@ -25,6 +25,12 @@ import net.skorchin.ykmanager.yubi.OtpOutputSettings
 import net.skorchin.ykmanager.yubi.OtpPacing
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.FontFamily
+import kotlinx.coroutines.delay
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -64,6 +70,7 @@ fun SettingsScreen(vm: AppViewModel) {
                 }
             }) { Text("Open App info") }
         }
+        UsbStatusCard(vm)
         SectionTitle("NFC tap")
         SectionCard {
             Text(
@@ -204,6 +211,32 @@ private fun CheckRow(label: String, checked: Boolean, help: String? = null, onCh
             help?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+/** Live view of what Android reports on USB and what the app did with it, for troubleshooting. */
+@Composable
+private fun UsbStatusCard(vm: AppViewModel) {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf(vm.core.usbStatusText()) }
+    LaunchedEffect(Unit) {
+        while (true) { text = vm.core.usbStatusText(); delay(1000) }
+    }
+    SectionTitle("USB status")
+    SectionCard {
+        Hint("Updates every second. With the YubiKey plugged in, a Yubico device with access granted should be listed.")
+        Spacer(Modifier.height(8.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+        Spacer(Modifier.height(8.dp))
+        Row {
+            OutlinedButton(onClick = { vm.core.reconnectUsb() }) { Text("Reconnect USB") }
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(onClick = {
+                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("YK Manager USB status", vm.core.usbStatusText()))
+                vm.core.toast("USB status copied")
+            }) { Text("Copy") }
         }
     }
 }
