@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
     private fun handleUsbIntent(intent: Intent?) {
         if (intent?.action != UsbManager.ACTION_USB_DEVICE_ATTACHED) return
         intent.action = null // handle once
-        vm.core.usbLog("opened by Android for a plugged-in key")
+        vm.core.onUsbAttachIntent(IntentCompat.getParcelableExtra(intent, UsbManager.EXTRA_DEVICE, android.hardware.usb.UsbDevice::class.java))
         if (net.skorchin.ykmanager.passkey.PasskeyPromptState.active) moveTaskToBack(true)
     }
 
