@@ -4,11 +4,14 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+## v2.45 (versionCode 62)
+
 - Easier to find your way: the menu groups everyday screens (Authenticator codes, Passkeys, Fingerprints) above an Advanced section (Smart card, OpenPGP, OTP slots, Interfaces, Batch setup, Key report), with a one-line explanation under each. Screens the connected key doesn't support stay listed, greyed out with the reason.
 - A status line under the title always shows which YubiKey is connected (name and serial), over USB or NFC, and whether it is ready. Switching keys shows "Switched to …".
 - The NFC prompt is now a bottom sheet that says why a tap is needed, where to hold the key, and offers "Try USB again" when a key is plugged in.
 - PIN, PUK and password tries are shown as "N of M tries left" with a bar, turn red at three or fewer with what happens at zero, and the passkey PIN dialog warns before the last tries.
 - New Help & troubleshooting page with the live USB status, the phone settings that block YubiKeys (Auto Blocker, Block USB connections while locked, Advanced Protection) and NFC tips; Settings keeps only preferences.
+- USB status now records each attempt to read the key (smart card, OTP, FIDO, management) with its timing and any error, the key's USB interfaces, and the firmware of the last key read.
 
 - Passkeys: the FIDO2 PIN you type is kept in memory only for the YubiKey it was entered on (it is never stored). Swapping to a different key, including unplugging one and plugging in another, now forgets it, so it is never tried on the wrong key, where each wrong try costs one of the key's 8 PIN retries.
 
