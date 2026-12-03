@@ -56,7 +56,8 @@ fun PasskeysScreen(vm: AppViewModel) {
             InfoRow("Versions", st.versions.joinToString())
             st.aaguid?.let { InfoRow("AAGUID", it) }
             InfoRow("PIN", if (st.pinSet) "set" else "not set")
-            st.pinRetries?.let { InfoRow("PIN retries left", it.toString()) }
+            RetriesMeter("FIDO2 PIN", st.pinRetries, 8,
+                "passkeys can't be used until FIDO is reset, which deletes every passkey on the key.")
             InfoRow("Min PIN length", st.minPinLength.toString())
             st.alwaysUv?.let { InfoRow("Always require UV", if (it) "on" else "off") }
             st.existingCount?.let { InfoRow("Passkeys stored", it.toString()) }
@@ -138,7 +139,7 @@ fun PasskeysScreen(vm: AppViewModel) {
 
         FidoDialog.UNLOCK -> FormDialog(
             "Unlock passkeys",
-            listOf(Field.Text("pin", "FIDO2 PIN", secret = true, pin = true)),
+            listOf(Field.Text("pin", "FIDO2 PIN", secret = true, pin = true, supporting = retriesWarning(st.pinRetries))),
             "Unlock", onDismiss = { dialog = null },
         ) { v -> vm.fido.unlock(v.chars("pin")); null }
 
@@ -239,9 +240,9 @@ fun OpenPgpScreen(vm: AppViewModel) {
             SectionTitle("OpenPGP application")
             Spacer(Modifier.height(4.dp))
             st.version?.let { InfoRow("Version", it.toString()) }
-            InfoRow("PIN attempts", listOf(
-                "user ${st.userAttempts ?: "?"}", "reset ${st.resetAttempts ?: "?"}", "admin ${st.adminAttempts ?: "?"}"
-            ).joinToString(", "))
+            RetriesMeter("User PIN", st.userAttempts, null, "the user PIN is blocked; unblock it with the admin PIN or reset code.")
+            if ((st.resetAttempts ?: 0) > 0) RetriesMeter("Reset code", st.resetAttempts, null, "the reset code is blocked.")
+            RetriesMeter("Admin PIN", st.adminAttempts, null, "OpenPGP can only be recovered by resetting it, which deletes its keys.")
             st.signatureCounter?.let { InfoRow("Signatures made", it.toString()) }
             st.signaturePinPolicy?.let { InfoRow("Signature PIN", if (it == "once") "once per session" else "every signature") }
             Spacer(Modifier.height(8.dp))

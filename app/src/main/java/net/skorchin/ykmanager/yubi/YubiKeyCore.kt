@@ -233,7 +233,7 @@ class YubiKeyCore(app: Application) {
         val t = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
         synchronized(usbEvents) {
             usbEvents.addLast("$t  $msg")
-            while (usbEvents.size > 30) usbEvents.removeFirst()
+            while (usbEvents.size > 50) usbEvents.removeFirst()
         }
     }
 
@@ -251,6 +251,15 @@ class YubiKeyCore(app: Application) {
             appendLine("Device %04x:%04x%s, %d interfaces, access %s".format(
                 d.vendorId, d.productId, if (yubico) " (Yubico)" else "", d.interfaceCount,
                 when (access) { true -> "granted"; false -> "NOT granted"; null -> "unknown" }))
+            runCatching {
+                appendLine("  interfaces: " + (0 until d.interfaceCount).joinToString(", ") { i ->
+                    val f = d.getInterface(i)
+                    "#${f.id} class %02x/%02x, %d endpoints".format(f.interfaceClass, f.interfaceSubclass, f.endpointCount)
+                })
+            }
+        }
+        _keyInfo.value?.let { k ->
+            appendLine("Last key read: ${k.name}, firmware ${k.deviceInfo?.version ?: k.otpVersion ?: "?"}, over ${k.transport}")
         }
         appendLine("Discovery running: $usbStarted")
         val u = usbDevice
@@ -653,6 +662,34 @@ class YubiKeyCore(app: Application) {
         }
     }
 
+    /** A Yubico device is attached on USB (opened or not). */
+    val usbKeyPresent: Boolean get() = yubiKeyPluggedIn()
+
+    /**
+     * From the tap prompt: try the waiting action over USB once more (reconnecting first). If the
+     * key still isn't handed over within a few seconds, the tap prompt comes back.
+     */
+    fun retryOnUsb() {
+        val job = pending ?: return
+        usbLog("action \"${job.first}\": retrying over USB from the tap prompt")
+        _tapPrompt.value = null
+        val ready = usbDevice
+        if (ready != null) {
+            pending = null
+            run(job.first, action = job.second)
+            return
+        }
+        onNextUsbAttach = job
+        reconnectUsb()
+        scope.launch {
+            delay(USB_CONNECT_TIMEOUT_MS)
+            if (onNextUsbAttach === job) {
+                onNextUsbAttach = null
+                askForTap(job, "The YubiKey still isn't available over USB.")
+            }
+        }
+    }
+
     fun cancelPrompt() {
         pending = null
         onNextUsbAttach = null
@@ -695,11 +732,30 @@ class YubiKeyCore(app: Application) {
             usbLog("a different YubiKey is connected")
             onKeyChanged?.invoke()
         }
+        val switched = previous != null && info.serial != null && previous != info.serial
         if (info.serial != null) lastSerial = info.serial
         _keyInfo.value = info
+        if (switched) toast("Switched to ${info.name} (serial ${info.serial})")
         screenRefresher?.let { r ->
             if (device is NfcYubiKeyDevice || !guardScreen) r(device) // failures handled by the caller
             else runGuarded("read data") { r(device) }
+        }
+    }
+
+    /**
+     * One way of reading the key's details. Over USB the outcome and timing go into the USB
+     * status log, so a key that is handed over but can't be read shows which interface failed and why.
+     */
+    private suspend fun <T> readStep(usb: UsbYubiKeyDevice?, label: String, block: suspend () -> T): T? {
+        val start = android.os.SystemClock.elapsedRealtime()
+        return try {
+            block().also { if (usb != null) usbLog("read via $label: ok (${android.os.SystemClock.elapsedRealtime() - start} ms)") }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            if (usb != null) usbLog("read via $label failed after ${android.os.SystemClock.elapsedRealtime() - start} ms: " +
+                "${e.javaClass.simpleName}: ${describe(e)}")
+            null
         }
     }
 
@@ -713,25 +769,25 @@ class YubiKeyCore(app: Application) {
         // Management application. Try the richest interface first.
         var deviceInfo: DeviceInfo? = null
         if (device.supportsConnection(SmartCardConnection::class.java)) {
-            deviceInfo = runCatching {
+            deviceInfo = readStep(usb, "smart card (CCID)") {
                 connect(device, SmartCardConnection::class.java) { DeviceUtil.readInfo(it, pid) }
-            }.getOrNull()
+            }
         }
         if (deviceInfo == null && usb != null && usb.supportsConnection(OtpConnection::class.java)) {
-            deviceInfo = runCatching {
+            deviceInfo = readStep(usb, "OTP (keyboard HID)") {
                 withContext(Dispatchers.IO) {
                     val c = usb.openConnection(OtpConnection::class.java)
                     try { DeviceUtil.readInfo(c, pid) } finally { runCatching { c.close() } }
                 }
-            }.getOrNull()
+            }
         }
         if (deviceInfo == null && device.supportsConnection(FidoConnection::class.java)) {
-            deviceInfo = runCatching {
+            deviceInfo = readStep(usb, "FIDO (HID)") {
                 connect(device, FidoConnection::class.java) { DeviceUtil.readInfo(it, pid) }
-            }.getOrNull()
+            }
         }
         if (deviceInfo == null) {
-            deviceInfo = runCatching { management(device) { it.deviceInfo } }.getOrNull()
+            deviceInfo = readStep(usb, "management") { management(device) { it.deviceInfo } }
         }
 
         val otpCapable = deviceInfo?.let { d ->

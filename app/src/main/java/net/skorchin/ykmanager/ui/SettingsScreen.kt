@@ -71,16 +71,11 @@ fun SettingsScreen(vm: AppViewModel) {
             }) { Text("Open App info") }
         }
         SectionCard {
-            Text("Key drops off USB when the screen locks?", style = MaterialTheme.typography.labelLarge)
-            Hint(
-                "Samsung phones (Block USB connections while locked, on by default) and Android's Advanced Protection " +
-                    "cut USB keyboard-type devices, which a YubiKey is, when the screen locks. The key then stays off " +
-                    "until it is plugged in again. YK Manager keeps the screen on while a key is plugged in and the app " +
-                    "is open. To stop the drops entirely: Settings → Security and privacy → More security settings → " +
-                    "Block USB connections while locked (turning it off lowers protection against USB attacks on a locked phone)."
-            )
+            Text("USB or NFC not working?", style = MaterialTheme.typography.labelLarge)
+            Hint("Live USB status, phone settings that block YubiKeys, and NFC tips are in Help & troubleshooting.")
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { vm.navigate(net.skorchin.ykmanager.yubi.Screen.TROUBLESHOOTING) }) { Text("Open Help & troubleshooting") }
         }
-        UsbStatusCard(vm)
         SectionTitle("NFC tap")
         SectionCard {
             Text(
@@ -227,7 +222,7 @@ private fun CheckRow(label: String, checked: Boolean, help: String? = null, onCh
 
 /** Live view of what Android reports on USB and what the app did with it, for troubleshooting. */
 @Composable
-private fun UsbStatusCard(vm: AppViewModel) {
+internal fun UsbStatusCard(vm: AppViewModel) {
     val context = LocalContext.current
     fun snapshot() = "Open on plug-in: ${if (vm.settings.openOnUsb.value) "on" else "OFF"} " +
         "(entry point ${if (vm.settings.usbAttachComponentEnabled()) "enabled" else "disabled"})\n" + vm.core.usbStatusText()

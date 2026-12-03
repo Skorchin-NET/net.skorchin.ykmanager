@@ -468,3 +468,46 @@ fun requireMatch(values: FormValues, a: String, b: String, minLen: Int = 1): Str
         else -> null
     }
 }
+
+/**
+ * Tries left for a PIN, PUK or password, with a bar when the total is known. Turns red and
+ * explains what happens at zero when three or fewer are left.
+ */
+@Composable
+fun RetriesMeter(label: String, left: Int?, total: Int?, atZero: String) {
+    if (left == null) return
+    val low = left <= 3
+    val color = if (low) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(
+                if (total != null) "$left of $total tries left" else "$left tries left",
+                style = MaterialTheme.typography.bodyMedium, color = color,
+            )
+        }
+        if (total != null && total > 0) {
+            Spacer(Modifier.height(4.dp))
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { (left.toFloat() / total).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth(),
+                color = color,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            )
+        }
+        if (low) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (left == 0) "No tries left. $atZero" else "Only $left ${if (left == 1) "try" else "tries"} left. At zero: $atZero",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+/** Supporting text for a PIN entry field that warns when few tries are left. */
+fun retriesWarning(left: Int?): String? = when {
+    left == null || left > 3 -> null
+    left == 1 -> "Last try. A wrong PIN now blocks it."
+    else -> "$left tries left. Check the PIN before you submit."
+}
