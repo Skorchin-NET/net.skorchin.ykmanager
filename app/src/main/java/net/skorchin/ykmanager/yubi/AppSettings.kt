@@ -74,7 +74,30 @@ class AppSettings(context: Context) {
             runCatching { pm.setComponentEnabledSetting(cn, state, PackageManager.DONT_KILL_APP) }
     }
 
-    init { syncNfcTextHandler() }
+    private val _openOnUsb = MutableStateFlow(prefs.getBoolean(KEY_OPEN_ON_USB, true))
+    /**
+     * Register YK Manager as an app for a plugged-in YubiKey, so Android offers to open it
+     * (with "Always open YK Manager when YubiKey is connected"). On by default.
+     */
+    val openOnUsb: StateFlow<Boolean> = _openOnUsb.asStateFlow()
+
+    fun setOpenOnUsb(v: Boolean) {
+        _openOnUsb.value = v
+        prefs.edit { putBoolean(KEY_OPEN_ON_USB, v) }
+        syncUsbAttachHandler()
+    }
+
+    /** Enable or disable the USB-attach activity to match [openOnUsb]. */
+    fun syncUsbAttachHandler() {
+        val state = if (_openOnUsb.value) PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        val pm = appContext.packageManager
+        val cn = ComponentName(appContext, USB_ATTACH_ACTIVITY)
+        if (pm.getComponentEnabledSetting(cn) != state)
+            runCatching { pm.setComponentEnabledSetting(cn, state, PackageManager.DONT_KILL_APP) }
+    }
+
+    init { syncNfcTextHandler(); syncUsbAttachHandler() }
 
     fun setCopyOnShow(v: Boolean) {
         _copyOnShow.value = v
@@ -97,6 +120,9 @@ class AppSettings(context: Context) {
     companion object {
         /** Activity alias in the manifest that receives NDEF text-record taps. */
         const val NFC_TEXT_ALIAS = "net.skorchin.ykmanager.NdefTextTap"
+        /** Activity that receives USB_DEVICE_ATTACHED for YubiKeys. */
+        const val USB_ATTACH_ACTIVITY = "net.skorchin.ykmanager.UsbAttachActivity"
+        private const val KEY_OPEN_ON_USB = "open_on_usb_attach"
         private const val KEY_NFC_TAP = "nfc_tap_action"
         private const val KEY_COPY_ON_SHOW = "nfc_copy_on_show"
         private const val KEY_OTP_OUTPUT = "otp_output_settings"

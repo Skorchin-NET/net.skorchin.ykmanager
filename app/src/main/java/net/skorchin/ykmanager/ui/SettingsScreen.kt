@@ -24,6 +24,10 @@ import net.skorchin.ykmanager.yubi.NfcTapAction
 import net.skorchin.ykmanager.yubi.OtpOutputSettings
 import net.skorchin.ykmanager.yubi.OtpPacing
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 
 @Composable
 fun SettingsScreen(vm: AppViewModel) {
@@ -31,8 +35,35 @@ fun SettingsScreen(vm: AppViewModel) {
     val copyOnShow by vm.settings.copyOnShow.collectAsStateWithLifecycle()
     val nfcAvailable by vm.core.nfcAvailable.collectAsStateWithLifecycle()
     val out by vm.settings.otpOutput.collectAsStateWithLifecycle()
+    val openOnUsb by vm.settings.openOnUsb.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     ScreenColumn {
+        SectionTitle("USB")
+        SectionCard {
+            CheckRow(
+                "Open YK Manager when a YubiKey is plugged in",
+                openOnUsb,
+                "Android asks which app to open for the key. Tick \"Always open YK Manager when YubiKey is " +
+                    "connected\" and tap OK to make YK Manager the default: it then opens straight away, " +
+                    "with USB access granted, every time a YubiKey is connected.",
+            ) { vm.settings.setOpenOnUsb(it) }
+            Spacer(Modifier.height(8.dp))
+            Hint(
+                "If another app (for example Yubico Authenticator) was chosen as the default, or you want to " +
+                    "be asked again, clear the default: App info → Open by default → Clear default preferences, " +
+                    "then plug the key in again."
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }) { Text("Open App info") }
+        }
         SectionTitle("NFC tap")
         SectionCard {
             Text(

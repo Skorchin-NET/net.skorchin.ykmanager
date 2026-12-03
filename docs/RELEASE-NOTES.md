@@ -4,6 +4,9 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- USB: YK Manager now registers for YubiKeys (Yubico vendor ID 0x1050), so plugging one in offers "Always open YK Manager when YubiKey is connected". Choosing it makes YK Manager the default and grants USB access without a separate prompt. A plugged-in key does not interrupt a passkey prompt.
+- Settings → USB: turn "Open YK Manager when a YubiKey is plugged in" on or off, with a shortcut to App info for clearing another app's default.
+
 ## v2.43 (versionCode 48)
 
 - Accounts → QR from image now reads the picture with Google's ML Kit barcode reader (via Play
