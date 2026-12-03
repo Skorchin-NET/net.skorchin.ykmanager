@@ -681,13 +681,21 @@ class YubiKeyCore(app: Application) {
         }
     }
 
+    /** Serial of the last YubiKey read, kept across unplugging so a key swap is noticed. */
+    @Volatile private var lastSerial: Int? = null
+
     private suspend fun refreshAll(device: YubiKeyDevice, guardScreen: Boolean = true) {
         val old = _keyInfo.value
         val info = readKeyInfo(device)
         if (info.deviceInfo == null && info.otpState == null) throw java.io.IOException("The YubiKey could not be read")
-        if (old?.serial != null && info.serial != null && old.serial != info.serial) {
+        // Compare with the last key seen, not only the current one: unplugging clears the current key
+        // info, and a different key plugged in afterwards must still count as a change.
+        val previous = old?.serial ?: lastSerial
+        if (previous != null && info.serial != null && previous != info.serial) {
+            usbLog("a different YubiKey is connected")
             onKeyChanged?.invoke()
         }
+        if (info.serial != null) lastSerial = info.serial
         _keyInfo.value = info
         screenRefresher?.let { r ->
             if (device is NfcYubiKeyDevice || !guardScreen) r(device) // failures handled by the caller

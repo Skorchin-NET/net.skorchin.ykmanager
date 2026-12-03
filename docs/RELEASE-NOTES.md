@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Passkeys: the FIDO2 PIN you type is kept in memory only for the YubiKey it was entered on (it is never stored). Swapping to a different key, including unplugging one and plugging in another, now forgets it, so it is never tried on the wrong key, where each wrong try costs one of the key's 8 PIN retries.
+
 ## v2.44 (versionCode 58)
 
 - USB: YK Manager now registers for YubiKeys (Yubico vendor ID 0x1050), so plugging one in offers "Always open YK Manager when YubiKey is connected". Choosing it makes YK Manager the default and grants USB access without a separate prompt. Android opens the main screen directly (as Yubico Authenticator does), and a plugged-in key does not interrupt a passkey prompt.
