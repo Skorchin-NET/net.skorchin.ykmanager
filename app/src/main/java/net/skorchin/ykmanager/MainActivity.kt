@@ -76,6 +76,9 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.core.startNfcDiscovery(this)
+        // Pick up a YubiKey that is already plugged in (for example when Android just opened
+        // the app because the key was connected) if USB discovery has not reported it.
+        vm.core.rescanUsb()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

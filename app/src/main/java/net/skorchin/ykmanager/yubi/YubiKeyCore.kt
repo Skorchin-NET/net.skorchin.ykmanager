@@ -117,6 +117,7 @@ typealias DeviceAction = suspend (YubiKeyDevice) -> Unit
 class YubiKeyCore(app: Application) {
 
     private val yubiKit = YubiKitManager(app)
+    private val usbManager = app.getSystemService(android.hardware.usb.UsbManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
     private var usbDevice: UsbYubiKeyDevice? = null
@@ -213,6 +214,43 @@ class YubiKeyCore(app: Application) {
             }
         }
     }
+
+    /**
+     * Make sure a YubiKey that is plugged in right now is actually being used. Called
+     * whenever the main screen comes to the front (including when Android opens the app
+     * because a key was connected).
+     *
+     * Android sends its "device attached" broadcast before it grants USB access to the
+     * default app, so YubiKit can see the key without access, ask for it, and never hear
+     * back. A key plugged in during a passkey prompt is also deliberately left unread.
+     * In both cases the key sits there unused until it is unplugged; this picks it up.
+     */
+    fun rescanUsb() {
+        if (net.skorchin.ykmanager.passkey.PasskeyPromptState.active) return
+        val um = usbManager ?: return
+        val key = runCatching { um.deviceList.values.firstOrNull { it.vendorId == YUBICO_VENDOR_ID } }.getOrNull() ?: return
+        // Only act once Android has granted access; if it has not (the user declined, or the prompt
+        // is still open) leave it to YubiKit, so the permission prompt does not reappear on every resume.
+        if (!um.hasPermission(key)) return
+        val device = usbDevice
+        when {
+            !usbStarted -> startUsbDiscovery()
+            device == null -> {
+                // Restarting discovery makes YubiKit list attached devices again and see the granted access.
+                runCatching { yubiKit.stopUsbDiscovery() }
+                usbStarted = false
+                startUsbDiscovery()
+            }
+            // Attached during a passkey prompt (or the first read failed): read it once now.
+            _keyInfo.value == null && !_busy.value && rescanReadFor !== device -> {
+                rescanReadFor = device
+                launchJob(device) { runGuarded("read the YubiKey") { refreshAll(device) } }
+            }
+        }
+    }
+
+    /** The USB device [rescanUsb] last re-read, so a failing read is not retried on every resume. */
+    private var rescanReadFor: UsbYubiKeyDevice? = null
 
     /** True while this activity holds NFC reader mode (taps come to the app, not to the system). */
     @Volatile private var nfcArmed = false
@@ -617,6 +655,9 @@ class YubiKeyCore(app: Application) {
     fun showTouchPrompt(show: Boolean) { _touchPrompt.value = show }
 
     companion object {
+        /** Yubico's USB vendor ID (0x1050); every YubiKey enumerates with it. */
+        const val YUBICO_VENDOR_ID = 0x1050
+
         fun describe(e: Throwable): String {
             val root = generateSequence(e) { it.cause }.last()
             val msg = (e.message?.takeIf { it.isNotBlank() } ?: root.message)
