@@ -82,8 +82,8 @@ object LegalText {
 
         "7. Privacy" to
             "The App does not collect or transmit any personal data. It keeps only local data on your device: the history " +
-            "of OTP slot configurations you program, the accounts you pin and, if you choose, a remembered OATH password " +
-            "key. Uninstalling the App removes it. Reports you print or share go only where you send them. See the Privacy " +
+            "of OTP slot configurations you program, the accounts you pin and, for each YubiKey whose OATH password you enter, a remembered " +
+            "password key (removable in Settings). Uninstalling the App removes it. Reports you print or share go only where you send them. See the Privacy " +
             "Policy on the store listing for details.",
 
         "8. Changes" to

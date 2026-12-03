@@ -13,13 +13,23 @@ import javax.crypto.spec.GCMParameterSpec
 import androidx.core.content.edit
 
 /**
- * Persists OATH access keys ("Remember on this phone"), keyed by the OATH
- * application's device ID. Keys are encrypted with an AES-GCM key that lives
+ * Persists OATH access keys, one per YubiKey, keyed by the OATH application's
+ * device ID (unique to each key's OATH application), with a display label
+ * such as "YubiKey 5C NFC (serial 12345678)". Keys are encrypted with an AES-GCM key that lives
  * in the Android Keystore, so the stored bytes are useless off the device.
  * Nothing here is backed up (allowBackup is false).
  */
 class AccessKeyStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("oath_access_keys", Context.MODE_PRIVATE)
+    private val labels = context.applicationContext.getSharedPreferences("oath_access_key_labels", Context.MODE_PRIVATE)
+
+    /** Device IDs with a remembered key, with their labels (the ID itself when no label is known). */
+    fun all(): List<Pair<String, String>> =
+        prefs.all.keys.map { it to (labels.getString(it, null) ?: "YubiKey (ID $it)") }.sortedBy { it.second.lowercase() }
+
+    fun setLabel(deviceId: String, label: String) {
+        if (prefs.contains(deviceId) && labels.getString(deviceId, null) != label) labels.edit { putString(deviceId, label) }
+    }
 
     fun get(deviceId: String): ByteArray? {
         val stored = prefs.getString(deviceId, null) ?: return null
@@ -37,20 +47,21 @@ class AccessKeyStore(context: Context) {
         }
     }
 
-    fun put(deviceId: String, key: ByteArray) {
+    /** Stores [key] for [deviceId]; returns false if it could not be saved. */
+    fun put(deviceId: String, key: ByteArray, label: String? = null): Boolean =
         runCatching {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, secretKey())
             val blob = cipher.iv + cipher.doFinal(key)
             prefs.edit { putString(deviceId, Base64.encodeToString(blob, Base64.NO_WRAP)) }
-        }.onFailure { Log.w(TAG, "Could not remember the OATH password", it) } // nosemgrep: mobsf.mobsfscan.kotlin.android.android_kotlin_logging
-    }
+            if (label != null) labels.edit { putString(deviceId, label) }
+        }.onFailure { Log.w(TAG, "Could not remember the OATH password", it) }.isSuccess // nosemgrep: mobsf.mobsfscan.kotlin.android.android_kotlin_logging
 
     fun contains(deviceId: String) = prefs.contains(deviceId)
 
-    fun remove(deviceId: String) { prefs.edit { remove(deviceId) } }
+    fun remove(deviceId: String) { prefs.edit { remove(deviceId) }; labels.edit { remove(deviceId) } }
 
-    fun clear() { prefs.edit { clear() } }
+    fun clear() { prefs.edit { clear() }; labels.edit { clear() } }
 
     private fun secretKey(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

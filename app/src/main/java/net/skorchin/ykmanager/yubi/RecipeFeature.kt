@@ -244,6 +244,7 @@ class RecipeFeature(
     private val otp: OtpFeature,
     private val mgmt: ManagementFeature,
     context: Context,
+    private val oath: OathFeature? = null,
 ) {
     private val store = RecipeStore(context)
 
@@ -492,7 +493,9 @@ class RecipeFeature(
                     core.smartCard(device) { c ->
                         val s = OathSession(c)
                         if (s.isAccessKeySet) throw UserFacingException("A password is already set; skipped")
-                        s.setAccessKey(s.deriveAccessKey(pw.toCharArray()))
+                        val key = s.deriveAccessKey(pw.toCharArray())
+                        s.setAccessKey(key)
+                        oath?.rememberNewPassword(s.deviceId, key)
                     }
                     "Password set" to null
                 }

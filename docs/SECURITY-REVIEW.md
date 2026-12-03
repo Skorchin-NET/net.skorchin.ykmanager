@@ -37,11 +37,11 @@ independent third-party audit or a penetration test.
 
 **Attack surface / components**
 - `MainActivity` is exported (launcher; NDEF intent filters for `my.yubico.com`). NFC tags arriving via intent are handled exactly like reader-mode taps; nothing from the tag is trusted beyond a bounds-checked NDEF parse.
-- `YubiKeyPasskeyService` is exported but protected by `android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE` (system-only). `PasskeyActivity` is not exported. No content providers or broadcast receivers.
+- `YubiKeyPasskeyService` is exported but protected by `android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE` (system-only). `PasskeyActivity` is not exported. No content providers or manifest broadcast receivers (a runtime, non-exported receiver only logs USB attach/detach for USB status).
 - Permissions: `NFC`, `CAMERA` (only the ZXing fallback scanner; the Google code scanner needs none), `INTERNET` (passkey provider only), `READ_USER_DICTIONARY` (declared because Chrome checks for it to detect a third-party passkey provider; the app never reads the dictionary).
 
 **Secrets and local data**
-- Remembered OATH passwords are stored as the protocol's derived key, encrypted with a 256-bit AES-GCM key held in the Android Keystore (`AccessKeyStore`); never the password itself. Removable via "Forget password", "Remove password", OATH reset, or uninstall.
+- OATH passwords are remembered automatically once entered, one entry per YubiKey keyed by the OATH device ID (with a display label: product name and serial). Each is stored as the protocol's derived key, encrypted with a 256-bit AES-GCM key held in the Android Keystore (`AccessKeyStore`); never the password itself. Removable per key or all at once in Settings → Remembered Accounts passwords, via "Forget password", "Remove password", OATH reset, or uninstall.
 - Slot programming secrets (Yubico OTP keys, static passwords, HMAC secrets) are sent to the key and discarded; only non-secret metadata is persisted.
 - No analytics, crash reporting, or logging of credential material. Release build is not debuggable.
 

@@ -51,7 +51,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val fido = FidoFeature(core)
     val pgp = OpenPgpFeature(core)
     val mgmt = ManagementFeature(core)
-    val recipes = RecipeFeature(core, otp, mgmt, app)
+    val recipes = RecipeFeature(core, otp, mgmt, app, oath)
     val settings = AppSettings(app)
 
     private val _screen = MutableStateFlow(Screen.HOME)
