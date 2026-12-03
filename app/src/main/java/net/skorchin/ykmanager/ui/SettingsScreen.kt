@@ -70,6 +70,16 @@ fun SettingsScreen(vm: AppViewModel) {
                 }
             }) { Text("Open App info") }
         }
+        SectionCard {
+            Text("Key drops off USB when the screen locks?", style = MaterialTheme.typography.labelLarge)
+            Hint(
+                "Samsung phones (Block USB connections while locked, on by default) and Android's Advanced Protection " +
+                    "cut USB keyboard-type devices, which a YubiKey is, when the screen locks. The key then stays off " +
+                    "until it is plugged in again. YK Manager keeps the screen on while a key is plugged in and the app " +
+                    "is open. To stop the drops entirely: Settings → Security and privacy → More security settings → " +
+                    "Block USB connections while locked (turning it off lowers protection against USB attacks on a locked phone)."
+            )
+        }
         UsbStatusCard(vm)
         SectionTitle("NFC tap")
         SectionCard {
