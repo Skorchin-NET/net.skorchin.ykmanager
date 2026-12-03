@@ -54,8 +54,17 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
     /** Derived access keys for this app session, keyed by device ID. Survives key removal. */
     private val accessKeys = mutableMapOf<String, ByteArray>()
 
-    /** Keys the user asked to remember on this phone (encrypted, persistent). */
+    /** Every key's password, remembered on this phone once entered (encrypted, persistent, per key). */
     private val store = AccessKeyStore(context)
+
+    private val _rememberedKeys = MutableStateFlow(store.all())
+    /** YubiKeys whose Accounts password is remembered on this phone: device ID to label. */
+    val rememberedKeys: StateFlow<List<Pair<String, String>>> = _rememberedKeys.asStateFlow()
+
+    /** Label for the key that is connected now, e.g. "YubiKey 5C NFC (serial 12345678)". */
+    private fun currentLabel(): String? = core.keyInfo.value?.let { k ->
+        k.name + (k.serial?.let { " (serial $it)" } ?: "")
+    }
 
     /** Pinned (favorite) accounts, as "deviceId/credentialIdHex". Stored on this phone only. */
     private val favPrefs = context.getSharedPreferences("oath_favorites", android.content.Context.MODE_PRIVATE)
@@ -93,11 +102,14 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
     private fun forgetKey(deviceId: String) {
         accessKeys.remove(deviceId)
         store.remove(deviceId)
+        _rememberedKeys.value = store.all()
     }
 
-    private fun rememberKey(deviceId: String, key: ByteArray, persist: Boolean) {
+    /** Remember [key] for this YubiKey, in memory and encrypted on this phone, so it is never asked for again. */
+    private fun rememberKey(deviceId: String, key: ByteArray) {
         accessKeys[deviceId] = key
-        if (persist) store.put(deviceId, key) else store.remove(deviceId)
+        if (!store.put(deviceId, key, currentLabel())) core.usbLog("could not save the Accounts password on this phone")
+        _rememberedKeys.value = store.all()
     }
 
     // HMAC-SHA1 is mandated by the YubiKey OATH protocol for the access-key challenge
@@ -131,7 +143,15 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
             val s = OathSession(conn)
             var locked = s.isLocked
             if (locked) {
-                knownKey(s.deviceId)?.let { k -> if (s.unlock(accessKey(k))) locked = false else forgetKey(s.deviceId) }
+                knownKey(s.deviceId)?.let { k ->
+                    if (s.unlock(accessKey(k))) {
+                        locked = false
+                        if (!store.contains(s.deviceId)) rememberKey(s.deviceId, k) // unlocked earlier this session
+                    } else forgetKey(s.deviceId)
+                }
+            }
+            if (store.contains(s.deviceId)) currentLabel()?.let { l ->
+                store.setLabel(s.deviceId, l); _rememberedKeys.value = store.all()
             }
             val entries = if (locked) emptyList() else s.calculateCodes()
                 .map { (cred, code) -> OathEntry(cred, code) }
@@ -150,15 +170,15 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
         }
     }
 
-    fun unlock(password: CharArray, remember: Boolean) {
+    fun unlock(password: CharArray) {
         core.run("unlock accounts") { device ->
             core.smartCard(device) { conn ->
                 val s = OathSession(conn)
                 val key = s.deriveAccessKey(password)
                 if (!s.unlock(accessKey(key))) throw UserFacingException("Wrong password")
-                rememberKey(s.deviceId, key, remember)
+                rememberKey(s.deviceId, key)
             }
-            core.toast(if (remember) "Unlocked and remembered on this phone" else "Unlocked")
+            core.toast("Unlocked. The password is remembered on this phone for this YubiKey.")
         }
     }
 
@@ -246,8 +266,7 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
                 }
                 val key = s.deriveAccessKey(new)
                 s.setAccessKey(key)
-                // Keep it remembered if the old one was.
-                rememberKey(s.deviceId, key, persist = store.contains(s.deviceId))
+                rememberKey(s.deviceId, key)
             }
             core.toast("Password set")
         }
@@ -271,6 +290,24 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
         _state.value.deviceId?.let { forgetKey(it) }
         _state.value = _state.value.copy(locked = _state.value.hasPassword, remembered = false, entries = emptyList())
         core.toast("Password forgotten on this phone")
+    }
+
+    /** A password another feature (Recipes) just set on a key: remember it like one entered here. */
+    fun rememberNewPassword(deviceId: String, key: ByteArray) = rememberKey(deviceId, key)
+
+    /** Forget one remembered key (Settings), whether or not that YubiKey is connected. */
+    fun forgetRemembered(deviceId: String) {
+        forgetKey(deviceId)
+        if (_state.value.deviceId == deviceId) _state.value = _state.value.copy(remembered = false)
+    }
+
+    /** Forget every remembered key (Settings). */
+    fun forgetAllRemembered() {
+        accessKeys.clear()
+        store.clear()
+        _rememberedKeys.value = emptyList()
+        _state.value = _state.value.copy(remembered = false)
+        core.toast("All remembered Accounts passwords forgotten on this phone")
     }
 
     fun reset() {

@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Accounts: a YubiKey's OATH password is now always remembered on this phone once entered (unlock, set, change, or set by a Recipe), separately for each YubiKey, so every key's accounts open without asking again. It is stored as the key's derived access key, encrypted with Android Keystore, and never backed up. Settings → Remembered Accounts passwords lists each key with Forget (and Forget all).
+
 ## v2.44 (versionCode 58)
 
 - USB: YK Manager now registers for YubiKeys (Yubico vendor ID 0x1050), so plugging one in offers "Always open YK Manager when YubiKey is connected". Choosing it makes YK Manager the default and grants USB access without a separate prompt. Android opens the main screen directly (as Yubico Authenticator does), and a plugged-in key does not interrupt a passkey prompt.

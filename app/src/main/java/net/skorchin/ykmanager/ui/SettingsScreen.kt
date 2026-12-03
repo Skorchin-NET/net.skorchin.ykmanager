@@ -81,6 +81,7 @@ fun SettingsScreen(vm: AppViewModel) {
             )
         }
         UsbStatusCard(vm)
+        RememberedPasswordsCard(vm)
         SectionTitle("NFC tap")
         SectionCard {
             Text(
@@ -251,4 +252,37 @@ private fun UsbStatusCard(vm: AppViewModel) {
             }) { Text("Copy") }
         }
     }
+}
+
+/** Accounts (OATH) passwords remembered on this phone, one per YubiKey, each removable. */
+@Composable
+private fun RememberedPasswordsCard(vm: AppViewModel) {
+    val keys by vm.oath.rememberedKeys.collectAsStateWithLifecycle()
+    var confirmAll by remember { mutableStateOf(false) }
+    SectionTitle("Remembered Accounts passwords")
+    SectionCard {
+        Hint(
+            "Once you enter a YubiKey's Accounts password, it is remembered on this phone for that key only, " +
+                "so its accounts open without asking again. Each is stored as the key's derived access key (never " +
+                "the password itself), encrypted with a key held in Android Keystore, and is not backed up."
+        )
+        Spacer(Modifier.height(8.dp))
+        if (keys.isEmpty()) Text("None yet.", style = MaterialTheme.typography.bodyMedium)
+        keys.forEach { (id, label) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                SmallButton("Forget") { vm.oath.forgetRemembered(id) }
+            }
+        }
+        if (keys.size > 1) {
+            Spacer(Modifier.height(8.dp))
+            SmallButton("Forget all") { confirmAll = true }
+        }
+    }
+    if (confirmAll) ConfirmDialog(
+        title = "Forget all remembered passwords?",
+        text = "Each YubiKey will ask for its Accounts password again the next time it is used.",
+        confirmLabel = "Forget all",
+        onDismiss = { confirmAll = false },
+    ) { confirmAll = false; vm.oath.forgetAllRemembered() }
 }

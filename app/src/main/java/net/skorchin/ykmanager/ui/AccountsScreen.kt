@@ -171,7 +171,7 @@ fun AccountsScreen(vm: AppViewModel) {
             Spacer(Modifier.height(4.dp))
             st.version?.let { InfoRow("Version", it.toString()) }
             InfoRow("Accounts", if (st.locked) "locked" else st.entries.size.toString())
-            InfoRow("Password", if (!st.hasPassword) "not set" else if (st.remembered) "set, remembered on this phone" else if (!st.locked) "set, unlocked for this session" else "set")
+            InfoRow("Password", if (!st.hasPassword) "not set" else if (st.remembered) "set, remembered on this phone" else if (!st.locked) "set, unlocked" else "set")
             Spacer(Modifier.height(8.dp))
             ButtonRow {
                 if (!st.hasPassword) SmallButton("Set password") { dialog = AccDialog.SET_PW }
@@ -242,10 +242,11 @@ fun AccountsScreen(vm: AppViewModel) {
 
         AccDialog.UNLOCK -> FormDialog(
             "Unlock accounts",
-            listOf(Field.Text("pw", "Password", secret = true), Field.Check("rem", "Remember on this phone")),
+            listOf(Field.Text("pw", "Password", secret = true,
+                supporting = "Remembered on this phone for this YubiKey, encrypted by Android Keystore. Forget it any time.")),
             confirmLabel = "Unlock",
             onDismiss = { dialog = null },
-        ) { v -> vm.oath.unlock(v.chars("pw"), v.check("rem")); null }
+        ) { v -> vm.oath.unlock(v.chars("pw")); null }
 
         AccDialog.SET_PW -> FormDialog(
             "Set password",
