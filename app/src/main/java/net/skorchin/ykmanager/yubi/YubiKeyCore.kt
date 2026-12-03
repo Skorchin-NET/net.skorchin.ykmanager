@@ -173,7 +173,7 @@ class YubiKeyCore(app: Application) {
     val isUsb: Boolean get() = usbDevice != null
 
     fun toast(text: String) { _message.value = Message(text) }
-    fun error(text: String) { _message.value = Message(text, isError = true) }
+    fun error(text: String) { usbLog("error shown: $text"); _message.value = Message(text, isError = true) }
     fun clearMessage() { _message.value = null }
     fun showDialog(d: InfoDialog) { _dialog.value = d }
     fun clearDialog() { _dialog.value = null }
