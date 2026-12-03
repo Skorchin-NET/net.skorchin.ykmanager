@@ -1,6 +1,7 @@
 package net.skorchin.ykmanager
 
 import android.content.Intent
+import android.hardware.usb.UsbManager
 import android.nfc.NdefMessage
 import android.nfc.NfcAdapter
 import android.nfc.Tag
@@ -56,12 +57,26 @@ class MainActivity : ComponentActivity() {
             }
         }
         handleNfcIntent(intent)
+        handleUsbIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleNfcIntent(intent)
+        handleUsbIntent(intent)
+    }
+
+    /**
+     * Android opened (or brought forward) the app because a YubiKey was plugged in. USB
+     * discovery picks the key up; if a passkey prompt is using it over another app, step
+     * back so that prompt stays in front.
+     */
+    private fun handleUsbIntent(intent: Intent?) {
+        if (intent?.action != UsbManager.ACTION_USB_DEVICE_ATTACHED) return
+        intent.action = null // handle once
+        vm.core.usbLog("opened by Android for a plugged-in key")
+        if (net.skorchin.ykmanager.passkey.PasskeyPromptState.active) moveTaskToBack(true)
     }
 
     /**

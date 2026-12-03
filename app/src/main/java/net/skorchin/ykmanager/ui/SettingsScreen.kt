@@ -229,9 +229,11 @@ private fun CheckRow(label: String, checked: Boolean, help: String? = null, onCh
 @Composable
 private fun UsbStatusCard(vm: AppViewModel) {
     val context = LocalContext.current
-    var text by remember { mutableStateOf(vm.core.usbStatusText()) }
+    fun snapshot() = "Open on plug-in: ${if (vm.settings.openOnUsb.value) "on" else "OFF"} " +
+        "(entry point ${if (vm.settings.usbAttachComponentEnabled()) "enabled" else "disabled"})\n" + vm.core.usbStatusText()
+    var text by remember { mutableStateOf(snapshot()) }
     LaunchedEffect(Unit) {
-        while (true) { text = vm.core.usbStatusText(); delay(1000) }
+        while (true) { text = snapshot(); delay(1000) }
     }
     SectionTitle("USB status")
     SectionCard {
@@ -244,7 +246,7 @@ private fun UsbStatusCard(vm: AppViewModel) {
             Spacer(Modifier.width(8.dp))
             OutlinedButton(onClick = {
                 val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-                cm?.setPrimaryClip(android.content.ClipData.newPlainText("YK Manager USB status", vm.core.usbStatusText()))
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("YK Manager USB status", snapshot()))
                 vm.core.toast("USB status copied")
             }) { Text("Copy") }
         }

@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- USB: the plug-in entry point is now an alias of the main screen (as in Yubico Authenticator) instead of a separate invisible hand-off screen, so Android opens YK Manager directly. USB status shows whether "Open on plug-in" is on.
+
 - USB: YK Manager now registers for YubiKeys (Yubico vendor ID 0x1050), so plugging one in offers "Always open YK Manager when YubiKey is connected". Choosing it makes YK Manager the default and grants USB access without a separate prompt. A plugged-in key does not interrupt a passkey prompt.
 - USB: a YubiKey that is already plugged in is now read whenever the app comes to the front. Before, it could stay unseen when Android opened the app for the key, or after a passkey prompt, until it was unplugged.
 - USB first: every action uses a plugged-in YubiKey, and an NFC tap is requested only when there is no key on USB or it cannot be opened or read. The prompt then says why (for example, USB access not granted). If listing passkeys fails, the reason is shown instead of quietly asking for the PIN again.
