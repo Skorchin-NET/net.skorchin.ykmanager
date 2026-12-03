@@ -205,6 +205,7 @@ class YubiKeyCore(app: Application) {
             }
             val once = onNextUsbAttach
             onNextUsbAttach = null
+            if (once != null && pending === once) pending = null
             launchJob(device) {
                 if (once != null) {
                     _tapPrompt.value = null
@@ -225,6 +226,11 @@ class YubiKeyCore(app: Application) {
      * back. A key plugged in during a passkey prompt is also deliberately left unread.
      * In both cases the key sits there unused until it is unplugged; this picks it up.
      */
+    /** True when a Yubico USB device is attached to the phone, whether or not it has been opened. */
+    private fun yubiKeyPluggedIn(): Boolean = runCatching {
+        usbManager?.deviceList?.values?.any { it.vendorId == YUBICO_VENDOR_ID }
+    }.getOrNull() == true
+
     fun rescanUsb() {
         if (net.skorchin.ykmanager.passkey.PasskeyPromptState.active) return
         val um = usbManager ?: return
@@ -322,6 +328,7 @@ class YubiKeyCore(app: Application) {
         nfcDevice = device
         val action = pending
         pending = null
+        if (action != null && onNextUsbAttach === action) onNextUsbAttach = null
         _tapPrompt.value = null
         launchJob(device) {
             if (action != null) {
@@ -373,6 +380,20 @@ class YubiKeyCore(app: Application) {
      */
     fun run(name: String, refresh: Boolean = true, action: DeviceAction) {
         val usb = usbDevice
+        if (usb == null && yubiKeyPluggedIn()) {
+            // A key is plugged in but discovery has not handed it over (yet): use it rather
+            // than asking for an NFC tap. Restarting discovery re-checks access (and asks for
+            // it if needed, since the user just started this action); the action runs as soon
+            // as the key is reported, followed by the usual refresh.
+            val job = name to action
+            onNextUsbAttach = job
+            pending = job // an NFC tap still works if USB access is refused
+            _tapPrompt.value = "Connecting to the YubiKey on USB to $name…"
+            runCatching { yubiKit.stopUsbDiscovery() }
+            usbStarted = false
+            startUsbDiscovery()
+            return
+        }
         if (usb != null) {
             launchJob(usb) {
                 runGuarded(name) { action(usb) }

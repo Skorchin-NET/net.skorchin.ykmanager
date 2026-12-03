@@ -6,6 +6,7 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 - USB: YK Manager now registers for YubiKeys (Yubico vendor ID 0x1050), so plugging one in offers "Always open YK Manager when YubiKey is connected". Choosing it makes YK Manager the default and grants USB access without a separate prompt. A plugged-in key does not interrupt a passkey prompt.
 - USB: a YubiKey that is already plugged in is now read whenever the app comes to the front. Before, it could stay unseen when Android opened the app for the key, or after a passkey prompt, until it was unplugged.
+- Actions such as unlocking passkeys now use a plugged-in YubiKey even if USB had not reported it yet, instead of asking for an NFC tap. If listing passkeys fails, the reason is shown instead of quietly asking for the PIN again.
 - Settings → USB: turn "Open YK Manager when a YubiKey is plugged in" on or off, with a shortcut to App info for clearing another app's default.
 
 ## v2.43 (versionCode 48)

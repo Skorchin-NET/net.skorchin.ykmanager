@@ -109,7 +109,11 @@ class FidoFeature(private val core: YubiKeyCore) {
             if (pin != null && pinSet && cmSupported) {
                 runCatching { enumerate(s, info, pin) }.onSuccess {
                     passkeys = it.first; existing = it.second
-                }.onFailure { rememberedPin = null }
+                }.onFailure { e ->
+                    rememberedPin = null
+                    // Say why instead of silently going back to "Enter your PIN".
+                    core.error("Couldn't list passkeys: ${YubiKeyCore.describe(e)}")
+                }
             }
             if (pin != null && pinSet && bioSupported && rememberedPin != null) {
                 runCatching {
