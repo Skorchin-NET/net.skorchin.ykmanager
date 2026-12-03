@@ -68,9 +68,13 @@ fun CertificatesScreen(vm: AppViewModel) {
             st.version?.let { InfoRow("Version", it.toString()) }
             val pin = st.pin
             if (pin != null) {
-                InfoRow("PIN", "${pin.attemptsRemaining}/${pin.totalAttempts} tries" + if (pin.isDefaultValue) " · DEFAULT" else "")
-            } else st.pinAttempts?.let { InfoRow("PIN tries left", it.toString()) }
-            st.puk?.let { InfoRow("PUK", "${it.attemptsRemaining}/${it.totalAttempts} tries" + if (it.isDefaultValue) " · DEFAULT" else "") }
+                RetriesMeter("PIN" + if (pin.isDefaultValue) " (DEFAULT)" else "", pin.attemptsRemaining, pin.totalAttempts,
+                    "the PIN is blocked; unblock it with the PUK.")
+            } else RetriesMeter("PIN", st.pinAttempts, null, "the PIN is blocked; unblock it with the PUK.")
+            st.puk?.let {
+                RetriesMeter("PUK" + if (it.isDefaultValue) " (DEFAULT)" else "", it.attemptsRemaining, it.totalAttempts,
+                    "the PUK is blocked; a blocked PIN can then only be fixed by resetting PIV.")
+            }
             st.managementKey?.let {
                 InfoRow("Management key", it.keyType.name + (if (it.isDefaultValue) " · DEFAULT" else "") +
                     (if (it.touchPolicy != TouchPolicy.NEVER && it.touchPolicy != TouchPolicy.DEFAULT) " · touch" else "") +

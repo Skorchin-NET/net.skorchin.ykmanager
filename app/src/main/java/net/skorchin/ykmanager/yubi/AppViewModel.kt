@@ -19,19 +19,36 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 
-enum class Screen(val title: String, val capability: Capability? = null) {
+/** Where a screen sits in the menu. */
+enum class ScreenGroup { EVERYDAY, ADVANCED, APP }
+
+enum class Screen(
+    val title: String,
+    val capability: Capability? = null,
+    /** Technical name or short explanation shown under the title in the menu. */
+    val subtitle: String? = null,
+    val group: ScreenGroup = ScreenGroup.EVERYDAY,
+) {
     HOME("Home"),
-    ACCOUNTS("Accounts", Capability.OATH),
-    PASSKEYS("Passkeys", Capability.FIDO2),
-    FINGERPRINTS("Fingerprints", Capability.FIDO2),
-    CERTIFICATES("Certificates", Capability.PIV),
-    SLOTS("OTP slots", Capability.OTP),
-    OPENPGP("OpenPGP", Capability.OPENPGP),
-    APPLICATIONS("Applications"),
-    RECIPES("Recipes"),
-    INVENTORY("Full inventory"),
-    SETTINGS("Settings"),
-    ABOUT("About & legal");
+    ACCOUNTS("Authenticator codes", Capability.OATH, "OATH · TOTP and HOTP"),
+    PASSKEYS("Passkeys", Capability.FIDO2, "FIDO2 · sign-in without passwords"),
+    FINGERPRINTS("Fingerprints", Capability.FIDO2, "YubiKey Bio"),
+    CERTIFICATES("Smart card", Capability.PIV, "PIV certificates and keys", ScreenGroup.ADVANCED),
+    OPENPGP("OpenPGP", Capability.OPENPGP, "Signing, encryption and SSH keys", ScreenGroup.ADVANCED),
+    SLOTS("OTP slots", Capability.OTP, "Yubico OTP, static password, challenge-response", ScreenGroup.ADVANCED),
+    APPLICATIONS("Interfaces", null, "Turn applications on or off for USB and NFC", ScreenGroup.ADVANCED),
+    RECIPES("Batch setup", null, "Recipes to set up many keys the same way", ScreenGroup.ADVANCED),
+    INVENTORY("Key report", null, "Everything on this key, to print or share", ScreenGroup.ADVANCED),
+    SETTINGS("Settings", group = ScreenGroup.APP),
+    TROUBLESHOOTING("Help & troubleshooting", null, "USB, NFC and lock-screen problems", ScreenGroup.APP),
+    ABOUT("About & legal", group = ScreenGroup.APP);
+
+    /** Why this screen is unavailable on the connected key, or null if it is available. */
+    fun unavailableReason(info: KeyInfo?): String? = when {
+        availableFor(info) -> null
+        this == FINGERPRINTS -> "YubiKey Bio only"
+        else -> "Not on this key"
+    }
 
     /** Whether this screen makes sense for the connected key (unknown key: show everything). */
     fun availableFor(info: KeyInfo?): Boolean {

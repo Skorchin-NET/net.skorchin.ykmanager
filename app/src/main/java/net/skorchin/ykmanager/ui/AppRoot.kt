@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.alpha
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Home
@@ -104,6 +107,7 @@ private fun Screen.icon(): ImageVector = when (this) {
     Screen.FINGERPRINTS -> Icons.Filled.Fingerprint
     Screen.INVENTORY -> Icons.AutoMirrored.Filled.ListAlt
     Screen.SETTINGS -> Icons.Filled.Settings
+    Screen.TROUBLESHOOTING -> Icons.AutoMirrored.Filled.Help
     Screen.ABOUT -> Icons.Filled.Info
 }
 
@@ -172,19 +176,42 @@ fun AppRoot(vm: AppViewModel) {
                     )
                     HorizontalDivider()
                     Spacer(Modifier.height(8.dp))
-                    Screen.entries.filter { it.availableFor(keyInfo) }.forEach { s ->
-                        if (s == Screen.APPLICATIONS || s == Screen.SETTINGS) {
+                    // Everyday screens first, then advanced ones, then the app's own pages. Screens the
+                    // connected key doesn't support stay listed, greyed out with the reason.
+                    var lastGroup: net.skorchin.ykmanager.yubi.ScreenGroup? = null
+                    Screen.entries.forEach { s ->
+                        if (lastGroup != null && s.group != lastGroup) {
                             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                            if (s.group == net.skorchin.ykmanager.yubi.ScreenGroup.ADVANCED) {
+                                Text("Advanced", style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 28.dp, bottom = 4.dp))
+                            }
                         }
+                        lastGroup = s.group
+                        val reason = s.unavailableReason(keyInfo)
+                        val dim = if (reason != null) Modifier.alpha(0.45f) else Modifier
                         NavigationDrawerItem(
-                            label = { Text(s.title) },
+                            label = {
+                                Column {
+                                    Text(s.title)
+                                    (reason ?: s.subtitle)?.let {
+                                        Text(it, style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                }
+                            },
                             icon = { Icon(s.icon(), contentDescription = null) },
                             selected = s == screen,
                             onClick = {
-                                vm.navigate(s)
-                                scope.launch { drawer.close() }
+                                if (reason != null) {
+                                    core.toast("${s.title}: ${reason.lowercase()} (${keyInfo?.name ?: "this key"})")
+                                } else {
+                                    vm.navigate(s)
+                                    scope.launch { drawer.close() }
+                                }
                             },
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).then(dim),
                         )
                     }
                 }
@@ -201,13 +228,6 @@ fun AppRoot(vm: AppViewModel) {
                         }
                     },
                     actions = {
-                        when (link) {
-                            Link.USB -> Icon(Icons.Filled.Usb, contentDescription = "USB",
-                                tint = MaterialTheme.colorScheme.primary)
-                            Link.NFC -> Icon(Icons.Filled.Nfc, contentDescription = "NFC",
-                                tint = MaterialTheme.colorScheme.primary)
-                            Link.NONE -> Unit
-                        }
                         IconButton(onClick = { core.refreshNow() }, enabled = !busy) {
                             Icon(Icons.Filled.Refresh, contentDescription = "Refresh")
                         }
@@ -216,10 +236,12 @@ fun AppRoot(vm: AppViewModel) {
             },
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
+            Column(Modifier.padding(padding).fillMaxSize()) {
+            ConnectionStrip(keyInfo, link, busy)
             Box(
                 Modifier
-                    .padding(padding)
-                    .fillMaxSize()
+                    .weight(1f)
+                    .fillMaxWidth()
             ) {
                 when (screen) {
                     Screen.HOME -> HomeScreen(vm)
@@ -233,9 +255,11 @@ fun AppRoot(vm: AppViewModel) {
                     Screen.FINGERPRINTS -> FingerprintsScreen(vm)
                     Screen.INVENTORY -> InventoryScreen(vm)
                     Screen.SETTINGS -> SettingsScreen(vm)
+                    Screen.TROUBLESHOOTING -> TroubleshootingScreen(vm)
                     Screen.ABOUT -> LegalScreen()
                 }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
+            }
             }
         }
     }
@@ -247,17 +271,7 @@ fun AppRoot(vm: AppViewModel) {
         )
     }
 
-    tapPrompt?.let { what ->
-        AlertDialog(
-            onDismissRequest = { core.cancelPrompt() },
-            icon = { Icon(Icons.Filled.Nfc, contentDescription = null, modifier = Modifier.size(40.dp)) },
-            title = { Text(if (what.startsWith("Unplug")) "Re-insert your YubiKey" else "Scan your YubiKey") },
-            text = { Text(what) },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { core.cancelPrompt() }) { Text("Cancel") } },
-        )
-    }
-
+    tapPrompt?.let { what -> TapSheet(vm, what) }
     if (touchPrompt) {
         AlertDialog(
             onDismissRequest = {},
@@ -289,5 +303,67 @@ fun AppRoot(vm: AppViewModel) {
 fun TransportRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label); Text(value)
+    }
+}
+
+/** Always-visible line under the title: which key, how it is connected, and whether it is ready. */
+@Composable
+private fun ConnectionStrip(keyInfo: net.skorchin.ykmanager.yubi.KeyInfo?, link: Link, busy: Boolean) {
+    val connected = keyInfo != null && link != Link.NONE
+    val bg = if (connected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant
+    val fg = if (connected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val text = when {
+        keyInfo == null -> "No YubiKey · plug it in, or hold it to the back of the phone"
+        else -> buildString {
+            append(keyInfo.name)
+            keyInfo.serial?.let { append(" · $it") }
+            append(when (link) { Link.USB -> " · USB"; Link.NFC -> " · NFC"; Link.NONE -> " · last read" })
+            append(if (busy) " · working…" else if (connected) " · ready" else "")
+        }
+    }
+    androidx.compose.material3.Surface(color = bg, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                when (link) { Link.USB -> Icons.Filled.Usb; Link.NFC -> Icons.Filled.Nfc; Link.NONE -> Icons.Filled.Key },
+                contentDescription = null, tint = fg, modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium, color = fg, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** Bottom sheet asking for an NFC tap (or a re-insert), with the reason and a way back to USB. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TapSheet(vm: AppViewModel, what: String) {
+    val core = vm.core
+    val reinsert = what.startsWith("Unplug")
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = { core.cancelPrompt() }) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(if (reinsert) Icons.Filled.Usb else Icons.Filled.Nfc, contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
+            Spacer(Modifier.height(12.dp))
+            Text(if (reinsert) "Re-insert your YubiKey" else "Hold your YubiKey to the phone",
+                style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(8.dp))
+            Text(what, style = MaterialTheme.typography.bodyMedium)
+            if (!reinsert) {
+                Spacer(Modifier.height(8.dp))
+                Hint("Hold it flat against the middle of the back of the phone, near the camera on most phones, until it is read. Remove a thick or metal case if nothing happens.")
+            }
+            Spacer(Modifier.height(16.dp))
+            Row {
+                androidx.compose.material3.OutlinedButton(onClick = { core.cancelPrompt() }) { Text("Cancel") }
+                if (!reinsert && core.usbKeyPresent) {
+                    Spacer(Modifier.width(12.dp))
+                    androidx.compose.material3.Button(onClick = { core.retryOnUsb() }) { Text("Try USB again") }
+                }
+            }
+        }
     }
 }
