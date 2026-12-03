@@ -24,6 +24,16 @@ import net.skorchin.ykmanager.yubi.NfcTapAction
 import net.skorchin.ykmanager.yubi.OtpOutputSettings
 import net.skorchin.ykmanager.yubi.OtpPacing
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.FontFamily
+import kotlinx.coroutines.delay
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 
 @Composable
 fun SettingsScreen(vm: AppViewModel) {
@@ -31,8 +41,46 @@ fun SettingsScreen(vm: AppViewModel) {
     val copyOnShow by vm.settings.copyOnShow.collectAsStateWithLifecycle()
     val nfcAvailable by vm.core.nfcAvailable.collectAsStateWithLifecycle()
     val out by vm.settings.otpOutput.collectAsStateWithLifecycle()
+    val openOnUsb by vm.settings.openOnUsb.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     ScreenColumn {
+        SectionTitle("USB")
+        SectionCard {
+            CheckRow(
+                "Open YK Manager when a YubiKey is plugged in",
+                openOnUsb,
+                "Android asks which app to open for the key. Tick \"Always open YK Manager when YubiKey is " +
+                    "connected\" and tap OK to make YK Manager the default: it then opens straight away, " +
+                    "with USB access granted, every time a YubiKey is connected.",
+            ) { vm.settings.setOpenOnUsb(it) }
+            Spacer(Modifier.height(8.dp))
+            Hint(
+                "If another app (for example Yubico Authenticator) was chosen as the default, or you want to " +
+                    "be asked again, clear the default: App info → Open by default → Clear default preferences, " +
+                    "then plug the key in again."
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }) { Text("Open App info") }
+        }
+        SectionCard {
+            Text("Key drops off USB when the screen locks?", style = MaterialTheme.typography.labelLarge)
+            Hint(
+                "Samsung phones (Block USB connections while locked, on by default) and Android's Advanced Protection " +
+                    "cut USB keyboard-type devices, which a YubiKey is, when the screen locks. The key then stays off " +
+                    "until it is plugged in again. YK Manager keeps the screen on while a key is plugged in and the app " +
+                    "is open. To stop the drops entirely: Settings → Security and privacy → More security settings → " +
+                    "Block USB connections while locked (turning it off lowers protection against USB attacks on a locked phone)."
+            )
+        }
+        UsbStatusCard(vm)
         SectionTitle("NFC tap")
         SectionCard {
             Text(
@@ -173,6 +221,32 @@ private fun CheckRow(label: String, checked: Boolean, help: String? = null, onCh
             help?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+    }
+}
+
+/** Live view of what Android reports on USB and what the app did with it, for troubleshooting. */
+@Composable
+private fun UsbStatusCard(vm: AppViewModel) {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf(vm.core.usbStatusText()) }
+    LaunchedEffect(Unit) {
+        while (true) { text = vm.core.usbStatusText(); delay(1000) }
+    }
+    SectionTitle("USB status")
+    SectionCard {
+        Hint("Updates every second. With the YubiKey plugged in, a Yubico device with access granted should be listed.")
+        Spacer(Modifier.height(8.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+        Spacer(Modifier.height(8.dp))
+        Row {
+            OutlinedButton(onClick = { vm.core.reconnectUsb() }) { Text("Reconnect USB") }
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(onClick = {
+                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("YK Manager USB status", vm.core.usbStatusText()))
+                vm.core.toast("USB status copied")
+            }) { Text("Copy") }
         }
     }
 }

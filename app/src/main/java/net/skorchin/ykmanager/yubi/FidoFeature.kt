@@ -106,10 +106,18 @@ class FidoFeature(private val core: YubiKeyCore) {
             var existing: Int? = null
             var fingerprints: List<Fingerprint>? = null
             var maxName = 15
+            val via = if (device is com.yubico.yubikit.android.transport.usb.UsbYubiKeyDevice) "USB" else "NFC"
+            core.usbLog("FIDO read over $via: PIN set $pinSet, retries left $retries, PIN entered ${pin != null}, " +
+                "PIN length ${pin?.size ?: 0}, list supported $cmSupported")
             if (pin != null && pinSet && cmSupported) {
                 runCatching { enumerate(s, info, pin) }.onSuccess {
                     passkeys = it.first; existing = it.second
-                }.onFailure { rememberedPin = null }
+                    core.usbLog("passkeys listed over $via: ${it.second}")
+                }.onFailure { e ->
+                    rememberedPin = null
+                    // Say why instead of silently going back to "Enter your PIN".
+                    core.error("Couldn't list passkeys: ${YubiKeyCore.describe(e)}")
+                }
             }
             if (pin != null && pinSet && bioSupported && rememberedPin != null) {
                 runCatching {

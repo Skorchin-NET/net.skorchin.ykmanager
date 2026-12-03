@@ -7,6 +7,7 @@ import android.nfc.Tag
 import android.nfc.tech.IsoDep
 import android.os.Bundle
 import android.widget.Toast
+import android.view.WindowManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -31,6 +32,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             YkManagerTheme {
                 AppRoot(vm)
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Keep the display on while a YubiKey is plugged in and the app is in front: on
+                // Samsung (Block USB connections while locked) and with Advanced Protection, the
+                // screen locking cuts the key off USB until it is plugged in again.
+                vm.core.usbConnected.collect { on ->
+                    if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
             }
         }
         lifecycleScope.launch {
@@ -76,6 +88,9 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         vm.core.startNfcDiscovery(this)
+        // Pick up a YubiKey that is already plugged in (for example when Android just opened
+        // the app because the key was connected) if USB discovery has not reported it.
+        vm.core.rescanUsb()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
