@@ -566,7 +566,7 @@ class YubiKeyCore(app: Application) {
                                 ?.let { usbManager.hasPermission(it) }
                         }.getOrNull()
                         val why = when (granted) {
-                            false -> "USB access for YK Manager was not granted"
+                            false -> "USB access for Fobhelm was not granted"
                             null -> "the YubiKey was unplugged"
                             true -> "the YubiKey did not respond on USB"
                         }

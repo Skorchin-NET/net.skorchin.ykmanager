@@ -1,4 +1,4 @@
-// Renders Material 3 interface previews of YK Manager screens (sample data).
+// Renders Material 3 interface previews of Fobhelm screens (sample data).
 (function () {
   const ms = (n) => `<span class="ms">${n}</span>`;
   const ir = (l, v) => `<div class="ir"><span>${l}</span><span>${v}</span></div>`;
@@ -52,7 +52,7 @@
       </div>`, `<span class="fab">${ms('qr_code_scanner')}</span>`),
 
     passkeys: () => shell(bar('Passkeys') + `<div class="body">
-      <div class="card"><h5>Passkey provider</h5>${ir('Status', 'On · Chrome ready')}<div class="hint">YK Manager appears as "YubiKey" in Android's sign-in sheet.</div></div>
+      <div class="card"><h5>Passkey provider</h5>${ir('Status', 'On · Chrome ready')}<div class="hint">Fobhelm appears as "YubiKey" in Android's sign-in sheet.</div></div>
       <div class="card"><h5>FIDO2</h5>${ir('Versions', 'FIDO_2_1, FIDO_2_0, U2F_V2')}${ir('AAGUID', 'a25342c0-3cdc-4414…')}${ir('PIN', 'Set')}${tries(8, 8)}${ir('Min PIN length', '6')}${ir('Passkeys stored', '4')}${ir('Free passkey slots', '96')}
         <div class="btnrow"><span class="ob">Change PIN</span><span class="ob">Security settings</span></div></div>
       <div class="card"><h5>Passkeys on this key</h5>
@@ -89,7 +89,7 @@
       <div class="btnrow"><span class="fb">Apply 4 changes</span><span class="ob">Cancel</span></div></div>`),
 
     drawer: () => shell(bar('Home') + `<div class="body"><div class="card"><h5>YubiKey 5C NFC</h5>${ir('Firmware', '5.7.4')}</div></div>`,
-      `<div class="scrim"></div><div class="drawer"><div class="dh">YK Manager</div><div class="ds">${ms('usb')}YubiKey 5C NFC · 31415926</div>
+      `<div class="scrim"></div><div class="drawer"><div class="dh">Fobhelm</div><div class="ds">${ms('usb')}YubiKey 5C NFC · 31415926</div>
         ${[['home', 'Home', '', 1], ['password', 'Authenticator codes', 'OATH · TOTP and HOTP'], ['fingerprint', 'Passkeys', 'FIDO2 · sign-in without passwords'], ['fingerprint', 'Fingerprints', 'YubiKey Bio only', 0, 1]]
           .map(([i, t, sub, on, off]) => `<div class="di${on ? ' on' : ''}${off ? ' off' : ''}">${ms(i)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></div>`).join('')}
         <div class="dsec">Advanced</div>
@@ -114,7 +114,7 @@
 
     sheet: () => `<div class="scr">${status}<div class="site"><div class="lg">github</div><div class="f">Username or email</div><div class="pb">Sign in with a passkey</div></div>
       <div class="sheet-scrim"></div><div class="sheet"><div class="grab"></div><h6>Use your saved passkey for github.com?</h6><div class="sd">Choose a passkey</div>
-        <div class="opt"><span class="oi"><img src="assets/icon.png" alt=""></span><span><b>YubiKey</b><small>alex · YK Manager</small></span></div>
+        <div class="opt"><span class="oi"><img src="assets/icon.png" alt=""></span><span><b>YubiKey</b><small>alex · Fobhelm</small></span></div>
         <div class="opt dim"><span class="oi" style="background:#4a4458;color:#e8def8">${ms('key')}</span><span><b>Google Password Manager</b><small>No passkeys for this site</small></span></div>
         <div class="opt dim"><span class="oi" style="background:#4a4458;color:#e8def8">${ms('qr_code_2')}</span><span><b>Use another device</b><small>Scan a QR code</small></span></div>
       </div></div>`,
@@ -125,7 +125,7 @@
     accounts: 'Authenticator codes refresh automatically over USB. Starred accounts are pinned to the top, and touch-required accounts calculate on demand.',
     passkeys: 'Check FIDO2 PIN status and free slots, then unlock to list and delete the passkeys stored on the key.',
     piv: 'Smart card shows PIN tries as a bar that turns red at three or fewer. Every PIV slot shows its certificate, key type, origin and PIN/touch policy. Generate, import, export or delete from here.',
-    slots: 'YK Manager identifies each OTP slot from its behavior, because YubiKeys never return a slot\'s secret or configuration.',
+    slots: 'Fobhelm identifies each OTP slot from its behavior, because YubiKeys never return a slot\'s secret or configuration.',
     recipe: 'Recipes preview each step against the connected key before anything is written. Steps that are already set are skipped.',
     drawer: 'Everyday screens sit above an Advanced section, each with a one-line explanation. Screens the key doesn’t support stay listed, greyed out with the reason.',
     help: 'Help & troubleshooting shows live USB status, each read attempt with its timing and any error, and the phone settings that block YubiKeys.',
@@ -136,7 +136,7 @@
     const left = 30 - (Math.floor(Date.now() / 1000) % 30);
     el.innerHTML = S[name](left);
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', `YK Manager ${name} screen preview`);
+    el.setAttribute('aria-label', `Fobhelm ${name} screen preview`);
   }
   const phones = [...document.querySelectorAll('.phone[data-screen]')];
   phones.forEach((p) => paint(p, p.dataset.screen));

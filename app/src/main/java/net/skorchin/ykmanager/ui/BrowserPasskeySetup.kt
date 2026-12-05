@@ -8,7 +8,7 @@ import android.net.Uri
 
 /**
  * Chrome only hands passkey and password requests to providers like
- * YK Manager when "Autofill using another service" is on. Chrome reports
+ * Fobhelm when "Autofill using another service" is on. Chrome reports
  * that setting through a content provider; see
  * https://developer.android.com/identity/autofill/autofill-services#enable-autofill-chrome
  */

@@ -9,7 +9,7 @@ import java.io.ByteArrayOutputStream
  *
  * YubiKit's [CredentialManagement.CredentialData] only surfaces the user, credential ID and
  * public key. The authenticator also reports the credProtect policy (0x0A) and whether a
- * large-blob key exists (0x0B); YK Manager shows those on the passkey details screen, so this
+ * large-blob key exists (0x0B); Fobhelm shows those on the passkey details screen, so this
  * class issues the same authenticatorCredentialManagement sub-commands and keeps the raw maps.
  *
  * It lives in YubiKit's package only because `Ctap2Session.credentialManagement` is

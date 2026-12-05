@@ -3,7 +3,7 @@
   Android only asks a provider about requests whose type matches one of these
   capabilities. Passkey requests made through androidx.credentials (Chrome,
   apps) are typed "androidx.credentials.TYPE_PUBLIC_KEY_CREDENTIAL"; with only
-  the "android." spelling, YK Manager was enabled but never asked.
+  the "android." spelling, Fobhelm was enabled but never asked.
   The "android." spelling is kept as well, for callers that use it.
 -->
 <credential-provider xmlns:android="http://schemas.android.com/apk/res/android">

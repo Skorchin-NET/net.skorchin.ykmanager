@@ -130,7 +130,7 @@ class PasskeyFlow(
         isCreate = create
         runCatching {
             diag.put("time", java.time.Instant.now().toString())
-            diag.put("app", "YK Manager ${appVersion()}")
+            diag.put("app", "Fobhelm ${appVersion()}")
             diag.put("android", android.os.Build.VERSION.RELEASE)
             diag.put("op", if (create) "create" else "get")
             diag.put("caller", caller.packageName)
@@ -162,7 +162,7 @@ class PasskeyFlow(
                         runCatching { diag.put("note", YubiKeyPasskeyService.PLATFORM_ONLY_NOTE) }
                         fatal("$rpId asked to save this passkey on the phone itself, not on a security key, " +
                             "so nothing was written to your YubiKey. Choose another way to save it, or turn on " +
-                            "\"Offer the YubiKey when a site asks for a phone passkey\" in YK Manager > Passkeys " +
+                            "\"Offer the YubiKey when a site asks for a phone passkey\" in Fobhelm > Passkeys " +
                             "to try anyway (the site may still refuse it).", NotAllowedError())
                         return@launch
                     }
@@ -472,14 +472,14 @@ class PasskeyFlow(
                     else "Fingerprint is blocked. Enter your PIN instead.", pinMode = PinMode.ENTER, hint = null)
             e is AuthInvalidClientError -> {
                 pin.value = ""
-                if (e.retries <= 0) fatal("The FIDO2 PIN is blocked after too many wrong attempts. Reset FIDO2 in YK Manager to use this key again (this deletes its passkeys).", NotAllowedError())
+                if (e.retries <= 0) fatal("The FIDO2 PIN is blocked after too many wrong attempts. Reset FIDO2 in Fobhelm to use this key again (this deletes its passkeys).", NotAllowedError())
                 else retry("Incorrect PIN. ${e.retries} ${if (e.retries == 1) "try" else "tries"} left before the PIN is blocked.",
                     pinMode = if (_ui.value.pinMode == PinMode.NONE) PinMode.ENTER else _ui.value.pinMode)
             }
             ctap == CtapException.ERR_PIN_AUTH_BLOCKED ->
                 retry("Too many wrong PINs in a row. Remove the YubiKey (or lift it off the phone), reconnect it, $again.")
             ctap == CtapException.ERR_PIN_BLOCKED ->
-                fatal("The FIDO2 PIN is blocked. Reset FIDO2 in YK Manager to use this key again (this deletes its passkeys).", NotAllowedError())
+                fatal("The FIDO2 PIN is blocked. Reset FIDO2 in Fobhelm to use this key again (this deletes its passkeys).", NotAllowedError())
             ctap == CtapException.ERR_PIN_POLICY_VIOLATION ->
                 retry("The new PIN doesn't meet this YubiKey's PIN rules. Choose a longer or less simple PIN.")
             ctap == CtapException.ERR_CREDENTIAL_EXCLUDED ->
@@ -487,7 +487,7 @@ class PasskeyFlow(
             ctap == CtapException.ERR_NO_CREDENTIALS ->
                 retry("This YubiKey has no passkey for $rpId. Try another key, $again.")
             ctap == CtapException.ERR_KEY_STORE_FULL ->
-                fatal("This YubiKey has no free passkey slots. Delete passkeys you no longer use in YK Manager > Passkeys.", NotAllowedError())
+                fatal("This YubiKey has no free passkey slots. Delete passkeys you no longer use in Fobhelm > Passkeys.", NotAllowedError())
             ctap == CtapException.ERR_UV_BLOCKED ->
                 retry("Fingerprint is blocked. Enter your PIN instead.", pinMode = PinMode.ENTER)
             ctap == CtapException.ERR_OPERATION_DENIED || ctap == CtapException.ERR_USER_ACTION_TIMEOUT ||

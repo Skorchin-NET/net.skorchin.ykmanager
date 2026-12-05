@@ -65,7 +65,7 @@ object Inventory {
         append(PRINT_CSS)
         append("</style></head><body>")
         append("<header><h1>").append(escape(r.title)).append("</h1>")
-        append("<p class=\"meta\">Generated ").append(escape(r.generatedAt)).append(" by YK Manager</p></header>")
+        append("<p class=\"meta\">Generated ").append(escape(r.generatedAt)).append(" by Fobhelm</p></header>")
         for (s in r.sections) section(s, level = 2)
         append("<footer>This report lists configuration only. It contains no secrets, PINs or one-time codes.</footer>")
         append("</body></html>")
@@ -91,7 +91,7 @@ object Inventory {
 
     fun text(r: InventoryReport): String = buildString {
         appendLine(r.title)
-        appendLine("Generated ${r.generatedAt} by YK Manager")
+        appendLine("Generated ${r.generatedAt} by Fobhelm")
         for (s in r.sections) textSection(s, 0)
         appendLine()
         appendLine("This report lists configuration only. It contains no secrets, PINs or one-time codes.")

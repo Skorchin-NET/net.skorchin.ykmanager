@@ -17,7 +17,7 @@ enum class OtpPacing(val label: String, val p10: Boolean, val p20: Boolean) {
  * of the Windows YubiKey Personalization Tool: output characters (tabs, Enter), delays, speed
  * throttling, numeric keypad, serial number visibility and update permissions.
  *
- * Defaults are YubiKit's defaults (and what YK Manager wrote before these settings existed):
+ * Defaults are YubiKit's defaults (and what Fobhelm wrote before these settings existed):
  * Enter appended, fast trigger, serial visible to API calls, updates allowed.
  */
 data class OtpOutputSettings(
