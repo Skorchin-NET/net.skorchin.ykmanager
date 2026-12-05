@@ -25,7 +25,7 @@
       <a href="#screenshots">Screenshots</a>
       <a href="#tour">Tour</a>
       <a href="#passkeys">Passkeys</a>
-      <a href="#recipes">Recipes</a>
+      <a href="#recipes">Batch setup</a>
       <a href="#keys">Supported keys</a>
     </nav>
     <a class="btn btn-sm btn-primary" href="#download">Download</a>
@@ -38,7 +38,7 @@
   <div class="hero-bg" aria-hidden="true"><img src="assets/hero.jpg" alt=""></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="dot"></span> v2.44 released Dec 3, 2026</p>
+      <p class="eyebrow"><span class="dot"></span> v2.45 released Dec 3, 2026</p>
       <h1>Your entire YubiKey,<br>managed from Android.</h1>
       <p class="lede">YK Manager does what desktop YubiKey Manager does, from your phone. Plug in over USB or tap over NFC to manage OATH codes, passkeys, PIV certificates, OTP slots, OpenPGP and device settings, with no computer needed.</p>
       <div class="cta-row">
@@ -79,12 +79,12 @@
     <div class="sec-head">
       <p class="kicker">Every application, one app</p>
       <h2>The menu you know from desktop YubiKey Manager, on your phone.</h2>
-      <p class="sub">YK Manager reads the connected key and shows only the screens it supports. A YubiKey 5 gets everything; a Security Key gets passkeys and settings; a YubiKey Bio adds fingerprint enrollment.</p>
+      <p class="sub">The menu puts everyday screens (Authenticator codes, Passkeys, Fingerprints) above an Advanced section (Smart card, OpenPGP, OTP slots, Interfaces, Batch setup, Key report), with a one-line explanation under each. Screens the connected key doesn't support stay listed, greyed out with the reason. A YubiKey 5 gets everything; a Security Key gets passkeys and interfaces; a YubiKey Bio adds fingerprint enrollment.</p>
     </div>
     <div class="grid-apps">
       <article class="app-card span2 tall">
         <span class="ms ic">password</span>
-        <h3>Accounts (OATH)</h3>
+        <h3>Authenticator codes (OATH)</h3>
         <p>TOTP and HOTP codes with a live countdown and auto-refresh over USB. Add accounts by QR scan, picked image, <code>otpauth://</code> URI or by hand, or batch-import a Google Authenticator export. Pin favorites to the top, rename, delete, and set an OATH password that can be remembered on the phone using Android Keystore.</p>
         <div class="mini" aria-hidden="true"><div>GitHub · alex<b>482 019</b></div><div>Proton · alex@proton.me<b>730 554</b></div><div>AWS · root<b>196 287</b></div></div>
       </article>
@@ -95,7 +95,7 @@
       </article>
       <article class="app-card">
         <span class="ms ic">badge</span>
-        <h3>Certificates (PIV)</h3>
+        <h3>Smart card (PIV)</h3>
         <p>Generate ECC P-256/P-384 or RSA 2048–4096 keys, create self-signed certs or CSRs, import PKCS#12/PEM/DER, and change PIN, PUK and management key.</p>
       </article>
       <article class="app-card">
@@ -110,7 +110,7 @@
       </article>
       <article class="app-card">
         <span class="ms ic">apps</span>
-        <h3>Applications</h3>
+        <h3>Interfaces</h3>
         <p>Turn each application on or off over USB and NFC. Set or remove the configuration lock code and adjust auto-eject and challenge-response timeouts.</p>
       </article>
       <article class="app-card">
@@ -120,7 +120,7 @@
       </article>
       <article class="app-card span2">
         <span class="ms ic">list_alt</span>
-        <h3>Full inventory</h3>
+        <h3>Key report</h3>
         <p>One read collects every application into a single report. Print it, save it as PDF, or share it as text. It includes configuration only, never PINs, secrets or codes.</p>
       </article>
     </div>
@@ -138,13 +138,14 @@
     <div class="tour-in">
       <div class="tour-tabs" role="tablist" aria-label="App screens">
         <button role="tab" data-s="home" aria-selected="true"><span class="ms">home</span><span><b>Home</b><small>Device info and transports</small></span></button>
-        <button role="tab" data-s="accounts"><span class="ms">password</span><span><b>Accounts</b><small>Live TOTP codes</small></span></button>
+        <button role="tab" data-s="accounts"><span class="ms">password</span><span><b>Authenticator codes</b><small>Live TOTP codes</small></span></button>
         <button role="tab" data-s="passkeys"><span class="ms">fingerprint</span><span><b>Passkeys</b><small>FIDO2 PIN and credentials</small></span></button>
-        <button role="tab" data-s="piv"><span class="ms">badge</span><span><b>Certificates</b><small>PIV slots and policies</small></span></button>
+        <button role="tab" data-s="piv"><span class="ms">badge</span><span><b>Smart card</b><small>PIV slots and policies</small></span></button>
         <button role="tab" data-s="slots"><span class="ms">key</span><span><b>OTP slots</b><small>Identify and program</small></span></button>
-        <button role="tab" data-s="recipe"><span class="ms">playlist_add_check</span><span><b>Recipes</b><small>Preview before applying</small></span></button>
-        <button role="tab" data-s="drawer"><span class="ms">menu</span><span><b>Navigation</b><small>Capability-aware drawer</small></span></button>
-        <button role="tab" data-s="nfc"><span class="ms">nfc</span><span><b>NFC tap</b><small>Scan prompt</small></span></button>
+        <button role="tab" data-s="recipe"><span class="ms">playlist_add_check</span><span><b>Batch setup</b><small>Preview before applying</small></span></button>
+        <button role="tab" data-s="drawer"><span class="ms">menu</span><span><b>Menu</b><small>Everyday and Advanced</small></span></button>
+        <button role="tab" data-s="help"><span class="ms">help</span><span><b>Help</b><small>USB status and tips</small></span></button>
+        <button role="tab" data-s="nfc"><span class="ms">nfc</span><span><b>NFC tap</b><small>Tap prompt sheet</small></span></button>
       </div>
       <div class="tour-stage">
         <div class="phone" id="tourPhone" data-screen="home"></div>
@@ -183,12 +184,12 @@
     <div>
       <p class="kicker">Plug in or tap</p>
       <h2>USB first, NFC when you need it.</h2>
-      <p class="sub">Since v2.44, YK Manager uses a plugged-in key for every action. It only asks for an NFC tap when no key is on USB or the USB key can't be read, and it tells you why.</p>
+      <p class="sub">YK Manager uses a plugged-in key for every action. It only asks for an NFC tap when no key is on USB or the USB key can't be read, and it tells you why. A status line under the title always shows which YubiKey is connected, over USB or NFC, and whether it is ready.</p>
       <ol class="steps">
         <li><span class="n">1</span><div><h4>Plug in and it opens</h4><p>YK Manager registers for Yubico's USB vendor ID, so Android can open it automatically and grant USB access without a separate prompt.</p></div></li>
-        <li><span class="n">2</span><div><h4>Or hold the key to the phone</h4><p>Start an action and hold the key to the NFC reader. The action runs during that tap. Keep the key in place until the progress bar disappears.</p></div></li>
-        <li><span class="n">3</span><div><h4>Set what an idle tap does</h4><p>An idle tap can open Accounts, show or copy OTP output, open a link, refresh, or do nothing. You choose in Settings.</p></div></li>
-        <li><span class="n">4</span><div><h4>Handles lock-screen USB cutoffs</h4><p>If a key is plugged in while the app is open, the screen stays on, so Samsung's "Block USB connections while locked" setting doesn't drop it. A live USB status view helps with troubleshooting.</p></div></li>
+        <li><span class="n">2</span><div><h4>Or hold the key to the phone</h4><p>Start an action and a bottom sheet says why a tap is needed and where to hold the key. If a key is plugged in, it offers <b>Try USB again</b>. Keep the key in place until the app confirms.</p></div></li>
+        <li><span class="n">3</span><div><h4>Set what an idle tap does</h4><p>An idle tap can open Authenticator codes, show or copy OTP output, open a link, refresh, or do nothing. You choose in Settings.</p></div></li>
+        <li><span class="n">4</span><div><h4>Handles lock-screen USB cutoffs</h4><p>If a key is plugged in while the app is open, the screen stays on, so Samsung's "Block USB connections while locked" setting doesn't drop it. Help &amp; troubleshooting shows live USB status, each read attempt with its timing and any error, and the phone settings that block YubiKeys.</p></div></li>
       </ol>
     </div>
     <div class="connect-visual">
@@ -209,6 +210,7 @@
       <p class="sub">Android's built-in security key support often can't ask for the FIDO2 PIN over NFC or find passkeys stored on the key. YK Manager plugs into Credential Manager as its own provider, so "YubiKey" appears in the sign-in sheet and the app handles the whole sign-in with your key.</p>
       <ul class="checks">
         <li><span class="ms">check_circle</span>Enter your PIN before the tap, so one NFC tap handles both the PIN and the signature.</li>
+        <li><span class="ms">check_circle</span>The PIN is kept in memory only for the key it was entered on and never stored. Switching keys forgets it, so it is never tried on the wrong key.</li>
         <li><span class="ms">check_circle</span>Pick from several passkeys for the same site, with account names remembered on the phone if you choose.</li>
         <li><span class="ms">check_circle</span>Checks browser callers against Google's privileged-browser list and app callers against Digital Asset Links.</li>
         <li><span class="ms">check_circle</span>Works with older U2F-only keys (YubiKey 4, NEO) on sites that allow non-discoverable credentials.</li>
@@ -230,7 +232,7 @@
 <section class="section" id="recipes">
   <div class="wrap">
     <div class="sec-head">
-      <p class="kicker">Recipes for batch provisioning</p>
+      <p class="kicker">Batch setup with recipes</p>
       <h2>Set up one key or fifty the same way.</h2>
       <p class="sub">A recipe bundles OTP slot programs, FIDO2 PIN, OATH password, PIV PIN/PUK/management key, OpenPGP PINs and device config. It only applies credentials where a key still has factory defaults, so running it again on a configured key is harmless.</p>
     </div>
@@ -260,10 +262,10 @@
         <thead><tr><th>Key</th><th>What's available</th></tr></thead>
         <tbody>
           <tr><td>YubiKey 5 / 5 FIPS / 5 CSPN</td><td><span class="pill full">Everything</span></td></tr>
-          <tr><td>YubiKey Bio Multi-protocol</td><td>Passkeys, Fingerprints, Certificates, Applications, Reset (including device-wide)</td></tr>
-          <tr><td>YubiKey Bio FIDO Edition</td><td>Passkeys, Fingerprints, Applications, Reset</td></tr>
-          <tr><td>Security Key series</td><td>Passkeys, Applications (NFC toggle), Reset</td></tr>
-          <tr><td>YubiKey 4</td><td>Accounts, Certificates, OTP slots, OpenPGP, Applications (USB mode), Reset</td></tr>
+          <tr><td>YubiKey Bio Multi-protocol</td><td>Passkeys, Fingerprints, Smart card, Interfaces, Reset (including device-wide)</td></tr>
+          <tr><td>YubiKey Bio FIDO Edition</td><td>Passkeys, Fingerprints, Interfaces, Reset</td></tr>
+          <tr><td>Security Key series</td><td>Passkeys, Interfaces (NFC toggle), Reset</td></tr>
+          <tr><td>YubiKey 4</td><td>Authenticator codes, Smart card, OTP slots, OpenPGP, Interfaces (USB mode), Reset</td></tr>
           <tr><td>YubiKey NEO</td><td>Same as YubiKey 4 (U2F only, no passkey management)</td></tr>
           <tr><td>YubiKey Standard / Edge / Nano (fw 2.x)</td><td>OTP slots only</td></tr>
         </tbody>
@@ -283,7 +285,7 @@
       <div><span class="ms">shield_lock</span><h4>Secrets stay put</h4><p>A remembered OATH password is stored as a derived access key, not the password, in app-private storage backed by Android Keystore. It's excluded from backups and device transfer.</p></div>
       <div><span class="ms">content_paste_off</span><h4>Sensitive clipboard</h4><p>Copied codes and passwords are marked sensitive, so Android 13+ hides them in the clipboard preview.</p></div>
       <div><span class="ms">edit_note</span><h4>Changed fields only</h4><p>Configuration writes send only the fields you changed, and a reconnect retry never resends a write that already finished.</p></div>
-      <div><span class="ms">warning</span><h4>Guarded resets</h4><p>Factory reset sits at the bottom of Settings and needs you to type <code>RESET</code>. PIN, PUK and reset-code fields open a numeric keypad.</p></div>
+      <div><span class="ms">warning</span><h4>Guarded resets</h4><p>Factory reset sits at the bottom of Settings and needs you to type <code>RESET</code>. PIN, PUK and reset-code fields open a numeric keypad and show "N of M tries left", turning red at three or fewer with what happens at zero.</p></div>
       <div><span class="ms">verified</span><h4>Scanned on every push</h4><p>GitHub Actions runs unit tests, OSV-Scanner, Semgrep and Android Lint. Release APKs are signed and come with SHA-256 checksums.</p></div>
       <div><span class="ms">wifi_off</span><h4>Minimal network</h4><p>Only the passkey provider uses the internet, to fetch Google's browser list and a site's <code>assetlinks.json</code>. No user data is sent.</p></div>
     </div>
@@ -294,7 +296,7 @@
 <section class="section download" id="download">
   <div class="wrap dl-in">
     <img src="assets/icon.png" alt="" width="72" height="72" class="dl-icon">
-    <h2>Get YK Manager v2.44</h2>
+    <h2>Get YK Manager v2.45</h2>
     <p class="sub">Download the signed APK from GitHub Releases. It installs on Android 7.0 and up. An Android App Bundle and SHA-256 checksums are included with each release.</p>
     <div class="cta-row center">
       <a class="btn btn-primary" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest"><span class="ms">download</span> Download APK</a>
@@ -302,7 +304,7 @@
       <a class="btn btn-ghost" href="https://github.com/sponsors/Skorchin-NET"><span class="ms">favorite</span> Sponsor</a>
     </div>
     <pre class="verify"><span class="c"># verify your download</span>
-sha256sum -c YKManager-v2.44-SHA256SUMS.txt</pre>
+sha256sum -c YKManager-v2.45-SHA256SUMS.txt</pre>
   </div>
 </section>
 </main>
