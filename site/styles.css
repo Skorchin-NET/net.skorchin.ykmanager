@@ -310,3 +310,22 @@ tbody tr:hover{background:var(--surface)}
 }
 @media (max-width:360px){ .phone{transform:scale(.92);transform-origin:top center;margin-bottom:-50px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* v2.45: connection status line, grouped menu, tries meter, NFC sheet */
+.cstrip{display:flex;align-items:center;gap:4px;margin:0 12px 6px;padding:4px 10px;border-radius:8px;background:#26301d;color:#cfe8b4;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstrip .ms{font-size:13px}
+.drawer{overflow:hidden}
+.drawer .di{height:auto;min-height:30px;padding:3px 14px}
+.di span small{display:block;font-size:9px;color:var(--p-onv);opacity:.8;line-height:1.2}
+.di.off{opacity:.45}
+.dsec{font-size:10.5px;font-weight:500;color:var(--p-pri);padding:8px 14px 2px}
+.tries{margin:6px 0 4px;font-size:10.5px;color:var(--p-onv)}
+.tries i{display:block;height:4px;border-radius:2px;margin-top:3px;background:linear-gradient(90deg,#9bd469 var(--w),#49454f var(--w))}
+.tries.low span{color:#ffb4ab}
+.tries.low i{background:linear-gradient(90deg,#ffb4ab var(--w),#49454f var(--w))}
+.nfcsheet p{font-size:12px;color:var(--p-onv);text-align:center;margin:6px 0 8px}
+.nfcsheet .nfcwave{margin:4px auto 8px}
+.nfcsheet .btnrow{justify-content:flex-end;margin-top:12px}
+.tb .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tb .t.long{font-size:14px;letter-spacing:-.1px}
+.tb .t.xlong{font-size:12.5px}
