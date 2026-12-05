@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YK Manager: YubiKey Manager App for Android (USB and NFC)</title>
-<meta name="description" content="Free, open-source YubiKey manager for Android. Manage OATH authenticator codes, FIDO2 passkeys, PIV certificates, OTP slots and OpenPGP over USB or NFC, no computer needed.">
+<meta name="description" content="Open-source YubiKey manager for Android. Manage OATH authenticator codes, FIDO2 passkeys, PIV certificates, OTP slots and OpenPGP over USB or NFC, no computer needed.">
 <link rel="canonical" href="https://ykmanager.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#121312">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="YK Manager">
 <meta property="og:url" content="https://ykmanager.com/">
 <meta property="og:title" content="YK Manager: your entire YubiKey, managed from Android">
-<meta property="og:description" content="Manage YubiKey OATH codes, passkeys, PIV, OTP slots and OpenPGP from your Android phone over USB or NFC. Free and open source.">
+<meta property="og:description" content="Manage YubiKey OATH codes, passkeys, PIV, OTP slots and OpenPGP from your Android phone over USB or NFC. Open source.">
 <meta property="og:image" content="https://ykmanager.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -69,8 +69,6 @@
       "installUrl": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest",
       "codeRepository": "https://github.com/Skorchin-NET/net.skorchin.ykmanager",
       "releaseNotes": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/blob/main/docs/RELEASE-NOTES.md",
-      "isAccessibleForFree": true,
-      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
       "featureList": [
         "OATH TOTP and HOTP authenticator codes",
         "FIDO2 passkey management and Android 14+ passkey provider",
@@ -139,7 +137,15 @@
   },
   {
    "@type": "Question",
-   "name": "Is YK Manager free and open source?",
+   "name": "When will YK Manager be on Google Play?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "YK Manager is in a Google Play closed test now. Sign up on this page with your Google account email to join the test. The first 25 testers get free lifetime access."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is YK Manager open source?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up."
@@ -173,6 +179,7 @@
       <a href="#recipes">Batch setup</a>
       <a href="#keys">Supported keys</a>
       <a href="#faq">FAQ</a>
+      <a href="#beta">Join beta</a>
     </nav>
     <a class="btn btn-sm btn-primary" href="#download">Download</a>
   </div>
@@ -195,6 +202,7 @@
           <span class="ms">code</span> View source on GitHub
         </a>
       </div>
+      <a class="beta-link" href="#beta"><span class="ms">how_to_reg</span>Join the Google Play beta. The first 25 testers get free lifetime access.</a>
       <ul class="facts">
         <li><span class="ms">android</span>Android 7.0+</li>
         <li><span class="ms">usb</span>USB-C / OTG</li>
@@ -216,6 +224,39 @@
     <div><b>USB first</b><span>NFC tap when no key is plugged in</span></div>
     <div><b>Android 14+</b><span>Built-in passkey provider</span></div>
     <div><b>0 secrets</b><span>in inventory reports</span></div>
+  </div>
+</section>
+
+<!-- BETA SIGNUP -->
+<section class="section beta" id="beta">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Google Play closed test</p>
+      <h2>Help bring YK Manager to Google Play.</h2>
+      <p class="sub">Before a new app can launch on Google Play, it needs a closed test with at least 12 testers who keep it installed for 14 days. Sign up with the Google account email you use on your Android phone. You'll be added to the test and sent the Google Play opt-in link by email.</p>
+      <div class="perk"><span class="ms">workspace_premium</span><div><b>The first 25 testers get free lifetime access.</b><span id="betaSpots">Lifetime spots are limited to the first 25 signups.</span></div></div>
+      <ul class="checks">
+        <li><span class="ms">check_circle</span>Install the test build from Google Play and keep it for at least 14 days.</li>
+        <li><span class="ms">check_circle</span>Try it with your YubiKey over USB or NFC and report anything that breaks.</li>
+        <li><span class="ms">check_circle</span>Your email is used only for the test and is never shared or shown publicly.</li>
+      </ul>
+    </div>
+    <div class="beta-card">
+      <form id="betaForm" novalidate>
+        <h3>Join the tester list</h3>
+        <label for="bName">Name</label>
+        <input id="bName" name="name" type="text" autocomplete="name" maxlength="80" required>
+        <label for="bEmail">Google account email</label>
+        <input id="bEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@gmail.com">
+        <small class="hint">Use the account signed in to Google Play on your phone.</small>
+        <label for="bDevice">Phone model <span class="optional">(optional)</span></label>
+        <input id="bDevice" name="device" type="text" maxlength="80" placeholder="Pixel 9, Galaxy S25…">
+        <div class="hp" aria-hidden="true"><label for="bWebsite">Website</label><input id="bWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <label class="check"><input id="bAgree" type="checkbox" required> <span>I'll install the test build and keep it for at least 14 days.</span></label>
+        <button class="btn btn-primary" type="submit" id="betaBtn"><span class="ms">how_to_reg</span> Sign up to test</button>
+        <p class="form-msg" id="betaMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -451,7 +492,8 @@
       <details class="faq-item"><summary><h3>Does it work over NFC as well as USB?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. YK Manager uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can&#x27;t be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor.</p></details>
       <details class="faq-item"><summary><h3>Can I use passkeys stored on my YubiKey to sign in on Android?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes, on Android 14 and later. YK Manager registers as a Credential Manager passkey provider, so YubiKey appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature.</p></details>
       <details class="faq-item"><summary><h3>Does YK Manager store my PINs or passwords?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. The FIDO2 PIN is held in memory only for the key it was entered on and is never stored. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore and excluded from backups. Key reports never include PINs, secrets or codes.</p></details>
-      <details class="faq-item"><summary><h3>Is YK Manager free and open source?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up.</p></details>
+      <details class="faq-item"><summary><h3>When will YK Manager be on Google Play?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>YK Manager is in a Google Play closed test now. Sign up on this page with your Google account email to join the test. The first 25 testers get free lifetime access.</p></details>
+      <details class="faq-item"><summary><h3>Is YK Manager open source?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up.</p></details>
       <details class="faq-item"><summary><h3>Is YK Manager made by Yubico?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. YK Manager is an independent app built on Yubico&#x27;s open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico.</p></details>
     </div>
   </div>
@@ -487,5 +529,6 @@ sha256sum -c YKManager-v2.45-SHA256SUMS.txt</pre>
   <p id="lbCap"></p>
 </dialog>
 <script src="screens.js"></script>
+<script src="beta.js" defer></script>
 </body>
 </html>
