@@ -28,7 +28,7 @@ fun TroubleshootingScreen(vm: AppViewModel) {
                 style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
             Hint("• Samsung Auto Blocker: Maximum restrictions (One UI 9) cuts USB connections entirely. Settings → Security and privacy → Auto Blocker.")
-            Hint("• Block USB connections while locked (Samsung, on by default): Settings → Security and privacy → More security settings. The key drops when the screen locks and stays off until replugged; YK Manager keeps the screen on while a key is plugged in.")
+            Hint("• Block USB connections while locked (Samsung, on by default): Settings → Security and privacy → More security settings. The key drops when the screen locks and stays off until replugged; Fobhelm keeps the screen on while a key is plugged in.")
             Hint("• Android Advanced Protection (USB protection): new USB devices are charge-only while the phone is locked.")
             Hint("• Check the key's light comes on when plugged in. No light: reseat it, flip it, or remove any adapter.")
             Spacer(Modifier.height(8.dp))

@@ -55,7 +55,7 @@ object LegalText {
 
     val sections: List<Pair<String, String>> = listOf(
         "1. Acceptance" to
-            "By installing or using YK Manager (the \"App\") you agree to these Terms of Use. If you do not agree, do not use the App.",
+            "By installing or using Fobhelm (the \"App\") you agree to these Terms of Use. If you do not agree, do not use the App.",
 
         "2. What the App does" to
             "The App lets you view and change the configuration of compatible hardware security keys over USB or NFC, " +
@@ -72,7 +72,7 @@ object LegalText {
         "4. No warranty and limitation of liability" to warranty,
 
         "5. Not affiliated with Yubico" to
-            "YK Manager is an independent application. It is not developed, endorsed, sponsored or supported by Yubico AB. " +
+            "Fobhelm is an independent application. It is not developed, endorsed, sponsored or supported by Yubico AB. " +
             "YubiKey and Yubico are registered trademarks of Yubico AB and are used only to describe compatibility. " +
             "For official support of your key, contact its manufacturer.",
 
@@ -157,7 +157,7 @@ fun LegalScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
     ) {
-        Text("YK Manager", style = MaterialTheme.typography.headlineSmall)
+        Text("Fobhelm", style = MaterialTheme.typography.headlineSmall)
         Text("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("An independent manager for hardware security keys. Not affiliated with or endorsed by Yubico AB.",
@@ -218,7 +218,7 @@ fun TermsGate(onAccepted: () -> Unit, onDeclined: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    "YK Manager changes the configuration of your security key. Some operations are permanent " +
+                    "Fobhelm changes the configuration of your security key. Some operations are permanent " +
                         "and cannot be undone. The app is provided \"as is\" without warranty of any kind.",
                     style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                 )

@@ -20,7 +20,7 @@ enum class NfcTapAction(val label: String, val description: String) {
     ),
     COPY_OTP(
         "Copy the NDEF one-time password",
-        "Read the key's NDEF record (the OTP it would type into a browser) and copy the one-time password to the clipboard. Also works when another app is in front: YK Manager opens briefly, copies, and returns you to that app.",
+        "Read the key's NDEF record (the OTP it would type into a browser) and copy the one-time password to the clipboard. Also works when another app is in front: Fobhelm opens briefly, copies, and returns you to that app.",
     ),
     SHOW_OTP(
         "Show the NDEF one-time password",
@@ -59,7 +59,7 @@ class AppSettings(context: Context) {
 
     /**
      * A YubiKey whose NDEF output is a text record (text mode, or a static password)
-     * matches no app, so when YK Manager is not in front Android shows its own
+     * matches no app, so when Fobhelm is not in front Android shows its own
      * "New tag scanned" box with the raw keyboard scan codes. While the tap action is
      * to copy or show the OTP, register the app for NDEF text records (a disabled-by-
      * default activity alias) so the tap is decoded here instead; otherwise leave
@@ -76,8 +76,8 @@ class AppSettings(context: Context) {
 
     private val _openOnUsb = MutableStateFlow(prefs.getBoolean(KEY_OPEN_ON_USB, true))
     /**
-     * Register YK Manager as an app for a plugged-in YubiKey, so Android offers to open it
-     * (with "Always open YK Manager when YubiKey is connected"). On by default.
+     * Register Fobhelm as an app for a plugged-in YubiKey, so Android offers to open it
+     * (with "Always open Fobhelm when YubiKey is connected"). On by default.
      */
     val openOnUsb: StateFlow<Boolean> = _openOnUsb.asStateFlow()
 

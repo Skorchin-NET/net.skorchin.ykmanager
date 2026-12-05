@@ -40,7 +40,7 @@
     if (!document.getElementById('bAgree').checked) { say('Please confirm you can keep the test build installed for 14 days.', 'err'); return; }
     btn.disabled = true; say('Signing you up…');
     try {
-      const r = await rpc('join_beta', { p_name: name, p_email: email, p_device: form.device.value.trim() || null, p_source: 'ykmanager.com' });
+      const r = await rpc('join_beta', { p_name: name, p_email: email, p_device: form.device.value.trim() || null, p_source: 'fobhelm.com' });
       showSpots(r.spots_left);
       const perk = r.lifetime ? ' You have one of the 25 free lifetime spots.' : ' The lifetime spots are taken, but you are on the test list.';
       const next = ' Watch your inbox for the Google Play opt-in link.';

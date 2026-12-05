@@ -8,7 +8,7 @@ import androidx.core.content.edit
 
 /** Site name used by the in-app "Test passkey sheet" button; never a real domain. */
 const val PASSKEY_SELF_TEST_RP_ID = "selftest.ykmanager.invalid"
-const val PASSKEY_SELF_TEST_OK = "YK Manager self-test entry picked"
+const val PASSKEY_SELF_TEST_OK = "Fobhelm self-test entry picked"
 
 /**
  * Small local store for the passkey provider:
@@ -132,8 +132,8 @@ class PasskeyStore(context: Context) {
     }
 
     /**
-     * Records that Android asked YK Manager what it can offer (the step
-     * before the passkey sheet opens). If a sign-in never shows YK Manager
+     * Records that Android asked Fobhelm what it can offer (the step
+     * before the passkey sheet opens). If a sign-in never shows Fobhelm
      * and nothing is recorded here, Android or the browser never asked it.
      */
     @Synchronized

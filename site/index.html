@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YK Manager: YubiKey Manager App for Android (USB and NFC)</title>
+<title>Fobhelm: Android app for YubiKey (USB and NFC)</title>
 <meta name="description" content="Open-source YubiKey manager for Android. Manage OATH authenticator codes, FIDO2 passkeys, PIV certificates, OTP slots and OpenPGP over USB or NFC, no computer needed.">
-<link rel="canonical" href="https://ykmanager.com/">
+<link rel="canonical" href="https://fobhelm.com/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#121312">
 <meta name="author" content="Skorchin-NET">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="YK Manager">
-<meta property="og:url" content="https://ykmanager.com/">
-<meta property="og:title" content="YK Manager: your entire YubiKey, managed from Android">
+<meta property="og:site_name" content="Fobhelm">
+<meta property="og:url" content="https://fobhelm.com/">
+<meta property="og:title" content="Fobhelm: your entire YubiKey, managed from Android">
 <meta property="og:description" content="Manage YubiKey OATH codes, passkeys, PIV, OTP slots and OpenPGP from your Android phone over USB or NFC. Open source.">
-<meta property="og:image" content="https://ykmanager.com/assets/og.jpg">
+<meta property="og:image" content="https://fobhelm.com/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="YK Manager: your entire YubiKey, managed from Android">
+<meta property="og:image:alt" content="Fobhelm: your entire YubiKey, managed from Android">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="YK Manager: your entire YubiKey, managed from Android">
+<meta name="twitter:title" content="Fobhelm: your entire YubiKey, managed from Android">
 <meta name="twitter:description" content="Manage YubiKey OATH codes, passkeys, PIV, OTP slots and OpenPGP from your Android phone over USB or NFC.">
-<meta name="twitter:image" content="https://ykmanager.com/assets/og.jpg">
+<meta name="twitter:image" content="https://fobhelm.com/assets/og.jpg">
 <link rel="icon" href="/assets/icon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -33,37 +33,37 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://ykmanager.com/#website",
-      "url": "https://ykmanager.com/",
-      "name": "YK Manager",
+      "@id": "https://fobhelm.com/#website",
+      "url": "https://fobhelm.com/",
+      "name": "Fobhelm",
       "inLanguage": "en",
-      "publisher": {"@id": "https://ykmanager.com/#org"}
+      "publisher": {"@id": "https://fobhelm.com/#org"}
     },
     {
       "@type": "Organization",
-      "@id": "https://ykmanager.com/#org",
+      "@id": "https://fobhelm.com/#org",
       "name": "Skorchin-NET",
       "url": "https://skorchin.net",
-      "logo": "https://ykmanager.com/assets/icon.png",
+      "logo": "https://fobhelm.com/assets/icon.png",
       "sameAs": ["https://github.com/Skorchin-NET"]
     },
     {
       "@type": "MobileApplication",
-      "@id": "https://ykmanager.com/#app",
-      "name": "YK Manager",
-      "alternateName": "YK Manager for Android",
-      "url": "https://ykmanager.com/",
+      "@id": "https://fobhelm.com/#app",
+      "name": "Fobhelm",
+      "alternateName": ["Fobhelm for Android", "YK Manager"],
+      "url": "https://fobhelm.com/",
       "description": "Open-source Android app that manages YubiKey OATH accounts, FIDO2 passkeys, PIV certificates, OTP slots, OpenPGP and device settings over USB or NFC.",
       "operatingSystem": "Android 7.0 or later",
       "applicationCategory": "SecurityApplication",
       "softwareVersion": "2.45",
       "datePublished": "2026-12-03",
-      "image": "https://ykmanager.com/assets/og.jpg",
+      "image": "https://fobhelm.com/assets/og.jpg",
       "screenshot": [
-        "https://ykmanager.com/assets/shots/home.webp",
-        "https://ykmanager.com/assets/shots/accounts.webp",
-        "https://ykmanager.com/assets/shots/passkeys.webp",
-        "https://ykmanager.com/assets/shots/smart-card.webp"
+        "https://fobhelm.com/assets/shots/home.webp",
+        "https://fobhelm.com/assets/shots/accounts.webp",
+        "https://fobhelm.com/assets/shots/passkeys.webp",
+        "https://fobhelm.com/assets/shots/smart-card.webp"
       ],
       "downloadUrl": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest",
       "installUrl": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest",
@@ -79,8 +79,8 @@
         "YubiKey Bio fingerprint enrollment",
         "Batch setup recipes and key reports"
       ],
-      "author": {"@id": "https://ykmanager.com/#org"},
-      "publisher": {"@id": "https://ykmanager.com/#org"}
+      "author": {"@id": "https://fobhelm.com/#org"},
+      "publisher": {"@id": "https://fobhelm.com/#org"}
     }
   ]
 }
@@ -100,12 +100,12 @@
    "name": "Can I manage a YubiKey from an Android phone without a computer?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes. YK Manager does what desktop YubiKey Manager does, from your phone. Plug the key in over USB-C or OTG, or tap it over NFC, to manage authenticator codes, passkeys, PIV certificates, OTP slots, OpenPGP and interface settings."
+    "text": "Yes. Fobhelm does what Yubico's desktop YubiKey Manager does, from your phone. Plug the key in over USB-C or OTG, or tap it over NFC, to manage authenticator codes, passkeys, PIV certificates, OTP slots, OpenPGP and interface settings."
    }
   },
   {
    "@type": "Question",
-   "name": "Which YubiKeys does YK Manager support?",
+   "name": "Which YubiKeys does Fobhelm support?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Every YubiKey generation is detected. YubiKey 5, 5 FIPS and 5 CSPN get every feature. YubiKey Bio adds fingerprint enrollment, the Security Key series gets passkeys and interfaces, YubiKey 4 and NEO get authenticator codes, smart card, OTP slots and OpenPGP, and fw 2.x keys get OTP slots."
@@ -116,7 +116,7 @@
    "name": "Does it work over NFC as well as USB?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes. YK Manager uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can't be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor."
+    "text": "Yes. Fobhelm uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can't be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor."
    }
   },
   {
@@ -124,12 +124,12 @@
    "name": "Can I use passkeys stored on my YubiKey to sign in on Android?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Yes, on Android 14 and later. YK Manager registers as a Credential Manager passkey provider, so YubiKey appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature."
+    "text": "Yes, on Android 14 and later. Fobhelm registers as a Credential Manager passkey provider, so YubiKey appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature."
    }
   },
   {
    "@type": "Question",
-   "name": "Does YK Manager store my PINs or passwords?",
+   "name": "Does Fobhelm store my PINs or passwords?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "No. The FIDO2 PIN is held in memory only for the key it was entered on and is never stored. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore and excluded from backups. Key reports never include PINs, secrets or codes."
@@ -137,15 +137,15 @@
   },
   {
    "@type": "Question",
-   "name": "When will YK Manager be on Google Play?",
+   "name": "When will Fobhelm be on Google Play?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "YK Manager is in a Google Play closed test now. Sign up on this page with your Google account email to join the test. The first 25 testers get free lifetime access."
+    "text": "Fobhelm is in a Google Play closed test now. Sign up on this page with your Google account email to join the test. The first 25 testers get free lifetime access."
    }
   },
   {
    "@type": "Question",
-   "name": "Is YK Manager open source?",
+   "name": "Is Fobhelm open source?",
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up."
@@ -153,10 +153,10 @@
   },
   {
    "@type": "Question",
-   "name": "Is YK Manager made by Yubico?",
+   "name": "Is Fobhelm made by Yubico?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "No. YK Manager is an independent app built on Yubico's open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico."
+    "text": "No. Fobhelm is an independent app built on Yubico's open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico."
    }
   }
  ]
@@ -167,9 +167,9 @@
 
 <header class="nav" id="top">
   <div class="wrap nav-in">
-    <a class="brand" href="#top" aria-label="YK Manager home">
+    <a class="brand" href="#top" aria-label="Fobhelm home">
       <img src="assets/icon.png" alt="" width="28" height="28">
-      <span>YK Manager</span>
+      <span>Fobhelm</span>
     </a>
     <nav class="links" aria-label="Sections">
       <a href="#apps">Features</a>
@@ -193,7 +193,7 @@
     <div class="hero-copy">
       <p class="eyebrow"><span class="dot"></span> v2.45 released Dec 3, 2026</p>
       <h1>Your entire YubiKey,<br>managed from Android.</h1>
-      <p class="lede">YK Manager does what desktop YubiKey Manager does, from your phone. Plug in over USB or tap over NFC to manage OATH codes, passkeys, PIV certificates, OTP slots, OpenPGP and device settings, with no computer needed.</p>
+      <p class="lede">Fobhelm (formerly YK Manager) does what desktop YubiKey Manager does, from your phone. Plug in over USB or tap over NFC to manage OATH codes, passkeys, PIV certificates, OTP slots, OpenPGP and device settings, with no computer needed.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest">
           <span class="ms">download</span> Download APK
@@ -232,7 +232,7 @@
   <div class="wrap split">
     <div>
       <p class="kicker">Google Play closed test</p>
-      <h2>Help bring YK Manager to Google Play.</h2>
+      <h2>Help bring Fobhelm to Google Play.</h2>
       <p class="sub">Before a new app can launch on Google Play, it needs a closed test with at least 12 testers who keep it installed for 14 days. Sign up with the Google account email you use on your Android phone. You'll be added to the test and sent the Google Play opt-in link by email.</p>
       <div class="perk"><span class="ms">workspace_premium</span><div><b>The first 25 testers get free lifetime access.</b><span id="betaSpots">Lifetime spots are limited to the first 25 signups.</span></div></div>
       <ul class="checks">
@@ -265,7 +265,7 @@
   <div class="wrap">
     <div class="sec-head">
       <p class="kicker">Every application, one app</p>
-      <h2>The menu you know from desktop YubiKey Manager, on your phone.</h2>
+      <h2>Every YubiKey application, on your phone.</h2>
       <p class="sub">The menu puts everyday screens (Authenticator codes, Passkeys, Fingerprints) above an Advanced section (Smart card, OpenPGP, OTP slots, Interfaces, Batch setup, Key report), with a one-line explanation under each. Screens the connected key doesn't support stay listed, greyed out with the reason. A YubiKey 5 gets everything; a Security Key gets passkeys and interfaces; a YubiKey Bio adds fingerprint enrollment.</p>
     </div>
     <div class="grid-apps">
@@ -348,7 +348,7 @@
     <div class="sec-head">
       <p class="kicker">Real screenshots</p>
       <h2>Captured on a phone with a real YubiKey.</h2>
-      <p class="sub">Screenshots of YK Manager on Android with a YubiKey 5C NFC plugged in over USB. Account emails, one-time codes and the key's serial number are replaced with placeholders. Select any screenshot to enlarge it.</p>
+      <p class="sub">Screenshots of Fobhelm on Android with a YubiKey 5C NFC plugged in over USB. Account emails, one-time codes and the key's serial number are replaced with placeholders. Select any screenshot to enlarge it.</p>
     </div>
     <div class="shots" id="shots">
       <figure><button class="shot-btn" data-full="assets/shots/home.webp"><img src="assets/shots/home.webp" alt="Home screen for a YubiKey 5C NFC connected over USB, showing firmware 5.8.0, device details and USB applications" loading="lazy" width="360" height="780"></button><figcaption><b>Key at a glance</b>Model, firmware, serial and every USB and NFC application on the key.</figcaption></figure>
@@ -371,16 +371,16 @@
     <div>
       <p class="kicker">Plug in or tap</p>
       <h2>USB first, NFC when you need it.</h2>
-      <p class="sub">YK Manager uses a plugged-in key for every action. It only asks for an NFC tap when no key is on USB or the USB key can't be read, and it tells you why. A status line under the title always shows which YubiKey is connected, over USB or NFC, and whether it is ready.</p>
+      <p class="sub">Fobhelm uses a plugged-in key for every action. It only asks for an NFC tap when no key is on USB or the USB key can't be read, and it tells you why. A status line under the title always shows which YubiKey is connected, over USB or NFC, and whether it is ready.</p>
       <ol class="steps">
-        <li><span class="n">1</span><div><h4>Plug in and it opens</h4><p>YK Manager registers for Yubico's USB vendor ID, so Android can open it automatically and grant USB access without a separate prompt.</p></div></li>
+        <li><span class="n">1</span><div><h4>Plug in and it opens</h4><p>Fobhelm registers for Yubico's USB vendor ID, so Android can open it automatically and grant USB access without a separate prompt.</p></div></li>
         <li><span class="n">2</span><div><h4>Or hold the key to the phone</h4><p>Start an action and a bottom sheet says why a tap is needed and where to hold the key. If a key is plugged in, it offers <b>Try USB again</b>. Keep the key in place until the app confirms.</p></div></li>
         <li><span class="n">3</span><div><h4>Set what an idle tap does</h4><p>An idle tap can open Authenticator codes, show or copy OTP output, open a link, refresh, or do nothing. You choose in Settings.</p></div></li>
         <li><span class="n">4</span><div><h4>Handles lock-screen USB cutoffs</h4><p>If a key is plugged in while the app is open, the screen stays on, so Samsung's "Block USB connections while locked" setting doesn't drop it. Help &amp; troubleshooting shows live USB status, each read attempt with its timing and any error, and the phone settings that block YubiKeys.</p></div></li>
       </ol>
     </div>
     <div class="connect-visual">
-      <div class="phone shot"><img src="assets/shots/home.webp" alt="Real screenshot of the YK Manager Home screen with a YubiKey 5C NFC connected over USB" width="360" height="780" loading="lazy"></div>
+      <div class="phone shot"><img src="assets/shots/home.webp" alt="Real screenshot of the Fobhelm Home screen with a YubiKey 5C NFC connected over USB" width="360" height="780" loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -389,12 +389,12 @@
 <section class="section passkeys" id="passkeys">
   <div class="wrap split rev">
     <div class="pk-visual">
-      <div class="phone shot"><img src="assets/shots/passkeys.webp" alt="Real screenshot of the YK Manager Passkeys screen with the passkey provider card" width="360" height="780" loading="lazy"></div>
+      <div class="phone shot"><img src="assets/shots/passkeys.webp" alt="Real screenshot of the Fobhelm Passkeys screen with the passkey provider card" width="360" height="780" loading="lazy"></div>
     </div>
     <div>
       <p class="kicker">Passkey provider for Android 14+</p>
       <h2>Sign in with the passkey stored on your YubiKey.</h2>
-      <p class="sub">Android's built-in security key support often can't ask for the FIDO2 PIN over NFC or find passkeys stored on the key. YK Manager plugs into Credential Manager as its own provider, so "YubiKey" appears in the sign-in sheet and the app handles the whole sign-in with your key.</p>
+      <p class="sub">Android's built-in security key support often can't ask for the FIDO2 PIN over NFC or find passkeys stored on the key. Fobhelm plugs into Credential Manager as its own provider, so "YubiKey" appears in the sign-in sheet and the app handles the whole sign-in with your key.</p>
       <ul class="checks">
         <li><span class="ms">check_circle</span>Enter your PIN before the tap, so one NFC tap handles both the PIN and the signature.</li>
         <li><span class="ms">check_circle</span>The PIN is kept in memory only for the key it was entered on and never stored. Switching keys forgets it, so it is never tried on the wrong key.</li>
@@ -406,7 +406,7 @@
       <div class="setup">
         <h4>Setup in three steps</h4>
         <ol>
-          <li>In YK Manager, open <b>Passkeys</b> and tap <b>Turn on</b> in the Passkey provider card.</li>
+          <li>In Fobhelm, open <b>Passkeys</b> and tap <b>Turn on</b> in the Passkey provider card.</li>
           <li>In Chrome, open Settings → Autofill services, choose <b>Autofill using another service</b>, then restart Chrome.</li>
           <li>On any site, pick <b>YubiKey</b>, tap or plug in your key, then enter the PIN.</li>
         </ol>
@@ -487,14 +487,14 @@
       <h2>YubiKey on Android: common questions.</h2>
     </div>
     <div class="faq-list">
-      <details class="faq-item"><summary><h3>Can I manage a YubiKey from an Android phone without a computer?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. YK Manager does what desktop YubiKey Manager does, from your phone. Plug the key in over USB-C or OTG, or tap it over NFC, to manage authenticator codes, passkeys, PIV certificates, OTP slots, OpenPGP and interface settings.</p></details>
-      <details class="faq-item"><summary><h3>Which YubiKeys does YK Manager support?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Every YubiKey generation is detected. YubiKey 5, 5 FIPS and 5 CSPN get every feature. YubiKey Bio adds fingerprint enrollment, the Security Key series gets passkeys and interfaces, YubiKey 4 and NEO get authenticator codes, smart card, OTP slots and OpenPGP, and fw 2.x keys get OTP slots.</p></details>
-      <details class="faq-item"><summary><h3>Does it work over NFC as well as USB?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. YK Manager uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can&#x27;t be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor.</p></details>
-      <details class="faq-item"><summary><h3>Can I use passkeys stored on my YubiKey to sign in on Android?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes, on Android 14 and later. YK Manager registers as a Credential Manager passkey provider, so YubiKey appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature.</p></details>
-      <details class="faq-item"><summary><h3>Does YK Manager store my PINs or passwords?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. The FIDO2 PIN is held in memory only for the key it was entered on and is never stored. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore and excluded from backups. Key reports never include PINs, secrets or codes.</p></details>
-      <details class="faq-item"><summary><h3>When will YK Manager be on Google Play?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>YK Manager is in a Google Play closed test now. Sign up on this page with your Google account email to join the test. The first 25 testers get free lifetime access.</p></details>
-      <details class="faq-item"><summary><h3>Is YK Manager open source?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up.</p></details>
-      <details class="faq-item"><summary><h3>Is YK Manager made by Yubico?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. YK Manager is an independent app built on Yubico&#x27;s open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico.</p></details>
+      <details class="faq-item"><summary><h3>Can I manage a YubiKey from an Android phone without a computer?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. Fobhelm does what desktop YubiKey Manager does, from your phone. Plug the key in over USB-C or OTG, or tap it over NFC, to manage authenticator codes, passkeys, PIV certificates, OTP slots, OpenPGP and interface settings.</p></details>
+      <details class="faq-item"><summary><h3>Which YubiKeys does Fobhelm support?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Every YubiKey generation is detected. YubiKey 5, 5 FIPS and 5 CSPN get every feature. YubiKey Bio adds fingerprint enrollment, the Security Key series gets passkeys and interfaces, YubiKey 4 and NEO get authenticator codes, smart card, OTP slots and OpenPGP, and fw 2.x keys get OTP slots.</p></details>
+      <details class="faq-item"><summary><h3>Does it work over NFC as well as USB?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. Fobhelm uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can&#x27;t be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor.</p></details>
+      <details class="faq-item"><summary><h3>Can I use passkeys stored on my YubiKey to sign in on Android?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes, on Android 14 and later. Fobhelm registers as a Credential Manager passkey provider, so YubiKey appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature.</p></details>
+      <details class="faq-item"><summary><h3>Does Fobhelm store my PINs or passwords?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. The FIDO2 PIN is held in memory only for the key it was entered on and is never stored. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore and excluded from backups. Key reports never include PINs, secrets or codes.</p></details>
+      <details class="faq-item"><summary><h3>When will Fobhelm be on Google Play?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Fobhelm is in a Google Play closed test now. Sign up on this page with your Google account email to join the test. The first 25 testers get free lifetime access.</p></details>
+      <details class="faq-item"><summary><h3>Is Fobhelm open source?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up.</p></details>
+      <details class="faq-item"><summary><h3>Is Fobhelm made by Yubico?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. Fobhelm is an independent app built on Yubico&#x27;s open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico.</p></details>
     </div>
   </div>
 </section>
@@ -503,7 +503,7 @@
 <section class="section download" id="download">
   <div class="wrap dl-in">
     <img src="assets/icon.png" alt="" width="72" height="72" class="dl-icon">
-    <h2>Get YK Manager v2.45</h2>
+    <h2>Get Fobhelm v2.45</h2>
     <p class="sub">Download the signed APK from GitHub Releases. It installs on Android 7.0 and up. An Android App Bundle and SHA-256 checksums are included with each release.</p>
     <div class="cta-row center">
       <a class="btn btn-primary" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest"><span class="ms">download</span> Download APK</a>
@@ -518,8 +518,8 @@ sha256sum -c YKManager-v2.45-SHA256SUMS.txt</pre>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div class="brand"><img src="assets/icon.png" alt="" width="22" height="22"><span>YK Manager</span></div>
-    <p>Built by <a href="https://github.com/Skorchin-NET">Skorchin-NET</a> on Yubico's YubiKit SDK. Provided without warranty. YubiKey and Yubico are trademarks of Yubico AB. YK Manager is independent and not affiliated with or endorsed by Yubico. In the real screenshots, account emails, one-time codes and the key serial number are placeholders. The hero and screen tour previews use sample key data.</p>
+    <div class="brand"><img src="assets/icon.png" alt="" width="22" height="22"><span>Fobhelm</span></div>
+    <p>Built by <a href="https://github.com/Skorchin-NET">Skorchin-NET</a> on Yubico's YubiKit SDK. Provided without warranty. YubiKey and Yubico are trademarks of Yubico AB. Fobhelm, formerly YK Manager, is independent and not affiliated with or endorsed by Yubico. In the real screenshots, account emails, one-time codes and the key serial number are placeholders. The hero and screen tour previews use sample key data.</p>
   </div>
 </footer>
 

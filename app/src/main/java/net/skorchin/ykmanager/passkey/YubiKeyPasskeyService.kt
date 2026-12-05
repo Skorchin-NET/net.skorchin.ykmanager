@@ -27,12 +27,12 @@ import java.util.concurrent.atomic.AtomicInteger
 import androidx.core.net.toUri
 
 /**
- * Makes YK Manager a passkey provider in Android's Credential Manager
+ * Makes Fobhelm a passkey provider in Android's Credential Manager
  * (Settings > Passwords, passkeys & accounts), Android 14+.
  *
  * Android's built-in security-key path is limited (no PIN or discoverable
  * passkeys over NFC on many devices, double PIN prompts over USB, sites
- * that only offer the phone's own passkey). As a provider, YK Manager gets
+ * that only offer the phone's own passkey). As a provider, Fobhelm gets
  * the request itself and talks CTAP2 to the YubiKey directly over NFC or
  * USB, including PIN, fingerprint (Bio) and multiple accounts per site.
  *
@@ -88,10 +88,10 @@ class YubiKeyPasskeyService : CredentialProviderService() {
             val allowed = PasskeyJson.allowedIds(option.requestJson)
             rpSeen = rpId; allowSeen = allowed.size
 
-            // "Test passkey sheet" in YK Manager: answer with a marker entry only.
+            // "Test passkey sheet" in Fobhelm: answer with a marker entry only.
             if (caller == packageName && rpId == PASSKEY_SELF_TEST_RP_ID) {
-                entries += PublicKeyCredentialEntry.Builder(this, "YK Manager test", selfTestIntent(), option)
-                    .setDisplayName("YK Manager is working. Pick this to finish the test.")
+                entries += PublicKeyCredentialEntry.Builder(this, "Fobhelm test", selfTestIntent(), option)
+                    .setDisplayName("Fobhelm is working. Pick this to finish the test.")
                     .setIcon(icon())
                     .build()
                 continue
@@ -119,7 +119,7 @@ class YubiKeyPasskeyService : CredentialProviderService() {
                 .build()
         }
         } catch (e: Exception) {
-            // Never fail silently: a crash here would just hide YK Manager from the sheet.
+            // Never fail silently: a crash here would just hide Fobhelm from the sheet.
             recordAsked("get", caller, rpSeen, allowSeen, entries.size, "${e.javaClass.simpleName}: ${e.message}")
             callback.onResult(BeginGetCredentialResponse.Builder().setCredentialEntries(entries).build())
             return
