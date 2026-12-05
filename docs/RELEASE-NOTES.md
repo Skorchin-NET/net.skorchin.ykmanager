@@ -15,6 +15,27 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 - Passkeys: the FIDO2 PIN you type is kept in memory only for the YubiKey it was entered on (it is never stored). Swapping to a different key, including unplugging one and plugging in another, now forgets it, so it is never tried on the wrong key, where each wrong try costs one of the key's 8 PIN retries.
 
+### Screenshots
+
+YK Manager v2.45 with a YubiKey 5C NFC connected over USB. Account emails, one-time codes and the key's serial number are placeholders.
+
+<table>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/home.webp" width="160" alt="Home screen with a YubiKey 5C NFC connected over USB"><br>Home</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/menu.webp" width="160" alt="Menu with everyday screens above the Advanced section"><br>Menu</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/accounts.webp" width="160" alt="Authenticator codes"><br>Authenticator codes</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/passkeys.webp" width="160" alt="Passkey provider settings"><br>Passkeys</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/fido2.webp" width="160" alt="FIDO2 PIN and security settings"><br>FIDO2</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/smart-card.webp" width="160" alt="Smart card PIV application with tries left"><br>Smart card</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/openpgp.webp" width="160" alt="OpenPGP PINs"><br>OpenPGP</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/openpgp-keys.webp" width="160" alt="OpenPGP keys"><br>OpenPGP keys</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/otp-slots.webp" width="160" alt="OTP slots and decoder"><br>OTP slots</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Skorchin-NET/net.skorchin.ykmanager/main/docs/screenshots/v2.45/otp-configure.webp" width="160" alt="Configure slot 2 dialog"><br>Configure a slot</td>
+  </tr>
+</table>
+
 ## v2.44 (versionCode 58)
 
 - USB: YK Manager now registers for YubiKeys (Yubico vendor ID 0x1050), so plugging one in offers "Always open YK Manager when YubiKey is connected". Choosing it makes YK Manager the default and grants USB access without a separate prompt. Android opens the main screen directly (as Yubico Authenticator does), and a plugged-in key does not interrupt a passkey prompt.
