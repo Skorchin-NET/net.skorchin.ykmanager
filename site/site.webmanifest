@@ -1,0 +1,10 @@
+{
+  "name": "YK Manager",
+  "short_name": "YK Manager",
+  "description": "YubiKey manager for Android",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#121312",
+  "theme_color": "#121312",
+  "icons": [{"src": "/assets/icon.png", "sizes": "192x192", "type": "image/png"}]
+}

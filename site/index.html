@@ -3,14 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YK Manager for Android: program every YubiKey application from your phone</title>
-<meta name="description" content="YK Manager is an open-source Android app that manages YubiKey OATH accounts, passkeys, PIV certificates, OTP slots, OpenPGP and device settings over USB or NFC.">
-<link rel="icon" href="assets/icon.png">
+<title>YK Manager: YubiKey Manager App for Android (USB and NFC)</title>
+<meta name="description" content="Free, open-source YubiKey manager for Android. Manage OATH authenticator codes, FIDO2 passkeys, PIV certificates, OTP slots and OpenPGP over USB or NFC, no computer needed.">
+<link rel="canonical" href="https://ykmanager.com/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#121312">
+<meta name="author" content="Skorchin-NET">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YK Manager">
+<meta property="og:url" content="https://ykmanager.com/">
+<meta property="og:title" content="YK Manager: your entire YubiKey, managed from Android">
+<meta property="og:description" content="Manage YubiKey OATH codes, passkeys, PIV, OTP slots and OpenPGP from your Android phone over USB or NFC. Free and open source.">
+<meta property="og:image" content="https://ykmanager.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="YK Manager: your entire YubiKey, managed from Android">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="YK Manager: your entire YubiKey, managed from Android">
+<meta name="twitter:description" content="Manage YubiKey OATH codes, passkeys, PIV, OTP slots and OpenPGP from your Android phone over USB or NFC.">
+<meta name="twitter:image" content="https://ykmanager.com/assets/og.jpg">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" as="image" href="assets/hero.jpg" fetchpriority="high">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://ykmanager.com/#website",
+      "url": "https://ykmanager.com/",
+      "name": "YK Manager",
+      "inLanguage": "en",
+      "publisher": {"@id": "https://ykmanager.com/#org"}
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://ykmanager.com/#org",
+      "name": "Skorchin-NET",
+      "url": "https://skorchin.net",
+      "logo": "https://ykmanager.com/assets/icon.png",
+      "sameAs": ["https://github.com/Skorchin-NET"]
+    },
+    {
+      "@type": "MobileApplication",
+      "@id": "https://ykmanager.com/#app",
+      "name": "YK Manager",
+      "alternateName": "YK Manager for Android",
+      "url": "https://ykmanager.com/",
+      "description": "Open-source Android app that manages YubiKey OATH accounts, FIDO2 passkeys, PIV certificates, OTP slots, OpenPGP and device settings over USB or NFC.",
+      "operatingSystem": "Android 7.0 or later",
+      "applicationCategory": "SecurityApplication",
+      "softwareVersion": "2.45",
+      "datePublished": "2026-12-03",
+      "image": "https://ykmanager.com/assets/og.jpg",
+      "screenshot": [
+        "https://ykmanager.com/assets/shots/home.webp",
+        "https://ykmanager.com/assets/shots/accounts.webp",
+        "https://ykmanager.com/assets/shots/passkeys.webp",
+        "https://ykmanager.com/assets/shots/smart-card.webp"
+      ],
+      "downloadUrl": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest",
+      "installUrl": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest",
+      "codeRepository": "https://github.com/Skorchin-NET/net.skorchin.ykmanager",
+      "releaseNotes": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/blob/main/docs/RELEASE-NOTES.md",
+      "isAccessibleForFree": true,
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "featureList": [
+        "OATH TOTP and HOTP authenticator codes",
+        "FIDO2 passkey management and Android 14+ passkey provider",
+        "PIV smart card keys and certificates",
+        "Yubico OTP, HOTP, static password and challenge-response slots",
+        "OpenPGP PINs and key details",
+        "USB and NFC interface settings",
+        "YubiKey Bio fingerprint enrollment",
+        "Batch setup recipes and key reports"
+      ],
+      "author": {"@id": "https://ykmanager.com/#org"},
+      "publisher": {"@id": "https://ykmanager.com/#org"}
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Roboto:wght@400;500&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Can I manage a YubiKey from an Android phone without a computer?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. YK Manager does what desktop YubiKey Manager does, from your phone. Plug the key in over USB-C or OTG, or tap it over NFC, to manage authenticator codes, passkeys, PIV certificates, OTP slots, OpenPGP and interface settings."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Which YubiKeys does YK Manager support?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Every YubiKey generation is detected. YubiKey 5, 5 FIPS and 5 CSPN get every feature. YubiKey Bio adds fingerprint enrollment, the Security Key series gets passkeys and interfaces, YubiKey 4 and NEO get authenticator codes, smart card, OTP slots and OpenPGP, and fw 2.x keys get OTP slots."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it work over NFC as well as USB?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. YK Manager uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can't be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I use passkeys stored on my YubiKey to sign in on Android?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes, on Android 14 and later. YK Manager registers as a Credential Manager passkey provider, so YubiKey appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does YK Manager store my PINs or passwords?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. The FIDO2 PIN is held in memory only for the key it was entered on and is never stored. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore and excluded from backups. Key reports never include PINs, secrets or codes."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is YK Manager free and open source?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is YK Manager made by Yubico?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. YK Manager is an independent app built on Yubico's open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico."
+   }
+  }
+ ]
+}
+</script>
 </head>
 <body>
 
@@ -27,6 +172,7 @@
       <a href="#passkeys">Passkeys</a>
       <a href="#recipes">Batch setup</a>
       <a href="#keys">Supported keys</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-sm btn-primary" href="#download">Download</a>
   </div>
@@ -35,7 +181,7 @@
 <main>
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><img src="assets/hero.jpg" alt=""></div>
+  <div class="hero-bg" aria-hidden="true"><img src="assets/hero.jpg" alt="" width="1672" height="941" fetchpriority="high"></div>
   <div class="wrap hero-in">
     <div class="hero-copy">
       <p class="eyebrow"><span class="dot"></span> v2.45 released Dec 3, 2026</p>
@@ -288,6 +434,25 @@
       <div><span class="ms">warning</span><h4>Guarded resets</h4><p>Factory reset sits at the bottom of Settings and needs you to type <code>RESET</code>. PIN, PUK and reset-code fields open a numeric keypad and show "N of M tries left", turning red at three or fewer with what happens at zero.</p></div>
       <div><span class="ms">verified</span><h4>Scanned on every push</h4><p>GitHub Actions runs unit tests, OSV-Scanner, Semgrep and Android Lint. Release APKs are signed and come with SHA-256 checksums.</p></div>
       <div><span class="ms">wifi_off</span><h4>Minimal network</h4><p>Only the passkey provider uses the internet, to fetch Google's browser list and a site's <code>assetlinks.json</code>. No user data is sent.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section faq" id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Questions</p>
+      <h2>YubiKey on Android: common questions.</h2>
+    </div>
+    <div class="faq-list">
+      <details class="faq-item"><summary><h3>Can I manage a YubiKey from an Android phone without a computer?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. YK Manager does what desktop YubiKey Manager does, from your phone. Plug the key in over USB-C or OTG, or tap it over NFC, to manage authenticator codes, passkeys, PIV certificates, OTP slots, OpenPGP and interface settings.</p></details>
+      <details class="faq-item"><summary><h3>Which YubiKeys does YK Manager support?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Every YubiKey generation is detected. YubiKey 5, 5 FIPS and 5 CSPN get every feature. YubiKey Bio adds fingerprint enrollment, the Security Key series gets passkeys and interfaces, YubiKey 4 and NEO get authenticator codes, smart card, OTP slots and OpenPGP, and fw 2.x keys get OTP slots.</p></details>
+      <details class="faq-item"><summary><h3>Does it work over NFC as well as USB?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. YK Manager uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can&#x27;t be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor.</p></details>
+      <details class="faq-item"><summary><h3>Can I use passkeys stored on my YubiKey to sign in on Android?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes, on Android 14 and later. YK Manager registers as a Credential Manager passkey provider, so YubiKey appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature.</p></details>
+      <details class="faq-item"><summary><h3>Does YK Manager store my PINs or passwords?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. The FIDO2 PIN is held in memory only for the key it was entered on and is never stored. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore and excluded from backups. Key reports never include PINs, secrets or codes.</p></details>
+      <details class="faq-item"><summary><h3>Is YK Manager free and open source?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up.</p></details>
+      <details class="faq-item"><summary><h3>Is YK Manager made by Yubico?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. YK Manager is an independent app built on Yubico&#x27;s open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico.</p></details>
     </div>
   </div>
 </section>
