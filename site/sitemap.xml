@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://ykmanager.com/</loc>
+    <loc>https://fobhelm.com/</loc>
     <lastmod>2026-12-05</lastmod>
-    <image:image><image:loc>https://ykmanager.com/assets/og.jpg</image:loc></image:image>
-    <image:image><image:loc>https://ykmanager.com/assets/shots/home.webp</image:loc></image:image>
-    <image:image><image:loc>https://ykmanager.com/assets/shots/accounts.webp</image:loc></image:image>
-    <image:image><image:loc>https://ykmanager.com/assets/shots/passkeys.webp</image:loc></image:image>
-    <image:image><image:loc>https://ykmanager.com/assets/shots/smart-card.webp</image:loc></image:image>
-    <image:image><image:loc>https://ykmanager.com/assets/shots/otp-slots.webp</image:loc></image:image>
+    <image:image><image:loc>https://fobhelm.com/assets/og.jpg</image:loc></image:image>
+    <image:image><image:loc>https://fobhelm.com/assets/shots/home.webp</image:loc></image:image>
+    <image:image><image:loc>https://fobhelm.com/assets/shots/accounts.webp</image:loc></image:image>
+    <image:image><image:loc>https://fobhelm.com/assets/shots/passkeys.webp</image:loc></image:image>
+    <image:image><image:loc>https://fobhelm.com/assets/shots/smart-card.webp</image:loc></image:image>
+    <image:image><image:loc>https://fobhelm.com/assets/shots/otp-slots.webp</image:loc></image:image>
   </url>
 </urlset>
