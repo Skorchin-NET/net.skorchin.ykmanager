@@ -339,3 +339,30 @@ tbody tr:hover{background:var(--surface)}
 .faq-item summary .ms{transition:transform .2s}
 .faq-item[open] summary .ms{transform:rotate(180deg)}
 .faq-item p{margin:0 0 18px;color:var(--muted, #c8cac4);line-height:1.6}
+
+/* Beta signup */
+.beta{background:radial-gradient(ellipse 55% 60% at 80% 40%,rgba(76,140,39,.14),transparent 70%),var(--bg2)}
+.perk{display:flex;gap:14px;align-items:flex-start;margin:26px 0 8px;padding:16px 18px;border:1px solid var(--green-d);border-radius:var(--r);background:rgba(155,212,105,.07)}
+.perk .ms{color:var(--green);font-size:28px}
+.perk div{display:flex;flex-direction:column;gap:2px}
+.perk span:not(.ms){color:var(--muted);font-size:var(--text-sm)}
+.beta-card{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);padding:28px}
+.beta-card h3{margin:0 0 18px}
+.beta-card form{display:flex;flex-direction:column}
+.beta-card label{font-size:var(--text-sm);font-weight:500;margin:14px 0 6px}
+.beta-card label:first-of-type{margin-top:0}
+.beta-card .optional{color:var(--faint);font-weight:400}
+.beta-card input[type=text],.beta-card input[type=email]{font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;outline:none;transition:border-color .15s}
+.beta-card input:focus{border-color:var(--green)}
+.beta-card .hint{color:var(--faint);font-size:var(--text-xs);margin-top:6px}
+.beta-card .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--muted);margin:18px 0 20px}
+.beta-card .check input{margin-top:5px;accent-color:var(--green);width:16px;height:16px;flex:none}
+.beta-card .btn{justify-content:center;cursor:pointer;font:inherit;font-weight:600}
+.beta-card .btn:disabled{opacity:.6;cursor:wait}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-msg{margin:14px 0 0;font-size:var(--text-sm);min-height:1.4em}
+.form-msg.ok{color:var(--green)}
+.form-msg.err{color:#f2a59b}
+.beta-link{display:inline-flex;gap:8px;align-items:center;margin-top:18px;color:var(--green);text-decoration:none;font-size:var(--text-sm);font-weight:500}
+.beta-link:hover{text-decoration:underline}
+.beta-link .ms{font-size:20px}
