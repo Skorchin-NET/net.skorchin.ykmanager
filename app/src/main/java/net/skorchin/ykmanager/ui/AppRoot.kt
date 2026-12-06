@@ -174,11 +174,14 @@ fun AppRoot(vm: AppViewModel) {
         drawerContent = {
             ModalDrawerSheet {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(
-                        "FobHelm",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 4.dp),
-                    )
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.padding(start = 24.dp, top = 24.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        FobHelmBadge(40.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text("FobHelm", style = MaterialTheme.typography.titleLarge)
+                    }
                     Text(
                         keyInfo?.let { k -> k.name + (k.version?.let { " · $it" } ?: "") }
                             ?: "No key connected",

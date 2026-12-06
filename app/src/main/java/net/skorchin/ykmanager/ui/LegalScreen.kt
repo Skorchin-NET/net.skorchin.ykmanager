@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -157,7 +156,8 @@ fun LegalScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
     ) {
-        Text("FobHelm", style = MaterialTheme.typography.headlineSmall)
+        FobHelmBanner()
+        Spacer(Modifier.height(12.dp))
         Text("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("An independent manager for hardware security keys. Not affiliated with or endorsed by Yubico AB.",
@@ -210,7 +210,7 @@ fun LegalScreen() {
 fun TermsGate(onAccepted: () -> Unit, onDeclined: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
-        icon = { Icon(Icons.Filled.Gavel, contentDescription = null) },
+        icon = { FobHelmBadge(56.dp) },
         title = { Text("Terms of Use") },
         text = {
             Column(
