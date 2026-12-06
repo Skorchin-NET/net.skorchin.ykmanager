@@ -18,6 +18,14 @@
     return data;
   });
 
+  // Which post sent this visitor (fobhelm.com/?ref=reddit-yubikey), kept for the session.
+  const REF_KEY = 'fobhelm_ref';
+  const urlRef = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
+  try { if (urlRef) sessionStorage.setItem(REF_KEY, urlRef); } catch (_) {}
+  let ref = urlRef;
+  try { ref = ref || sessionStorage.getItem(REF_KEY) || ''; } catch (_) {}
+  const source = ref ? 'fobhelm.com?ref=' + ref : 'fobhelm.com';
+
   const say = (text, kind) => { msg.textContent = text; msg.className = 'form-msg ' + (kind || ''); };
 
   form.addEventListener('submit', async (e) => {
@@ -30,7 +38,7 @@
     if (!document.getElementById('bAgree').checked) { say('Please confirm you can keep the test build installed for 14 days.', 'err'); return; }
     btn.disabled = true; say('Signing you up…');
     try {
-      const r = await rpc('join_beta', { p_name: name, p_email: email, p_device: form.device.value.trim() || null, p_source: 'fobhelm.com' });
+      const r = await rpc('join_beta', { p_name: name, p_email: email, p_device: form.device.value.trim() || null, p_source: source });
       const next = ' Watch your inbox for the Google Play opt-in link.';
       say((r.already ? `You're already signed up as tester #${r.position}.` : `You're in. You're tester #${r.position}.`) + next, 'ok');
       if (!r.already) form.reset();
