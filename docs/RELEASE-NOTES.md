@@ -4,6 +4,9 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+## v2.46 (versionCode 63)
+
+- New FobHelm logo: a new launcher icon (silver emblem with a green ring on black), including a themed monochrome icon for Android 13 and later.
 - YK Manager is now FobHelm. The app name, passkey provider label, menus and messages use the new name. It is the same app (package `net.skorchin.ykmanager`), so it updates in place and keeps your settings, remembered accounts and passkey provider setup. If Android lists the provider under the old name, switch it off and on in Settings > Passwords, passkeys & accounts.
 - Plainer wording: buttons and messages now say "key" or "security key" instead of "YubiKey" for everyday actions (for example "Read key", "Touch your key", "Use security key" in the passkey sheet). Model names, compatibility notes and the trademark notice still say YubiKey.
 
