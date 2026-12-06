@@ -432,22 +432,53 @@ class YubiKeyCore(app: Application) {
             yubiKit.startNfcDiscovery(NfcConfiguration().timeout(30_000).skipNdefCheck(true), activity) { onNfcTap(it) }
             nfcArmed = true
             _nfcAvailable.value = true
+            val fg = enableForegroundDispatch(activity)
+            usbLog("NFC: reader mode on${if (fg) " (+ foreground dispatch)" else ""}")
         } catch (e: NfcNotAvailable) {
             nfcArmed = false
             _nfcAvailable.value = false
+            usbLog("NFC: not available (${if (e.isDisabled) "turned off" else "no NFC"})")
+        } catch (e: Exception) {
+            nfcArmed = false
+            usbLog("NFC: reader mode failed: ${e.javaClass.simpleName}: ${e.message}")
         }
+    }
+
+    /**
+     * Backstop for reader mode. While the app is in front, route every tag the
+     * system would otherwise dispatch (NDEF link, tech or tag intents) to this
+     * activity, so a tap can never open the browser, Secure Folder or another
+     * NFC app even if Android or the phone maker drops reader mode for a moment.
+     * MainActivity.handleNfcIntent treats such an intent like any other tap.
+     */
+    private fun enableForegroundDispatch(activity: Activity): Boolean = runCatching {
+        val adapter = android.nfc.NfcAdapter.getDefaultAdapter(activity) ?: return false
+        val intent = android.content.Intent(activity, activity.javaClass)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+            (if (android.os.Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0)
+        val pi = android.app.PendingIntent.getActivity(activity, 0x4E46, intent, flags)
+        adapter.enableForegroundDispatch(activity, pi, null, null)
+        true
+    }.getOrElse { usbLog("NFC: foreground dispatch failed: ${it.javaClass.simpleName}"); false }
+
+    private fun disableForegroundDispatch(activity: Activity) {
+        runCatching { android.nfc.NfcAdapter.getDefaultAdapter(activity)?.disableForegroundDispatch(activity) }
     }
 
     /** A tag delivered through an NFC intent rather than reader mode; treat it like a tap. */
     fun onNfcIntentTag(tag: android.nfc.Tag, ndefMessage: ByteArray?) {
+        usbLog("NFC: tap arrived as a system intent (reader mode was ${if (nfcArmed) "on" else "off"})")
         onNfcTap(NfcYubiKeyDevice(tag, 30_000, intentTagExecutor), ndefMessage)
     }
 
     private val intentTagExecutor: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     fun stopNfcDiscovery(activity: Activity) {
+        if (nfcArmed) usbLog("NFC: reader mode off")
         nfcArmed = false
         runCatching { yubiKit.stopNfcDiscovery(activity) }
+        disableForegroundDispatch(activity)
     }
 
     fun close() {
@@ -464,7 +495,8 @@ class YubiKeyCore(app: Application) {
     var idleTapHandler: (suspend (NfcYubiKeyDevice, ByteArray?) -> Boolean)? = null
 
     private fun onNfcTap(device: NfcYubiKeyDevice, intentNdef: ByteArray? = null) {
-        if (usbDevice != null) return // prefer the USB key while one is attached
+        if (usbDevice != null) { usbLog("NFC: tap ignored, a key is attached over USB"); return } // prefer the USB key
+        usbLog("NFC: tap${if (pending != null) " for \"${pending?.first}\"" else ""}")
         nfcDevice = device
         val action = pending
         pending = null

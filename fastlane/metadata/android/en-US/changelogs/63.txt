@@ -1,0 +1,4 @@
+NFC taps now always stay in FobHelm instead of opening the browser.
+New FobHelm logo and app icon, including a themed icon for Android 13+.
+YK Manager is now FobHelm. It updates in place and keeps your settings.
+Plainer wording: everyday prompts now say "key" instead of "YubiKey".
