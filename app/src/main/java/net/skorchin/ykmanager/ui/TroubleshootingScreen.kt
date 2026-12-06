@@ -38,6 +38,9 @@ fun TroubleshootingScreen(vm: AppViewModel) {
         SectionCard {
             Hint("Hold the key flat against the middle of the back of the phone, near the camera on most phones, and keep it there until the app confirms. Thick or metal cases can block NFC.")
             Spacer(Modifier.height(8.dp))
+            Hint("• Tap opens Samsung Secure Folder (or another app) instead of staying in FobHelm: an app inside Secure Folder is claiming NFC tags, so the phone shows the Secure Folder unlock screen and takes the key away mid-read. Open Secure Folder and uninstall any NFC or YubiKey app there (a second copy of FobHelm, Yubico Authenticator, a browser, wallet or password manager), and turn off ⋮ → Settings → Allow background activity on lock if it is shown.")
+            Hint("• Tap opens my.yubico.com in the browser: the key's OTP-over-NFC link was handled by Android. Settings → USB status lists NFC events to show whether FobHelm received the tap.")
+            Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { open(Settings.ACTION_NFC_SETTINGS) }) { Text("Open NFC settings") }
         }
         UsbStatusCard(vm)
