@@ -58,6 +58,12 @@ object CallerVerifier {
         val pkg = info.packageName
         val label = appLabel(context, pkg)
 
+        // The site name must be a plain domain (WebAuthn RP ID). Anything else, such as
+        // "site.com@other.com" or "site.com/path", is refused before it is used in a URL.
+        if (rpId != null && !isValidRpId(rpId, allowSingleLabel = info.isOriginPopulated())) {
+            return@withContext Result.Rejected("$label asked for a passkey for \"${rpId.take(80)}\", which is not a valid website name.")
+        }
+
         // 1. A browser calling on behalf of a website.
         if (info.isOriginPopulated()) {
             val origin = try {
@@ -92,6 +98,24 @@ object CallerVerifier {
         val origin = "android:apk-key-hash:" +
             Base64.encodeToString(hashes.first(), Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
         Result.Allowed(origin, id, label, isBrowser = false)
+    }
+
+    private val LABEL = Regex("^(?!-)[a-z0-9-]{1,63}(?<!-)$")
+    private val IPV4 = Regex("^[0-9.]+$")
+
+    /**
+     * True if [rpId] is a plain DNS name: letters, digits and hyphens in dot-separated labels
+     * (internationalized names arrive as punycode "xn--..."), at most 253 characters,
+     * no IP address, port, user info, path or trailing dot. A single label such as
+     * "localhost" is accepted only from browsers, which apply their own rules to it.
+     */
+    fun isValidRpId(rpId: String, allowSingleLabel: Boolean = false): Boolean {
+        val id = rpId.lowercase(Locale.ROOT)
+        if (id.isEmpty() || id.length > 253 || id != rpId.trim().lowercase(Locale.ROOT)) return false
+        if (IPV4.matches(id)) return false
+        val labels = id.split('.')
+        if (labels.size < 2 && !allowSingleLabel) return false
+        return labels.all { LABEL.matches(it) }
     }
 
     /** Label for the calling app; falls back to the package name. */
