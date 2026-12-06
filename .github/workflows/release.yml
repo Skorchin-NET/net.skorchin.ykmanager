@@ -76,7 +76,7 @@ jobs:
           VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts)
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
-          echo "### YK Manager v$VERSION_NAME (versionCode $VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### FobHelm v$VERSION_NAME (versionCode $VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check that the tag matches versionName
         if: startsWith(github.ref, 'refs/tags/v')
@@ -129,18 +129,18 @@ jobs:
         run: |
           V=${{ steps.meta.outputs.version_name }}
           mkdir -p dist
-          cp app/build/outputs/bundle/release/app-release.aab "dist/YKManager-v$V-playstore.aab"
-          cp app/build/outputs/apk/release/app-release.apk  "dist/YKManager-v$V-release.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/FobHelm-v$V-playstore.aab"
+          cp app/build/outputs/apk/release/app-release.apk  "dist/FobHelm-v$V-release.apk"
           if [ -f app/build/outputs/mapping/release/mapping.txt ]; then
-            cp app/build/outputs/mapping/release/mapping.txt "dist/YKManager-v$V-mapping.txt"
+            cp app/build/outputs/mapping/release/mapping.txt "dist/FobHelm-v$V-mapping.txt"
           fi
-          (cd dist && sha256sum * > "YKManager-v$V-SHA256SUMS.txt" && cat "YKManager-v$V-SHA256SUMS.txt")
+          (cd dist && sha256sum * > "FobHelm-v$V-SHA256SUMS.txt" && cat "FobHelm-v$V-SHA256SUMS.txt")
           echo "dir=dist" >> "$GITHUB_OUTPUT"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: YKManager-v${{ steps.meta.outputs.version_name }}-release
+          name: FobHelm-v${{ steps.meta.outputs.version_name }}-release
           path: dist/
           if-no-files-found: error
           retention-days: 90
@@ -157,7 +157,7 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
-          name: YKManager-v${{ needs.build.outputs.version_name }}-release
+          name: FobHelm-v${{ needs.build.outputs.version_name }}-release
           path: dist
 
       - name: Create or update the GitHub Release
@@ -169,11 +169,11 @@ jobs:
           SIGNED: ${{ needs.build.outputs.signed }}
         run: |
           {
-            echo "YK Manager v$VERSION_NAME (versionCode $VERSION_CODE)"
+            echo "FobHelm v$VERSION_NAME (versionCode $VERSION_CODE)"
             echo
-            echo "* \`YKManager-v$VERSION_NAME-playstore.aab\` – Android App Bundle for Google Play Console"
-            echo "* \`YKManager-v$VERSION_NAME-release.apk\` – side-loadable APK (Android 7.0+)"
-            echo "* \`YKManager-v$VERSION_NAME-SHA256SUMS.txt\` – checksums"
+            echo "* \`FobHelm-v$VERSION_NAME-playstore.aab\` – Android App Bundle for Google Play Console"
+            echo "* \`FobHelm-v$VERSION_NAME-release.apk\` – side-loadable APK (Android 7.0+)"
+            echo "* \`FobHelm-v$VERSION_NAME-SHA256SUMS.txt\` – checksums"
             echo
             if [ "$SIGNED" != "true" ]; then
               echo "> **Warning:** built without the release keystore; signed with the debug key."
@@ -191,7 +191,7 @@ jobs:
             gh release upload "$TAG" dist/* --clobber
           else
             gh release create "$TAG" dist/* \
-              --title "YK Manager v$VERSION_NAME" \
+              --title "FobHelm v$VERSION_NAME" \
               --notes-file "$RUNNER_TEMP/notes.md" \
               --generate-notes $PRERELEASE
           fi
@@ -209,7 +209,7 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
-          name: YKManager-v${{ needs.build.outputs.version_name }}-release
+          name: FobHelm-v${{ needs.build.outputs.version_name }}-release
           path: dist
 
       - name: Upload bundle to Play Console
@@ -217,7 +217,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: net.skorchin.ykmanager
-          releaseFiles: dist/YKManager-v${{ needs.build.outputs.version_name }}-playstore.aab
+          releaseFiles: dist/FobHelm-v${{ needs.build.outputs.version_name }}-playstore.aab
           track: ${{ github.event_name == 'workflow_dispatch' && inputs.play_track || vars.PLAY_TRACK }}
           status: draft
           releaseName: v${{ needs.build.outputs.version_name }}

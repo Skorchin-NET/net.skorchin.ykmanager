@@ -21,7 +21,7 @@
          and refreshes Google's list of trusted browsers. No other network use. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Required by Chrome to read (only) whether "Autofill using another service" is on.
-         Fobhelm does not read the user dictionary. -->
+         FobHelm does not read the user dictionary. -->
     <uses-permission android:name="android.permission.READ_USER_DICTIONARY" />
 
     <queries>
@@ -39,7 +39,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.YkManager">
+        android:theme="@style/Theme.FobHelm">
 
         <!-- Have Play services download the code scanner (camera) and barcode (images) modules at install time. -->
         <meta-data
@@ -67,10 +67,10 @@
             </intent-filter>
         </activity>
 
-        <!-- USB: lets Android treat Fobhelm as the app for a plugged-in YubiKey
+        <!-- USB: lets Android treat FobHelm as the app for a plugged-in YubiKey
              (an alias of the main screen, as Yubico Authenticator does, so Android opens it
              directly with no hand-off activity that background-launch rules could block)
-             ("Always open Fobhelm when YubiKey is connected"). Settings > USB can
+             ("Always open FobHelm when YubiKey is connected"). Settings > USB can
              turn this off (AppSettings.syncUsbAttachHandler). -->
         <activity-alias
             android:name=".UsbAttach"
@@ -106,7 +106,7 @@
             android:enabled="@bool/passkey_provider_enabled"
             android:exported="true"
             android:icon="@drawable/ic_passkey_key"
-            android:label="YubiKey (Fobhelm)"
+            android:label="YubiKey (FobHelm)"
             android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE"
             tools:targetApi="34">
             <intent-filter>
@@ -125,7 +125,7 @@
             android:taskAffinity=""
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
             android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.YkManager.PasskeySheet"
+            android:theme="@style/Theme.FobHelm.PasskeySheet"
             tools:targetApi="34" />
     </application>
 

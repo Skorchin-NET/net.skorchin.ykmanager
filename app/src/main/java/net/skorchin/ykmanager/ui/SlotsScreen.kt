@@ -386,7 +386,7 @@ private val spacer = Modifier.width(1.dp)
 /**
  * Lets the user hand NFC taps to Android while on this screen, to test what the
  * phone does with the key's NDEF record. Everywhere else the app always keeps
- * reader mode, so a tap never leaves Fobhelm.
+ * reader mode, so a tap never leaves FobHelm.
  */
 @Composable
 private fun NfcHandlingCard(vm: AppViewModel) {
@@ -404,7 +404,7 @@ private fun NfcHandlingCard(vm: AppViewModel) {
             Spacer(Modifier.width(8.dp))
             Text(
                 if (systemHandles) "Let the phone handle the tag (opens the NDEF link or text in another app) - for testing the NDEF output."
-                else "Fobhelm handles taps (default). Turn on to see what the phone itself does with the NDEF tag.",
+                else "FobHelm handles taps (default). Turn on to see what the phone itself does with the NDEF tag.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

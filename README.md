@@ -1,4 +1,4 @@
-# Fobhelm for Android
+# FobHelm for Android
 
 A starter Android app that manages a YubiKey the way the desktop **YubiKey Manager (ykman)** does, built on Yubico's official Android SDK ([YubiKit](https://developers.yubico.com/yubikit-android/index.html)).
 
@@ -50,11 +50,11 @@ Fingerprint enrollment requires USB (the sensor is not powered over NFC). Behavi
 
 ## Passkey provider (Android 14+)
 
-Android's built-in support for security keys is unreliable for YubiKey passkeys: it often can't ask for the FIDO2 PIN over NFC or find passkeys stored on the key, so sign-ins fail. Fobhelm v2.15 adds its own passkey provider for Android Credential Manager, the same approach Yubico's YubiKey Passkey Enabler uses. When a site or app asks for a passkey, Android shows "YubiKey" as an option and Fobhelm runs the whole ceremony with your key.
+Android's built-in support for security keys is unreliable for YubiKey passkeys: it often can't ask for the FIDO2 PIN over NFC or find passkeys stored on the key, so sign-ins fail. FobHelm v2.15 adds its own passkey provider for Android Credential Manager, the same approach Yubico's YubiKey Passkey Enabler uses. When a site or app asks for a passkey, Android shows "YubiKey" as an option and FobHelm runs the whole ceremony with your key.
 
 Setup:
 
-1. Open **Passkeys** in Fobhelm and tap **Turn on** in the "Passkey provider" card (or go to Settings > Passwords, passkeys & accounts and enable Fobhelm).
+1. Open **Passkeys** in FobHelm and tap **Turn on** in the "Passkey provider" card (or go to Settings > Passwords, passkeys & accounts and enable FobHelm).
 2. In Chrome, open Settings > Autofill services and choose **Autofill using another service**, then restart Chrome. Without this, Chrome uses only Google Password Manager.
 3. Sign in or register on a site, pick **YubiKey** in the Android sheet, then tap or plug in the key. Enter the FIDO2 PIN when asked and touch the key when it blinks.
 
@@ -68,13 +68,13 @@ What it handles:
 
 Sign-in responses follow what Android expects from a passkey provider: `authenticatorAttachment` is reported as `platform` (as Google Password Manager, Bitwarden and KeePassDX do), `clientExtensionResults` is always present, and for browser requests the app rebuilds the browser's exact `clientDataJSON` and returns it when its hash matches the one that was signed (otherwise a placeholder the browser replaces).
 
-Registration responses use attestation "none" unless the site asks for more, and the provider declares both the platform and androidx passkey capability types. See [release notes](docs/RELEASE-NOTES.md) v2.19 and v2.20 for the details. After updating from v2.18 or earlier, switch Fobhelm off and on in Settings > Passwords, passkeys & accounts so Android re-reads its capabilities.
+Registration responses use attestation "none" unless the site asks for more, and the provider declares both the platform and androidx passkey capability types. See [release notes](docs/RELEASE-NOTES.md) v2.19 and v2.20 for the details. After updating from v2.18 or earlier, switch FobHelm off and on in Settings > Passwords, passkeys & accounts so Android re-reads its capabilities.
 
-If Fobhelm never appears in the sign-in sheet (v2.17):
+If FobHelm never appears in the sign-in sheet (v2.17):
 
-- The Passkeys card shows whether Fobhelm is on as a provider, and whether each installed Chrome channel has **Autofill using another service** on (read from Chrome's `AutofillThirdPartyModeContentProvider`; this is why the app declares `READ_USER_DICTIONARY`, which Chrome requires to read that one setting). A button opens Chrome's setting directly. Clearing Chrome's data resets it.
-- **Test passkey sheet** sends a test request (site `selftest.ykmanager.invalid`) through Android's Credential Manager. If a "Fobhelm test" entry appears, Android and the provider are fine and any remaining problem is the browser's routing. If Android never asks Fobhelm, the provider isn't enabled.
-- The diagnostics log now also records every time Android asks Fobhelm for a passkey (caller, site, number of `allowCredentials`, entries offered) and any error while building the entries.
+- The Passkeys card shows whether FobHelm is on as a provider, and whether each installed Chrome channel has **Autofill using another service** on (read from Chrome's `AutofillThirdPartyModeContentProvider`; this is why the app declares `READ_USER_DICTIONARY`, which Chrome requires to read that one setting). A button opens Chrome's setting directly. Clearing Chrome's data resets it.
+- **Test passkey sheet** sends a test request (site `selftest.ykmanager.invalid`) through Android's Credential Manager. If a "FobHelm test" entry appears, Android and the provider are fine and any remaining problem is the browser's routing. If Android never asks FobHelm, the provider isn't enabled.
+- The diagnostics log now also records every time Android asks FobHelm for a passkey (caller, site, number of `allowCredentials`, entries offered) and any error while building the entries.
 
 Diagnostics: the Passkeys screen keeps a log of the last 15 passkey requests (site, caller, requested options, returned flags and fields; no PINs, challenges, signatures or keys). Use Copy log when a site rejects a sign-in.
 
@@ -156,7 +156,7 @@ All YubiKey communication goes through `YubiKeyCore`, which runs it on a single-
 
 ## Support the project
 
-Fobhelm is free, with no ads or in-app purchases, and will stay that way. If it's
+FobHelm is free, with no ads or in-app purchases, and will stay that way. If it's
 useful to you, you can support development through
 [GitHub Sponsors](https://github.com/sponsors/Skorchin-NET). Sponsorship is entirely
 optional and doesn't unlock any features.

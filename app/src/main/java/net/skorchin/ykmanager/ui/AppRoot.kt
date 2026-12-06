@@ -163,7 +163,7 @@ fun AppRoot(vm: AppViewModel) {
             ModalDrawerSheet {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        "Fobhelm",
+                        "FobHelm",
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.padding(start = 24.dp, top = 24.dp, bottom = 4.dp),
                     )
