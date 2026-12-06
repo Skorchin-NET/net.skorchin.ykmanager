@@ -106,8 +106,6 @@ save(og, f"{SITE}/og.jpg", opaque=True)
 
 # ---- Store / F-Droid listing ----
 save(square_icon(512, 0.80, 0), f"{STORE}/icon.png", opaque=True)
-fg = Image.new("RGBA", (1024, 500), BG + (255,))
-save(place(fg, WORDMARK, 820), f"{STORE}/featureGraphic.png", opaque=True)
 
 # ---- README / docs ----
 save(fit(WORDMARK, 900), "docs/brand/fobhelm-wordmark.png")
