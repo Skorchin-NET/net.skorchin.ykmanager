@@ -405,13 +405,13 @@ class PivFeature(private val core: YubiKeyCore) {
                 val cert = try {
                     s.attestKey(slot)
                 } catch (e: com.yubico.yubikit.core.smartcard.ApduException) {
-                    throw UserFacingException("This slot can't be attested. Only keys generated on the YubiKey can be attested; imported keys can't.")
+                    throw UserFacingException("This slot can't be attested. Only keys generated on the security key can be attested; imported keys can't.")
                 }
                 val f9 = runCatching { s.getCertificate(Slot.ATTESTATION) }.getOrNull()
                 parseAttestation(slot, cert, f9)
             }
             val body = buildString {
-                append("The YubiKey confirms that the key in ${slotName(slot)} was generated on the device and can't be exported.\n\n")
+                append("The security key confirms that the key in ${slotName(slot)} was generated on the device and can't be exported.\n\n")
                 att.serial?.let { append("Serial: $it\n") }
                 att.firmware?.let { append("Firmware: $it\n") }
                 att.pinPolicy?.let { append("PIN policy: $it\n") }
@@ -478,7 +478,7 @@ class PivFeature(private val core: YubiKeyCore) {
                 core.showDialog(
                     InfoDialog(
                         "Management key changed",
-                        "A new random ${type.name} management key was stored on the YubiKey, protected by your PIN.\n\n" +
+                        "A new random ${type.name} management key was stored on the security key, protected by your PIN.\n\n" +
                             "Leave the management key field blank and enter the PIN to use it. " +
                             "ykman and Yubico Authenticator understand this setup too.",
                     )

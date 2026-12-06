@@ -69,7 +69,7 @@ class OtpSlotProgrammer(private val core: YubiKeyCore, private val state: OtpSlo
                         "Public ID: $pubMod\nPrivate ID: ${Encoding.toHex(privateId)}\n" +
                             "Secret key: ${Encoding.toHex(key)}\n\n" +
                             "These values are not stored by the app and cannot be read back from " +
-                            "the YubiKey. Save them now if you will upload this credential to a " +
+                            "the key. Save them now if you will upload this credential to a " +
                             "validation server.",
                         copyValue = "${serial ?: ""},$pubMod,${Encoding.toHex(privateId)},${Encoding.toHex(key)}",
                     )
@@ -135,7 +135,7 @@ class OtpSlotProgrammer(private val core: YubiKeyCore, private val state: OtpSlo
             try {
                 core.otp(device) { write(it) }
             } catch (e: UnsupportedOperationException) {
-                throw UserFacingException("This YubiKey's firmware does not support one of the selected OTP output settings " +
+                throw UserFacingException("This key's firmware does not support one of the selected OTP output settings " +
                     "(${out.changesFromDefault().joinToString().ifEmpty { "defaults" }}). Change them under Settings → OTP output.")
             }
             if (type != SlotType.CHALRESP) details["Output"] = out.outputPattern(

@@ -22,7 +22,7 @@ fun TroubleshootingScreen(vm: AppViewModel) {
             .onFailure { vm.core.toast("Couldn't open that settings page on this phone") }
     }
     ScreenColumn {
-        SectionTitle("Phone blocks the YubiKey on USB")
+        SectionTitle("Phone blocks the security key on USB")
         SectionCard {
             Text("If USB status below shows \"Attached USB devices: none\" with the key plugged in, the phone is not passing it on.",
                 style = MaterialTheme.typography.bodyMedium)

@@ -89,14 +89,14 @@ fun PasskeysScreen(vm: AppViewModel) {
 
         SectionTitle("Passkeys")
         when {
-            !st.credMgmtSupported -> Hint("This YubiKey does not support listing passkeys (firmware 5.2 or newer is needed).")
+            !st.credMgmtSupported -> Hint("This key does not support listing passkeys (firmware 5.2 or newer is needed).")
             !st.pinSet -> Hint("Set a PIN to manage passkeys. Passkeys stored on the key require one.")
             st.passkeys == null -> SectionCard {
-                Hint("Enter your FIDO2 PIN to list the passkeys stored on this YubiKey.")
+                Hint("Enter your FIDO2 PIN to list the passkeys stored on this key.")
                 Spacer(Modifier.height(8.dp))
                 SmallButton("Unlock with PIN") { dialog = FidoDialog.UNLOCK }
             }
-            st.passkeys!!.isEmpty() -> Hint("No passkeys are stored on this YubiKey.")
+            st.passkeys!!.isEmpty() -> Hint("No passkeys are stored on this key.")
             else -> {
                 Hint("Tap a passkey to see everything the key stores about it.")
                 st.passkeys!!.sortedBy { it.rpId }.forEach { p ->

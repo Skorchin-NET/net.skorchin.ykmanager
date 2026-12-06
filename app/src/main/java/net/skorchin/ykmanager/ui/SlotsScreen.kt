@@ -246,7 +246,7 @@ private fun SlotCard(vm: AppViewModel, v: SlotView, onAction: (SlotAction) -> Un
                     Spacer(Modifier.height(8.dp))
                     Text("Identify this slot", style = MaterialTheme.typography.labelLarge)
                     Hint(if (vm.core.isUsb)
-                        "Tap the field below, then ${if (v.slot == Slot.ONE) "briefly touch" else "touch and hold (3 s)"} your YubiKey. It types its output here and the app works out the type."
+                        "Tap the field below, then ${if (v.slot == Slot.ONE) "briefly touch" else "touch and hold (3 s)"} your key. It types its output here and the app works out the type."
                     else "Over NFC, the key sends the slot assigned to NFC output (slot 1 by default).")
                     if (vm.core.isUsb) OutlinedTextField(
                         value = capture, onValueChange = { capture = it },
@@ -446,7 +446,7 @@ private fun OtpDecoderCard(vm: AppViewModel) {
         Spacer(Modifier.height(4.dp))
         Hint("Decrypts a Yubico OTP with the slot's AES key to show what the key encrypted: the private ID, " +
             "usage and session counters and the timer. Runs on this phone only; nothing is stored. " +
-            "The YubiKey itself never outputs the private ID in the clear.")
+            "The key itself never outputs the private ID in the clear.")
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = otp, onValueChange = { otp = it; result = null; error = null },

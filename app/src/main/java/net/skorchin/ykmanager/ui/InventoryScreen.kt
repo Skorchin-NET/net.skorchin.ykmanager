@@ -255,7 +255,7 @@ internal fun buildInventory(
                     rows = buildList {
                         v.metadata?.let { m ->
                             add("Key type" to m.keyType.name)
-                            add("Origin" to if (m.isGenerated) "generated on YubiKey" else "imported")
+                            add("Origin" to if (m.isGenerated) "generated on the key" else "imported")
                             add("PIN policy" to m.pinPolicy.name.lowercase())
                             add("Touch policy" to m.touchPolicy.name.lowercase())
                         }
@@ -304,7 +304,7 @@ internal fun buildInventory(
         )
     }
 
-    val title = "YubiKey inventory — ${k.name}" + (serial?.let { " #$it" } ?: "")
+    val title = "Key inventory — ${k.name}" + (serial?.let { " #$it" } ?: "")
     return InventoryReport(title, DateFormat.getDateTimeInstance().format(Date(collectedAt)), sections)
 }
 
@@ -319,7 +319,7 @@ private fun printInventory(context: Context, report: InventoryReport, keep: Arra
     web.webViewClient = object : WebViewClient() {
         override fun onPageFinished(view: WebView, url: String?) {
             val pm = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
-            val name = "YubiKey inventory"
+            val name = "Key inventory"
             val margin = Inventory.PRINT_MARGIN_MILS
             val margins = PrintAttributes.Margins(margin, margin, margin, margin)
             pm.print(name, MarginPrintAdapter(view.createPrintDocumentAdapter(name), margins), null)

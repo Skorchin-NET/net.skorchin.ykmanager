@@ -189,7 +189,7 @@ fun ApplicationsScreen(vm: AppViewModel) {
                 )
                 Spacer(Modifier.height(8.dp))
             }
-            Hint("Applying restarts the YubiKey. Over NFC, keep it on the phone until it finishes.")
+            Hint("Applying restarts the key. Over NFC, keep it on the phone until it finishes.")
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { vm.mgmt.applyApplications(usb, if (hasNfc) nfc else null, lock) }) {
@@ -356,7 +356,7 @@ fun FactoryResetSection(vm: AppViewModel) {
         TypedConfirmDialog(
             title = "Reset $what?",
             text = if (what == "Device") "Every application on this key will be wiped and returned to factory state. This cannot be undone."
-                else "All $what data on this YubiKey will be permanently deleted. This cannot be undone.",
+                else "All $what data on this key will be permanently deleted. This cannot be undone.",
             keyword = "RESET",
             confirmLabel = "Reset",
             onDismiss = { confirm = null },

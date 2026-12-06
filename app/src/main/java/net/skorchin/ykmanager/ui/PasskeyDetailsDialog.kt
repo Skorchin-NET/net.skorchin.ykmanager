@@ -113,7 +113,7 @@ private fun DetailSection(section: InfoSection, onCopy: (String, String) -> Unit
 
 /** Plain-text rendering for "Copy all" (no notes, one `label: value` per line). */
 private fun asText(p: Passkey, sections: List<InfoSection>): String = buildString {
-    appendLine("Passkey on YubiKey – ${p.rpId} (${p.userName})")
+    appendLine("Passkey on security key – ${p.rpId} (${p.userName})")
     for (s in sections) {
         appendLine()
         appendLine("[${s.title}]")

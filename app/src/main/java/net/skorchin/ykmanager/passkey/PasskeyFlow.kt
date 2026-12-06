@@ -136,7 +136,7 @@ class PasskeyFlow(
             diag.put("caller", caller.packageName)
             diag.put("clientDataHash", clientDataHash != null)
         }
-        _ui.update { it.copy(isCreate = create, title = if (create) "Save passkey to YubiKey" else "Sign in with YubiKey",
+        _ui.update { it.copy(isCreate = create, title = if (create) "Save passkey to security key" else "Sign in with security key",
             instruction = "Checking the request…") }
 
         scope.launch {
@@ -161,8 +161,8 @@ class PasskeyFlow(
                     if (create && PasskeyJson.isPlatformOnly(raw) && !store.allowPlatformOnly) {
                         runCatching { diag.put("note", YubiKeyPasskeyService.PLATFORM_ONLY_NOTE) }
                         fatal("$rpId asked to save this passkey on the phone itself, not on a security key, " +
-                            "so nothing was written to your YubiKey. Choose another way to save it, or turn on " +
-                            "\"Offer the YubiKey when a site asks for a phone passkey\" in FobHelm > Passkeys " +
+                            "so nothing was written to your key. Choose another way to save it, or turn on " +
+                            "\"Offer the key when a site asks for a phone passkey\" in FobHelm > Passkeys " +
                             "to try anyway (the site may still refuse it).", NotAllowedError())
                         return@launch
                     }
@@ -204,7 +204,7 @@ class PasskeyFlow(
                     _ui.update {
                         it.copy(phase = Phase.READY, subtitle = subtitle,
                             pinMode = if (askPin) PinMode.ENTER else PinMode.NONE,
-                            pinHint = if (askPin) "Leave empty if your YubiKey has no FIDO2 PIN." else null,
+                            pinHint = if (askPin) "Leave empty if your key has no FIDO2 PIN." else null,
                             instruction = waitingText())
                     }
                     queuedDevice?.let { queuedDevice = null; run(it) }
@@ -237,9 +237,9 @@ class PasskeyFlow(
     private fun waitingText(): String {
         val ui = _ui.value
         return when {
-            ui.usbAttached -> "YubiKey connected. Press Continue."
-            ui.nfcAvailable -> "Hold your YubiKey flat against the back of the phone until it's done, or plug it in."
-            else -> "Plug in your YubiKey."
+            ui.usbAttached -> "Key connected. Press Continue."
+            ui.nfcAvailable -> "Hold your key flat against the back of the phone until it's done, or plug it in."
+            else -> "Plug in your key."
         }
     }
 
@@ -346,7 +346,7 @@ class PasskeyFlow(
         val isNfc = device is NfcYubiKeyDevice
         _ui.update {
             it.copy(phase = Phase.WORKING, error = null,
-                instruction = if (isNfc) "Keep holding your YubiKey against the phone…" else "Talking to your YubiKey…")
+                instruction = if (isNfc) "Keep holding your key against the phone…" else "Talking to your key…")
         }
         val state = object : CommandState() {
             override fun onKeepAliveStatus(status: Byte) {
@@ -369,7 +369,7 @@ class PasskeyFlow(
                     is PasskeyCeremony.Outcome.Pick -> {
                         multiple = outcome.m
                         _ui.update { it.copy(phase = Phase.PICK, accounts = outcome.names,
-                            instruction = "Your YubiKey has ${outcome.names.size} passkeys for $rpId. Choose one.") }
+                            instruction = "Your key has ${outcome.names.size} passkeys for $rpId. Choose one.") }
                     }
                 }
             } catch (e: Throwable) {
@@ -381,8 +381,8 @@ class PasskeyFlow(
     }
 
     private fun touchText(): String =
-        if (_ui.value.touchIsFingerprint) "Touch the fingerprint sensor on your YubiKey."
-        else "Touch your YubiKey when it blinks."
+        if (_ui.value.touchIsFingerprint) "Touch the fingerprint sensor on your key."
+        else "Touch your key when it blinks."
 
     fun pick(index: Int) {
         val m = multiple ?: return
@@ -442,7 +442,7 @@ class PasskeyFlow(
 
     private fun handleError(e: Throwable, device: YubiKeyDevice) {
         val isNfc = device is NfcYubiKeyDevice
-        val again = if (isNfc) "then tap your YubiKey again" else "then press Continue"
+        val again = if (isNfc) "then tap your key again" else "then press Continue"
         val ctap = generateSequence(e) { it.cause }.filterIsInstance<CtapException>().firstOrNull()?.ctapError
 
         fun retry(msg: String, dom: DomError = NotAllowedError(), pinMode: PinMode? = null, hint: String? = null) {
@@ -457,16 +457,16 @@ class PasskeyFlow(
         when {
             e is PasskeyCeremony.NeedPinChange -> {
                 pin.value = ""; newPin.value = ""; newPinRepeat.value = ""
-                retry("Your YubiKey requires a new FIDO2 PIN before it can be used. Enter the current and a new PIN, $again.",
+                retry("Your key requires a new FIDO2 PIN before it can be used. Enter the current and a new PIN, $again.",
                     pinMode = PinMode.CHANGE, hint = null)
             }
             e is PasskeyCeremony.NeedPinSetup || ctap == CtapException.ERR_PIN_NOT_SET -> {
                 newPin.value = ""; newPinRepeat.value = ""
-                retry("$rpId requires a PIN, and this YubiKey doesn't have one yet. Choose a FIDO2 PIN (at least ${_ui.value.minPinLength} characters), $again.",
-                    pinMode = PinMode.SET_NEW, hint = "You'll use this PIN with this YubiKey on every device.")
+                retry("$rpId requires a PIN, and this key doesn't have one yet. Choose a FIDO2 PIN (at least ${_ui.value.minPinLength} characters), $again.",
+                    pinMode = PinMode.SET_NEW, hint = "You'll use this PIN with this key on every device.")
             }
             e is PinRequiredClientError ->
-                retry("This YubiKey has a FIDO2 PIN. Enter it, $again.", pinMode = PinMode.ENTER, hint = null)
+                retry("This key has a FIDO2 PIN. Enter it, $again.", pinMode = PinMode.ENTER, hint = null)
             e is AuthInvalidClientError && e.authType == AuthInvalidClientError.AuthType.UV ->
                 retry(if (e.retries > 0) "Fingerprint not recognized (${e.retries} tries left). Try again or enter your PIN."
                     else "Fingerprint is blocked. Enter your PIN instead.", pinMode = PinMode.ENTER, hint = null)
@@ -481,34 +481,34 @@ class PasskeyFlow(
             ctap == CtapException.ERR_PIN_BLOCKED ->
                 fatal("The FIDO2 PIN is blocked. Reset FIDO2 in FobHelm to use this key again (this deletes its passkeys).", NotAllowedError())
             ctap == CtapException.ERR_PIN_POLICY_VIOLATION ->
-                retry("The new PIN doesn't meet this YubiKey's PIN rules. Choose a longer or less simple PIN.")
+                retry("The new PIN doesn't meet this key's PIN rules. Choose a longer or less simple PIN.")
             ctap == CtapException.ERR_CREDENTIAL_EXCLUDED ->
-                fatal("This YubiKey already has a passkey for this account on $rpId.", InvalidStateError())
+                fatal("This key already has a passkey for this account on $rpId.", InvalidStateError())
             ctap == CtapException.ERR_NO_CREDENTIALS ->
-                retry("This YubiKey has no passkey for $rpId. Try another key, $again.")
+                retry("This key has no passkey for $rpId. Try another key, $again.")
             ctap == CtapException.ERR_KEY_STORE_FULL ->
-                fatal("This YubiKey has no free passkey slots. Delete passkeys you no longer use in FobHelm > Passkeys.", NotAllowedError())
+                fatal("This key has no free passkey slots. Delete passkeys you no longer use in FobHelm > Passkeys.", NotAllowedError())
             ctap == CtapException.ERR_UV_BLOCKED ->
                 retry("Fingerprint is blocked. Enter your PIN instead.", pinMode = PinMode.ENTER)
             ctap == CtapException.ERR_OPERATION_DENIED || ctap == CtapException.ERR_USER_ACTION_TIMEOUT ||
                 ctap == CtapException.ERR_ACTION_TIMEOUT || ctap == CtapException.ERR_KEEPALIVE_CANCEL ->
-                retry("The YubiKey wasn't touched in time. Try again, $again.")
+                retry("The key wasn't touched in time. Try again, $again.")
             ctap == CtapException.ERR_UNSUPPORTED_ALGORITHM ->
-                fatal("$rpId asked for a key type this YubiKey doesn't support.", NotSupportedError())
+                fatal("$rpId asked for a key type this security key doesn't support.", NotSupportedError())
             e is ClientError && e.message?.contains("RP ID") == true ->
                 fatal("The request is for a different website than the one asking. It was blocked for your safety.", SecurityError())
             e is ClientError && e.message?.contains("CTAP1") == true ->
                 fatal("This key only supports U2F, which can't hold passkeys. It still works as a second factor on sites that ask for your password first. " +
                     "For passkeys, use a YubiKey 5 series, Bio or Security Key with FIDO2.", NotSupportedError())
             e is ClientError && e.errorCode == ClientError.Code.DEVICE_INELIGIBLE ->
-                retry(if (isCreate) "This YubiKey can't be used to save this passkey (it may already have one for this account)."
-                    else "This YubiKey has no passkey for $rpId. Try another key, $again.")
+                retry(if (isCreate) "This key can't be used to save this passkey (it may already have one for this account)."
+                    else "This key has no passkey for $rpId. Try another key, $again.")
             e is ClientError && e.errorCode == ClientError.Code.CONFIGURATION_UNSUPPORTED ->
-                fatal("$rpId requires a feature this YubiKey doesn't support: ${e.message?.substringAfter(" - ")}", NotSupportedError())
+                fatal("$rpId requires a feature this key doesn't support: ${e.message?.substringAfter(" - ")}", NotSupportedError())
             e is IOException || e is ConnectionFailed -> {
                 if (isNfc) { nfcDevice = null; _ui.update { it.copy(nfcKeyPresent = false) } }
-                retry(if (isNfc) "The YubiKey moved away before it finished. Hold it still against the back of the phone until this sheet closes, and tap again."
-                    else "Lost the connection to the YubiKey. Reconnect it and press Continue.")
+                retry(if (isNfc) "The key moved away before it finished. Hold it still against the back of the phone until this sheet closes, and tap again."
+                    else "Lost the connection to the key. Reconnect it and press Continue.")
             }
             else -> retry("Something went wrong: ${e.message ?: e.javaClass.simpleName}. Try again.")
         }
@@ -541,10 +541,10 @@ class PasskeyFlow(
         finish(
             if (isCreate) PasskeyResult.CreateFailed(
                 if (dom != null && _ui.value.phase == Phase.FATAL) CreatePublicKeyCredentialDomException(dom, msg)
-                else CreateCredentialCancellationException("Cancelled on the YubiKey prompt")
+                else CreateCredentialCancellationException("Cancelled on the security key prompt")
             ) else PasskeyResult.GetFailed(
                 if (dom != null && _ui.value.phase == Phase.FATAL) GetPublicKeyCredentialDomException(dom, msg)
-                else GetCredentialCancellationException("Cancelled on the YubiKey prompt")
+                else GetCredentialCancellationException("Cancelled on the security key prompt")
             )
         )
     }

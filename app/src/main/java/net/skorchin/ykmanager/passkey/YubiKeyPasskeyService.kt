@@ -65,7 +65,7 @@ class YubiKeyPasskeyService : CredentialProviderService() {
         }
         recordAsked("create", caller, rp, null, 1, null)
         val entry = CreateEntry.Builder("YubiKey", pendingIntent(create = true, credentialId = null))
-            .setDescription("Save this passkey on your YubiKey. Tap it on the phone or plug it in.")
+            .setDescription("Save this passkey on your key. Tap it on the phone or plug it in.")
             .setIcon(icon())
             .build()
         callback.onResult(BeginCreateCredentialResponse.Builder().addCreateEntry(entry).build())
@@ -102,7 +102,7 @@ class YubiKeyPasskeyService : CredentialProviderService() {
                 .filter { allowed.isEmpty() || it.credentialId in allowed }
                 .take(5)
             known.forEach { a ->
-                val name = a.userName ?: a.displayName ?: "Passkey on YubiKey"
+                val name = a.userName ?: a.displayName ?: "Passkey on security key"
                 entries += PublicKeyCredentialEntry.Builder(this, name, pendingIntent(false, a.credentialId), option)
                     .setDisplayName(listOfNotNull(a.displayName?.takeIf { it != name }, "YubiKey").joinToString(" · "))
                     .setIcon(icon())
@@ -112,7 +112,7 @@ class YubiKeyPasskeyService : CredentialProviderService() {
 
             // Always offer the key itself, for accounts not seen on this phone yet.
             entries += PublicKeyCredentialEntry.Builder(this,
-                if (known.isEmpty()) "Use YubiKey" else "Another passkey on YubiKey",
+                if (known.isEmpty()) "Use security key" else "Another passkey on security key",
                 pendingIntent(create = false, credentialId = null), option)
                 .setDisplayName("Tap your security key on the phone or plug it in")
                 .setIcon(icon())

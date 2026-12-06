@@ -48,11 +48,11 @@ fun SettingsScreen(vm: AppViewModel) {
         SectionTitle("USB")
         SectionCard {
             CheckRow(
-                "Open FobHelm when a YubiKey is plugged in",
+                "Open FobHelm when a security key is plugged in",
                 openOnUsb,
                 "Android asks which app to open for the key. Tick \"Always open FobHelm when YubiKey is " +
                     "connected\" and tap OK to make FobHelm the default: it then opens straight away, " +
-                    "with USB access granted, every time a YubiKey is connected.",
+                    "with USB access granted, every time a security key is connected.",
             ) { vm.settings.setOpenOnUsb(it) }
             Spacer(Modifier.height(8.dp))
             Hint(
@@ -232,7 +232,7 @@ internal fun UsbStatusCard(vm: AppViewModel) {
     }
     SectionTitle("USB status")
     SectionCard {
-        Hint("Updates every second. With the YubiKey plugged in, a Yubico device with access granted should be listed.")
+        Hint("Updates every second. With the key plugged in, a Yubico device with access granted should be listed.")
         Spacer(Modifier.height(8.dp))
         Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
         Spacer(Modifier.height(8.dp))
