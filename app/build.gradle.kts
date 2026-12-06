@@ -10,6 +10,9 @@ android {
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
+    // Only used to extract native debug symbols for the release bundle (the app has no C/C++
+    // code of its own). Preinstalled on GitHub's Ubuntu runners; AGP downloads it if missing.
+    ndkVersion = "29.0.14206865"
 
     defaultConfig {
         applicationId = "net.skorchin.ykmanager"
