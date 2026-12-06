@@ -45,6 +45,7 @@ fun HomeScreen(vm: AppViewModel) {
     ScreenColumn {
         val k = info
         if (k == null) {
+            FobHelmBanner("Manage your security keys over USB or NFC.")
             NeedsKey("device information") { vm.core.refreshNow() }
             if (nfc == false) Hint("NFC is off or not available on this phone. USB still works with an OTG-capable port.")
             return@ScreenColumn
