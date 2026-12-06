@@ -3,12 +3,10 @@
 (function () {
   const API = 'https://rbjcctbmyepiybatxfnt.supabase.co/rest/v1/rpc/';
   const KEY = 'sb_publishable_XoH7gGTI51BJgwwuTbDwZg_tK9wiVWt';
-  const LIMIT = 25;
   const form = document.getElementById('betaForm');
   if (!form) return;
   const msg = document.getElementById('betaMsg');
   const btn = document.getElementById('betaBtn');
-  const spots = document.getElementById('betaSpots');
 
   const rpc = (name, body) => fetch(API + name, {
     method: 'POST',
@@ -19,14 +17,6 @@
     if (!r.ok) throw new Error(data.message || 'request_failed');
     return data;
   });
-
-  const showSpots = (left) => {
-    if (typeof left !== 'number') return;
-    spots.textContent = left > 0
-      ? `${left} of ${LIMIT} lifetime spots left.`
-      : `All ${LIMIT} lifetime spots are taken. You can still join the test.`;
-  };
-  rpc('beta_spots_left').then(showSpots).catch(() => {});
 
   const say = (text, kind) => { msg.textContent = text; msg.className = 'form-msg ' + (kind || ''); };
 
@@ -41,10 +31,8 @@
     btn.disabled = true; say('Signing you up…');
     try {
       const r = await rpc('join_beta', { p_name: name, p_email: email, p_device: form.device.value.trim() || null, p_source: 'fobhelm.com' });
-      showSpots(r.spots_left);
-      const perk = r.lifetime ? ' You have one of the 25 free lifetime spots.' : ' The lifetime spots are taken, but you are on the test list.';
       const next = ' Watch your inbox for the Google Play opt-in link.';
-      say((r.already ? `You're already signed up as tester #${r.position}.` : `You're in. You're tester #${r.position}.`) + perk + next, 'ok');
+      say((r.already ? `You're already signed up as tester #${r.position}.` : `You're in. You're tester #${r.position}.`) + next, 'ok');
       if (!r.already) form.reset();
     } catch (err) {
       say(err.message === 'invalid_email' ? 'Enter a valid Google account email.'
