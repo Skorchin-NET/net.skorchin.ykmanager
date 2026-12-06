@@ -134,6 +134,14 @@ jobs:
           if [ -f app/build/outputs/mapping/release/mapping.txt ]; then
             cp app/build/outputs/mapping/release/mapping.txt "dist/FobHelm-v$V-mapping.txt"
           fi
+          # Native debug symbols for Play Console (App bundle explorer > Downloads > Native
+          # debug symbols). The only native code is a prebuilt, already-stripped AndroidX
+          # library, so AGP has no symbols to put in the bundle; Play accepts the .so files.
+          SYM="$RUNNER_TEMP/symbols"; rm -rf "$SYM"; mkdir -p "$SYM"
+          unzip -q -o "dist/FobHelm-v$V-playstore.aab" 'base/lib/*' -d "$SYM" || true
+          if [ -d "$SYM/base/lib" ]; then
+            (cd "$SYM/base/lib" && zip -qr "$GITHUB_WORKSPACE/dist/FobHelm-v$V-native-debug-symbols.zip" .)
+          fi
           (cd dist && sha256sum * > "FobHelm-v$V-SHA256SUMS.txt" && cat "FobHelm-v$V-SHA256SUMS.txt")
           echo "dir=dist" >> "$GITHUB_OUTPUT"
 
@@ -173,6 +181,7 @@ jobs:
             echo
             echo "* \`FobHelm-v$VERSION_NAME-playstore.aab\` – Android App Bundle for Google Play Console"
             echo "* \`FobHelm-v$VERSION_NAME-release.apk\` – side-loadable APK (Android 7.0+)"
+            echo "* \`FobHelm-v$VERSION_NAME-mapping.txt\` and \`FobHelm-v$VERSION_NAME-native-debug-symbols.zip\` – crash-report files for Play Console"
             echo "* \`FobHelm-v$VERSION_NAME-SHA256SUMS.txt\` – checksums"
             echo
             if [ "$SIGNED" != "true" ]; then
