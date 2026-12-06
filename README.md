@@ -175,3 +175,7 @@ optional and doesn't unlock any features.
 - YubiOTP module (slot configuration): https://developers.yubico.com/yubikit-android/yubiotp/index.html
 - Management module (device info, device config): https://developers.yubico.com/yubikit-android/JavaDoc/management/latest/com/yubico/yubikit/management/ManagementSession.html
 - YubiKit on Maven Central: https://repo1.maven.org/maven2/com/yubico/yubikit/
+
+## License
+
+Copyright (C) 2026 Skorchin.NET. FobHelm is free software, released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later). Anyone who distributes FobHelm or a modified version must also release their source code under the same license. It is built on Yubico's YubiKit SDK, which is licensed under Apache-2.0 and compatible with GPL-3.0. YubiKey and Yubico are trademarks of Yubico AB; FobHelm is independent and not affiliated with or endorsed by Yubico.
