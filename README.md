@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/fobhelm-wordmark.png" alt="FobHelm" width="480"></p>
+
 # FobHelm for Android
 
 A starter Android app that manages a YubiKey the way the desktop **YubiKey Manager (ykman)** does, built on Yubico's official Android SDK ([YubiKit](https://developers.yubico.com/yubikit-android/index.html)).
