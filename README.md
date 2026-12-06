@@ -178,4 +178,4 @@ optional and doesn't unlock any features.
 
 ## License
 
-FobHelm is released under the [MIT License](LICENSE). It is built on Yubico's YubiKit SDK, which is licensed under Apache-2.0. YubiKey and Yubico are trademarks of Yubico AB; FobHelm is independent and not affiliated with or endorsed by Yubico.
+Copyright (C) 2026 Skorchin.NET. FobHelm is free software, released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later). Anyone who distributes FobHelm or a modified version must also release their source code under the same license. It is built on Yubico's YubiKit SDK, which is licensed under Apache-2.0 and compatible with GPL-3.0. YubiKey and Yubico are trademarks of Yubico AB; FobHelm is independent and not affiliated with or endorsed by Yubico.
