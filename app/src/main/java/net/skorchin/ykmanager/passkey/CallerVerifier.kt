@@ -58,9 +58,11 @@ object CallerVerifier {
         val pkg = info.packageName
         val label = appLabel(context, pkg)
 
-        // The site name must be a plain domain (WebAuthn RP ID). Anything else, such as
-        // "site.com@other.com" or "site.com/path", is refused before it is used in a URL.
-        if (rpId != null && !isValidRpId(rpId, allowSingleLabel = info.isOriginPopulated())) {
+        // Native apps: the site name (WebAuthn RP ID) must be a plain domain. Anything else,
+        // such as "site.com@other.com" or "site.com/path", is refused before it is used in a URL.
+        // Browsers are not checked here: they already validated the name against the page, and
+        // the WebAuthn client still requires it to match the origin's host.
+        if (!info.isOriginPopulated() && rpId != null && !isValidRpId(rpId)) {
             return@withContext Result.Rejected("$label asked for a passkey for \"${rpId.take(80)}\", which is not a valid website name.")
         }
 
@@ -105,13 +107,16 @@ object CallerVerifier {
 
     /**
      * True if [rpId] is a plain DNS name: letters, digits and hyphens in dot-separated labels
-     * (internationalized names arrive as punycode "xn--..."), at most 253 characters,
+     * (Unicode names are checked as punycode), at most 253 characters,
      * no IP address, port, user info, path or trailing dot. A single label such as
      * "localhost" is accepted only from browsers, which apply their own rules to it.
      */
     fun isValidRpId(rpId: String, allowSingleLabel: Boolean = false): Boolean {
-        val id = rpId.lowercase(Locale.ROOT)
-        if (id.isEmpty() || id.length > 253 || id != rpId.trim().lowercase(Locale.ROOT)) return false
+        if (rpId.isEmpty() || rpId != rpId.trim()) return false
+        // Unicode names (bücher.example) are checked in their punycode form; the RP ID itself
+        // is passed on unchanged.
+        val id = runCatching { java.net.IDN.toASCII(rpId, 0) }.getOrNull()?.lowercase(Locale.ROOT) ?: return false
+        if (id.isEmpty() || id.length > 253) return false
         if (IPV4.matches(id)) return false
         val labels = id.split('.')
         if (labels.size < 2 && !allowSingleLabel) return false

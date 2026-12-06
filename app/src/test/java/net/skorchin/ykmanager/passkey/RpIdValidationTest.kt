@@ -8,7 +8,7 @@ class RpIdValidationTest {
 
     @Test
     fun acceptsPlainDomains() {
-        listOf("example.com", "login.example.co.uk", "xn--bcher-kva.example", "a-b.example.com", "GitHub.com")
+        listOf("example.com", "login.example.co.uk", "xn--bcher-kva.example", "bücher.example", "a-b.example.com", "GitHub.com")
             .forEach { assertTrue(it, CallerVerifier.isValidRpId(it)) }
     }
 

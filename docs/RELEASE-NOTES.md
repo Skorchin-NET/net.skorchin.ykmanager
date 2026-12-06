@@ -4,7 +4,7 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
-- Safer passkey requests: FobHelm now refuses a passkey request whose website name is not a plain domain (for example `site.com@other.com`) before checking anything online.
+- Safer passkey requests: FobHelm now refuses a passkey request from an app (not a browser) whose website name is not a plain domain (for example `site.com@other.com`) before checking anything online. Requests from browsers are unchanged.
 - Build safety: every GitHub Actions step in the build, release and security workflows is pinned to an exact commit, so a hijacked tag can't change how FobHelm is built or signed. Dependabot keeps the pins up to date.
 
 - The FobHelm logo now appears inside the app: in the menu header, on Home before a key is read, on About & legal, and on the first-run Terms of Use. The Android 12+ launch screen now shows the icon on black, so the silver logo is visible.
