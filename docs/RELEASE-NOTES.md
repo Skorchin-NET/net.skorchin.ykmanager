@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Back button: pressing Back on any screen now returns to Home instead of closing the app. On Home, Back asks "Exit FobHelm?" before leaving. If the menu is open, Back closes it first.
+
 ## v2.46 (versionCode 63)
 
 - NFC taps stay in FobHelm: while the app is open, every tap now comes to FobHelm, even at moments when Android drops the app's NFC reader mode. Before, a tap could open the my.yubico.com link in the browser or another NFC app (such as Samsung Secure Folder) unless you pressed Read key first. Settings > USB status now also lists NFC events to help diagnose taps.
