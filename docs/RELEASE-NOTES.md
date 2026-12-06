@@ -4,7 +4,7 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
-- Smaller download: the release build is now optimized with R8 (the APK shrinks from about 18 MB to about 6 MB). Crash reports in Google Play Console are now readable, because each bundle includes its deobfuscation map and the release ships a native debug symbols file.
+- Smaller download: the release build is now optimized with R8 (the APK shrinks from about 19.5 MB to about 5.6 MB). Crash reports in Google Play Console are now readable, because each bundle includes its deobfuscation map and the release ships a native debug symbols file.
 
 ## v2.47 (versionCode 65)
 
