@@ -104,6 +104,18 @@ configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
     resolutionStrategy.activateDependencyLocking()
 }
 
+// Build tooling only (nothing here ships in the app): Android lint resolves its own
+// classpath (androidLintTool), which pulls in an older Guava that GitHub's dependency
+// graph flags (GHSA-xxph-c9ww-hj94, fixed in 33.7.2). The root buildscript constraint
+// doesn't reach this configuration, so raise it here. Drop once AGP's lint ships 33.7.2+.
+configurations.matching { it.name == "androidLintTool" }.configureEach {
+    dependencyConstraints.add(
+        project.dependencies.constraints.create("com.google.guava:guava:33.7.2-jre") {
+            because("GHSA-xxph-c9ww-hj94 fixed in 33.7.2")
+        }
+    )
+}
+
 dependencies {
     // Yubico Android SDK (YubiKit)
     val yubikit = "3.3.0"
