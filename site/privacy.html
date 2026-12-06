@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · FobHelm</title>
+<meta name="description" content="FobHelm privacy policy: no ads, no analytics, no account. What the Android app and the fobhelm.com tester signup handle.">
+<link rel="canonical" href="https://fobhelm.com/privacy.html">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="192x192">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .policy{max-width:760px;padding:56px 0 80px}
+  .policy h1{font-size:var(--text-xl);margin:18px 0 6px}
+  .policy h2{font-size:var(--text-lg);margin:34px 0 8px}
+  .policy p,.policy li{color:var(--muted)}
+  .policy ul{padding-left:1.2em}
+  .policy a{color:var(--green)}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="FobHelm home"><img src="/assets/mark.png" alt="" width="50" height="28"><span>FobHelm</span></a>
+  </div>
+</header>
+<main class="wrap policy">
+  <h1>Privacy policy</h1>
+  <p>Last updated December 6, 2026. This policy covers the FobHelm Android app (package <code>net.skorchin.ykmanager</code>) and the fobhelm.com website, both published by Skorchin.NET.</p>
+
+  <h2>The short version</h2>
+  <p>FobHelm has no ads, no analytics, no tracking and no account. The app doesn't send what's on your security key, your codes, your PINs or your passwords anywhere.</p>
+
+  <h2>What the app handles</h2>
+  <ul>
+    <li><strong>Data on your security key.</strong> The app reads and changes your key's settings only while you use it over USB or NFC. Codes, passkeys, certificates and slot settings stay on the key and on your screen.</li>
+    <li><strong>PINs and passwords.</strong> The FIDO2 PIN stays in memory only for the key it was entered on and is never saved. If you choose to remember an OATH password, the app keeps only a derived access key, protected by Android Keystore and left out of backups. You can forget it at any time.</li>
+    <li><strong>Settings stored on your phone.</strong> Preferences, pinned accounts, remembered passkey account names (optional), a local history of slots this app programmed (never secrets) and your batch setup recipes (encrypted with Android Keystore). These stay on the device and are removed when you uninstall the app.</li>
+    <li><strong>Camera.</strong> The camera is used only to scan a QR code when you add an authenticator account. Images are processed on the device and never saved or sent.</li>
+    <li><strong>Network.</strong> The app goes online only for its passkey provider. Before an app may use a site's passkeys, FobHelm downloads that site's public Digital Asset Links file to check the app is allowed. It also refreshes Google's public list of trusted browsers. These requests contain no personal data.</li>
+    <li><strong>Exports you start.</strong> Key reports, batch logs and certificates are saved or shared only where you choose.</li>
+  </ul>
+
+  <h2>The tester signup on fobhelm.com</h2>
+  <p>If you join the Google Play test, the form collects your name, the Google account email you'll test with, your phone model (optional) and which post sent you, if any. It's stored with Supabase and used only to add you to the closed test and send you test updates. To have it deleted, use the contact below. The website uses no cookies, analytics or ad trackers. Fonts load from Google Fonts.</p>
+
+  <h2>Sharing</h2>
+  <p>We don't sell or share personal data. Google Play gives developers its usual crash reports and install statistics under <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</p>
+
+  <h2>Children</h2>
+  <p>FobHelm isn't directed at children under 13 and doesn't knowingly collect their data.</p>
+
+  <h2>Changes and contact</h2>
+  <p>Changes to this policy will be posted on this page with a new date. For questions or deletion requests, use the developer email shown on FobHelm's Google Play listing, or open an issue at <a href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/issues">github.com/Skorchin-NET/net.skorchin.ykmanager</a> (don't post your email address in a public issue).</p>
+</main>
+</body>
+</html>
