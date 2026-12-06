@@ -1,0 +1,43 @@
+FobHelm manages your YubiKey from your Android phone, with no computer needed. Plug it in over USB or tap it over NFC to see and change everything on the key.
+
+<b>Authenticator codes (OATH)</b>
+• TOTP and HOTP codes with a countdown, copy in one tap
+• Add accounts by QR scan, QR image, otpauth:// link or by hand
+• Rename, delete and pin favourites to the top
+• Set, change or remove the OATH password
+
+<b>Passkeys (FIDO2)</b>
+• FIDO2 PIN status, tries left and security settings
+• List, inspect and delete passkeys stored on the key
+• Built-in passkey provider for Android 14 and later, so sites and apps can sign in with the passkeys on your key
+
+<b>Smart card (PIV)</b>
+• Certificates in every slot with full details
+• Generate keys with a self-signed certificate or CSR, import and export certificates
+• Change PIN, PUK and management key, unblock the PIN, set retry counts
+
+<b>OTP slots</b>
+• See what each slot holds and identify its type
+• Program Yubico OTP, HOTP, static password or challenge-response
+• Swap, delete and configure NFC output, plus a Yubico OTP decoder
+
+<b>OpenPGP</b>
+• Key status, fingerprints and touch policies
+• Change user and admin PINs, reset code and retry counts
+
+<b>Also included</b>
+• Turn applications on or off over USB and NFC
+• Fingerprint enrollment for YubiKey Bio (over USB)
+• Batch setup recipes to provision many keys the same way
+• A full key report you can print, save as PDF or share (configuration only, never secrets)
+• Help and troubleshooting for USB, NFC and lock-screen settings that block security keys
+
+<b>Private by design</b>
+FobHelm has no ads, no analytics and no account. It never stores your PINs. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore. The only network use is for the passkey provider: checking a site's Digital Asset Links and refreshing Google's list of trusted browsers.
+
+<b>Open source</b>
+FobHelm is free software under the GPL-3.0 license: https://github.com/Skorchin-NET/net.skorchin.ykmanager
+
+Supports YubiKey 5, 5 FIPS, Bio, Security Key, YubiKey 4 and NEO series. Requires Android 7.0 or later.
+
+YubiKey and Yubico are trademarks of Yubico AB. FobHelm is independent and is not affiliated with or endorsed by Yubico. It is built on Yubico's open-source YubiKit SDK.
