@@ -96,7 +96,7 @@ class FidoFeature(private val core: YubiKeyCore) {
             val now = core.keyInfo.value?.serial
             if (pinSerial != null && now != null && now != pinSerial) {
                 forgetPin()
-                core.usbLog("FIDO: a different YubiKey is connected; the PIN typed for the previous key was forgotten")
+                core.usbLog("FIDO: a different key is connected; the PIN typed for the previous key was forgotten")
                 return null
             }
             return pin
@@ -245,7 +245,7 @@ class FidoFeature(private val core: YubiKeyCore) {
     // ------------------------------------------------------------------
 
     private fun config(s: Ctap2Session, info: Ctap2Session.InfoData, pin: CharArray): Config {
-        if (!Config.isSupported(info)) throw UserFacingException("This YubiKey doesn't support FIDO security settings (firmware 5.4+ needed)")
+        if (!Config.isSupported(info)) throw UserFacingException("This key doesn't support FIDO security settings (firmware 5.4+ needed)")
         if (info.options["clientPin"] != true) throw UserFacingException("Set a FIDO2 PIN first")
         val proto = protocol(info)
         val token = try {
@@ -294,7 +294,7 @@ class FidoFeature(private val core: YubiKeyCore) {
                 }
                 if (rpIds.size > info.maxRpidsForSetMinPinLength) {
                     throw UserFacingException(
-                        if (info.maxRpidsForSetMinPinLength == 0) "This YubiKey can't share the minimum PIN length with websites"
+                        if (info.maxRpidsForSetMinPinLength == 0) "This key can't share the minimum PIN length with websites"
                         else "At most ${info.maxRpidsForSetMinPinLength} website(s) can be listed"
                     )
                 }

@@ -25,7 +25,7 @@ enum class SlotType(val label: String) {
 
 /** How we know a slot's type. */
 enum class Evidence(val label: String) {
-    HARDWARE("reported by the YubiKey"),
+    HARDWARE("reported by the key"),
     OUTPUT("identified from the slot's output"),
     PROBE("verified by a challenge-response test"),
     HISTORY("recorded when programmed by this app"),

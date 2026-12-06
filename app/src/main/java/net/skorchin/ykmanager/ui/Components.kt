@@ -149,11 +149,11 @@ fun NeedsKey(what: String, onRead: () -> Unit) {
             Icon(Icons.Filled.Nfc, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(8.dp))
             Text(
-                "Plug in your YubiKey, or tap Read and hold it against the phone, to load $what.",
+                "Plug in your key, or tap Read and hold it against the phone, to load $what.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onRead) { Text("Read YubiKey") }
+            Button(onClick = onRead) { Text("Read key") }
         }
     }
 }

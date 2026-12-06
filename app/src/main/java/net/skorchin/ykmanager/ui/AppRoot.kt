@@ -169,7 +169,7 @@ fun AppRoot(vm: AppViewModel) {
                     )
                     Text(
                         keyInfo?.let { k -> k.name + (k.version?.let { " · $it" } ?: "") }
-                            ?: "No YubiKey connected",
+                            ?: "No key connected",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 24.dp, bottom = 12.dp),
@@ -276,8 +276,8 @@ fun AppRoot(vm: AppViewModel) {
         AlertDialog(
             onDismissRequest = {},
             icon = { Icon(Icons.Filled.TouchApp, contentDescription = null, modifier = Modifier.size(40.dp)) },
-            title = { Text("Touch your YubiKey") },
-            text = { Text("Touch the gold contact on your YubiKey when it blinks.") },
+            title = { Text("Touch your key") },
+            text = { Text("Touch the gold contact on your key when it blinks.") },
             confirmButton = {},
         )
     }
@@ -313,7 +313,7 @@ private fun ConnectionStrip(keyInfo: net.skorchin.ykmanager.yubi.KeyInfo?, link:
     val bg = if (connected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant
     val fg = if (connected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     val text = when {
-        keyInfo == null -> "No YubiKey · plug it in, or hold it to the back of the phone"
+        keyInfo == null -> "No key · plug it in, or hold it to the back of the phone"
         else -> buildString {
             append(keyInfo.name)
             keyInfo.serial?.let { append(" · $it") }
@@ -348,7 +348,7 @@ private fun TapSheet(vm: AppViewModel, what: String) {
             Icon(if (reinsert) Icons.Filled.Usb else Icons.Filled.Nfc, contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(48.dp))
             Spacer(Modifier.height(12.dp))
-            Text(if (reinsert) "Re-insert your YubiKey" else "Hold your YubiKey to the phone",
+            Text(if (reinsert) "Re-insert your key" else "Hold your key to the phone",
                 style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
             Text(what, style = MaterialTheme.typography.bodyMedium)

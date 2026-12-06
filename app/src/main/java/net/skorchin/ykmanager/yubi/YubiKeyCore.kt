@@ -217,7 +217,7 @@ class YubiKeyCore(app: Application) {
                     _tapPrompt.value = null
                     runGuarded(once.first) { once.second(device) }
                 }
-                runGuarded("read the YubiKey") { refreshAll(device) }
+                runGuarded("read the key") { refreshAll(device) }
             }
         }
     }
@@ -352,7 +352,7 @@ class YubiKeyCore(app: Application) {
         val at = usbDroppedAt ?: return null
         if (System.currentTimeMillis() - at > 60 * 60_000L) return null
         val t = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date(at))
-        return "Android disconnected the YubiKey from USB at $t (this happens when the screen locks). " +
+        return "Android disconnected the key from USB at $t (this happens when the screen locks). " +
             "Unplug it and plug it back in to use USB, or tap instead."
     }
 
@@ -390,7 +390,7 @@ class YubiKeyCore(app: Application) {
             // Attached during a passkey prompt (or the first read failed): read it once now.
             _keyInfo.value == null && !_busy.value && rescanReadFor !== device -> {
                 rescanReadFor = device
-                launchJob(device) { runGuarded("read the YubiKey") { refreshAll(device) } }
+                launchJob(device) { runGuarded("read the key") { refreshAll(device) } }
             }
         }
     }
@@ -497,15 +497,15 @@ class YubiKeyCore(app: Application) {
             false
         }
         if (!ok) {
-            // No blocking "Scan your YubiKey" dialog here: the action (if any) has
+            // No blocking "Scan your key" dialog here: the action (if any) has
             // already run and been reported, and the next tap refreshes the screen
             // anyway. Just leave a short, dismissable note.
             nfcDevice = null
             pending = null
             if (afterAction) {
-                if (_message.value == null) toast("Done. Tap your YubiKey again any time to refresh what is shown.")
+                if (_message.value == null) toast("Done. Tap your key again any time to refresh what is shown.")
             } else {
-                toast("The YubiKey moved away before it could be read. Tap it again to refresh.")
+                toast("The key moved away before it could be read. Tap it again to refresh.")
             }
         }
     }
@@ -533,15 +533,15 @@ class YubiKeyCore(app: Application) {
                     when (val r = attemptOnUsb(name) { action(usb) }) {
                         is UsbAttempt.TransportFailed -> {
                             usbLog("action \"$name\": USB failed (${describe(r.error)}); falling back to NFC")
-                            askForTap(job, "Couldn't use the YubiKey over USB (${describe(r.error)}).")
+                            askForTap(job, "Couldn't use the key over USB (${describe(r.error)}).")
                         }
-                        UsbAttempt.Refused -> if (refresh) runGuarded("read the YubiKey") { refreshAll(usb) }
+                        UsbAttempt.Refused -> if (refresh) runGuarded("read the key") { refreshAll(usb) }
                         UsbAttempt.Done -> if (refresh) {
                             // Much of the work (listing passkeys, accounts...) happens in the refresh.
-                            val rr = attemptOnUsb("read the YubiKey") { refreshAll(usb, guardScreen = false) }
+                            val rr = attemptOnUsb("read the key") { refreshAll(usb, guardScreen = false) }
                             if (rr is UsbAttempt.TransportFailed) {
                                 usbLog("action \"$name\": USB read failed (${describe(rr.error)}); falling back to NFC")
-                                askForTap(job, "Couldn't read the YubiKey over USB (${describe(rr.error)}).")
+                                askForTap(job, "Couldn't read the key over USB (${describe(rr.error)}).")
                             }
                         }
                     }
@@ -554,7 +554,7 @@ class YubiKeyCore(app: Application) {
                 usbLog("action \"$name\": key plugged in but not handed over; reconnecting")
                 onNextUsbAttach = job
                 pending = job
-                _tapPrompt.value = "Connecting to the YubiKey on USB to $name…"
+                _tapPrompt.value = "Connecting to the key on USB to $name…"
                 runCatching { yubiKit.stopUsbDiscovery() }
                 usbStarted = false
                 startUsbDiscovery()
@@ -567,18 +567,18 @@ class YubiKeyCore(app: Application) {
                         }.getOrNull()
                         val why = when (granted) {
                             false -> "USB access for FobHelm was not granted"
-                            null -> "the YubiKey was unplugged"
-                            true -> "the YubiKey did not respond on USB"
+                            null -> "the key was unplugged"
+                            true -> "the key did not respond on USB"
                         }
                         usbLog("action \"$name\": USB not available ($why); NFC offered")
                         // Keep waiting for USB as well: whichever comes first runs the action.
-                        _tapPrompt.value = "Couldn't connect over USB: $why. Hold your YubiKey against the back of the phone to $name, " +
+                        _tapPrompt.value = "Couldn't connect over USB: $why. Hold your key against the back of the phone to $name, " +
                             "or unplug it and plug it back in."
                     }
                 }
             }
             else -> {
-                usbLog("action \"$name\": no YubiKey on USB; using NFC")
+                usbLog("action \"$name\": no key on USB; using NFC")
                 runOnNfc(name, action, refresh, usbDropReason())
             }
         }
@@ -613,7 +613,7 @@ class YubiKeyCore(app: Application) {
     /** Ask for an NFC tap to run [job], explaining why USB was not used. */
     private fun askForTap(job: Pair<String, DeviceAction>, reason: String) {
         pending = job
-        _tapPrompt.value = "$reason Hold your YubiKey against the back of the phone to ${job.first}."
+        _tapPrompt.value = "$reason Hold your key against the back of the phone to ${job.first}."
     }
 
     /**
@@ -621,7 +621,7 @@ class YubiKeyCore(app: Application) {
      * otherwise ask for a tap and run it then.
      */
     private fun runOnNfc(name: String, action: DeviceAction, refresh: Boolean, usbNote: String? = null) {
-        val tapText = (usbNote?.let { "$it " } ?: "") + "Hold your YubiKey against the back of the phone to $name."
+        val tapText = (usbNote?.let { "$it " } ?: "") + "Hold your key against the back of the phone to $name."
         val nfc = nfcDevice
         if (nfc == null) {
             pending = name to action
@@ -647,7 +647,7 @@ class YubiKeyCore(app: Application) {
         if (usbDevice != null) {
             onNextUsbAttach = name to action
             _tapPrompt.value =
-                "Unplug your YubiKey, then plug it back in to $name. Touch it when it blinks."
+                "Unplug your key, then plug it back in to $name. Touch it when it blinks."
         } else {
             run(name, action = action)
         }
@@ -655,10 +655,10 @@ class YubiKeyCore(app: Application) {
 
     fun refreshNow() {
         val usb = usbDevice
-        if (usb != null) launchJob(usb) { runGuarded("read the YubiKey") { refreshAll(usb) } }
+        if (usb != null) launchJob(usb) { runGuarded("read the key") { refreshAll(usb) } }
         else {
             pending = null
-            runOnNfc("read the YubiKey", { _ -> }, refresh = true)
+            runOnNfc("read the key", { _ -> }, refresh = true)
         }
     }
 
@@ -685,7 +685,7 @@ class YubiKeyCore(app: Application) {
             delay(USB_CONNECT_TIMEOUT_MS)
             if (onNextUsbAttach === job) {
                 onNextUsbAttach = null
-                askForTap(job, "The YubiKey still isn't available over USB.")
+                askForTap(job, "The key still isn't available over USB.")
             }
         }
     }
@@ -724,12 +724,12 @@ class YubiKeyCore(app: Application) {
     private suspend fun refreshAll(device: YubiKeyDevice, guardScreen: Boolean = true) {
         val old = _keyInfo.value
         val info = readKeyInfo(device)
-        if (info.deviceInfo == null && info.otpState == null) throw java.io.IOException("The YubiKey could not be read")
+        if (info.deviceInfo == null && info.otpState == null) throw java.io.IOException("The key could not be read")
         // Compare with the last key seen, not only the current one: unplugging clears the current key
         // info, and a different key plugged in afterwards must still count as a change.
         val previous = old?.serial ?: lastSerial
         if (previous != null && info.serial != null && previous != info.serial) {
-            usbLog("a different YubiKey is connected")
+            usbLog("a different key is connected")
             onKeyChanged?.invoke()
         }
         val switched = previous != null && info.serial != null && previous != info.serial

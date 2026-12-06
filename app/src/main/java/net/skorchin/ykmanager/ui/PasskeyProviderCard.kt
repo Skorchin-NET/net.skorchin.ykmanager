@@ -86,7 +86,7 @@ fun PasskeyProviderCard() {
     }
 
     SectionCard {
-        SectionTitle("Use YubiKey for passkeys on this phone")
+        SectionTitle("Use a security key for passkeys on this phone")
         Spacer(Modifier.height(4.dp))
         if (Build.VERSION.SDK_INT < 34) {
             Hint("Needs Android 14 or newer. On this version, sign-ins use Android's built-in security key support.")
@@ -94,7 +94,7 @@ fun PasskeyProviderCard() {
         }
         Hint(
             "Android's built-in security key support often can't use a PIN or stored passkeys over NFC. " +
-                "With FobHelm as a passkey provider, the YubiKey shows up in the passkey sheet of Chrome, " +
+                "With FobHelm as a passkey provider, the key shows up in the passkey sheet of Chrome, " +
                 "other browsers and apps, and FobHelm handles the tap, PIN, fingerprint and account choice."
         )
         Spacer(Modifier.height(4.dp))
@@ -170,15 +170,15 @@ fun PasskeyProviderCard() {
             askPinFirst = it; store.askPinFirst = it
         }
         Hint("Enter the PIN first and a single tap is enough.")
-        ToggleRow("Offer the YubiKey when a site asks for a phone passkey", allowPlatformOnly) {
+        ToggleRow("Offer the key when a site asks for a phone passkey", allowPlatformOnly) {
             allowPlatformOnly = it; store.allowPlatformOnly = it
         }
         Hint("Some sites ask to store the passkey in the phone itself. Off: FobHelm stays out of the way " +
-            "and nothing is written to the key. On: you can save it on the YubiKey anyway, but the site may refuse it.")
+            "and nothing is written to the key. On: you can save it on the key anyway, but the site may refuse it.")
         ToggleRow("Remember accounts in the passkey sheet", remember) {
             remember = it; store.rememberAccounts = it; remembered = store.accounts().size
         }
-        Hint("Only the site and user name are kept on this phone; passkeys stay on the YubiKey.")
+        Hint("Only the site and user name are kept on this phone; passkeys stay on the key.")
         if (remembered > 0) {
             ButtonRow {
                 SmallButton("Forget $remembered remembered ${if (remembered == 1) "account" else "accounts"}") {

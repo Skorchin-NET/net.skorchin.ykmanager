@@ -35,7 +35,7 @@ class OtpFeature(private val core: YubiKeyCore, context: Context) {
     fun identifyFromOutput(slot: Slot, rawOutput: String) {
         val ident = OtpCodec.classifyOutput(rawOutput, state.serial)
         if (ident == null) {
-            core.error("Nothing was captured. Touch the YubiKey while the field is focused.")
+            core.error("Nothing was captured. Touch the key while the field is focused.")
             return
         }
         state.identified(state.serial, slot, ident)

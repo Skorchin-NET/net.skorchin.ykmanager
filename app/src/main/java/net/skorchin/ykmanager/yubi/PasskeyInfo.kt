@@ -140,7 +140,7 @@ object PasskeyInfo {
 
         sections += InfoSection("Credential", buildList {
             add(InfoItem("Kind", "Discoverable credential (resident key)",
-                note = "Stored on the YubiKey, so it can be used without the site first naming it."))
+                note = "Stored on the key, so it can be used without the site first naming it."))
             d.credentialType?.let { add(InfoItem("Type", it)) }
             if (d.credentialIdBytes.isNotEmpty()) {
                 add(InfoItem("Credential ID (hex)", hex(d.credentialIdBytes), copyable = true,

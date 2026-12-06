@@ -26,10 +26,10 @@ class OtpOutputUpdater(private val core: YubiKeyCore, private val state: OtpSlot
             try {
                 core.otp(device) { it.updateConfiguration(slot, cfg, acc, acc) }
             } catch (e: UnsupportedOperationException) {
-                throw UserFacingException("This YubiKey cannot update slot settings (firmware 2.3 or newer is needed, " +
+                throw UserFacingException("This key cannot update slot settings (firmware 2.3 or newer is needed, " +
                     "and every selected option must be supported).")
             } catch (e: CommandException) {
-                throw UserFacingException("The YubiKey refused the update. The slot was probably programmed without " +
+                throw UserFacingException("The key refused the update. The slot was probably programmed without " +
                     "\"Allow update\", or the access code is wrong. Reprogram the slot to change its settings.")
             }
             val serial = state.serial

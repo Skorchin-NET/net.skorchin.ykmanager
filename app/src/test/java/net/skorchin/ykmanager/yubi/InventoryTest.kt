@@ -7,7 +7,7 @@ import org.junit.Test
 
 class InventoryTest {
     private val report = InventoryReport(
-        "YubiKey inventory — YubiKey 5C NFC #123",
+        "Key inventory — YubiKey 5C NFC #123",
         "Nov 18, 2026",
         listOf(
             InvSection("Device", rows = listOf("Serial number" to "123")),

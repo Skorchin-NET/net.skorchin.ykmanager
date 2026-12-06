@@ -39,7 +39,7 @@ class ManagementFeature(private val core: YubiKeyCore) {
 
     private fun describeConfigError(e: Throwable): Nothing {
         if (e is com.yubico.yubikit.core.smartcard.ApduException && e.sw == 0x6A80.toShort()) throw UserFacingException(
-            "The YubiKey rejected the configuration (0x6A80). Make sure every application you enable is " +
+            "The key rejected the configuration (0x6A80). Make sure every application you enable is " +
                 "supported on that interface and that the configuration lock code is correct.")
         throw e
     }
@@ -89,7 +89,7 @@ class ManagementFeature(private val core: YubiKeyCore) {
                 try { s.updateDeviceConfig(cfg, true, code, null) } catch (e: Exception) { describeConfigError(e) }
                 true
             }
-            core.toast(if (written) "Settings applied. The YubiKey restarted." else "Nothing to change")
+            core.toast(if (written) "Settings applied. The key restarted." else "Nothing to change")
         }
     }
 

@@ -153,7 +153,7 @@ fun CertificatesScreen(vm: AppViewModel) {
                 Field.Check("gen", "Generate a random key", true),
                 Field.Text("new", "New key (hex, if not generating)"),
                 Field.Check("touch", "Require touch to use the management key"),
-                Field.Check("protect", "Protect with PIN: store the key on the YubiKey, unlocked by the PIN", st.pinUnlocksMgmtKey),
+                Field.Check("protect", "Protect with PIN: store the management key on the security key, unlocked by the PIN", st.pinUnlocksMgmtKey),
                 Field.Text("pin", "PIN (needed to protect the key, or if it is protected now)", secret = true, pin = true),
                 Field.Note("AES192 is the default on firmware 5.7+. Older keys may only support TDES. " +
                     "A PIN-protected key works the same way in ykman and Yubico Authenticator."),
@@ -273,7 +273,7 @@ private fun SlotCard(
         } else if (v.metadata != null) InfoRow("Certificate", "none (key only)")
         v.metadata?.let { m ->
             InfoRow("Key type", m.keyType.name)
-            InfoRow("Origin", if (m.isGenerated) "generated on YubiKey" else "imported")
+            InfoRow("Origin", if (m.isGenerated) "generated on the key" else "imported")
             InfoRow("PIN policy", policyLabel(m.pinPolicy))
             InfoRow("Touch policy", policyLabel(m.touchPolicy))
         }
