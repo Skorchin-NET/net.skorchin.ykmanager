@@ -10,4 +10,8 @@
     <image:image><image:loc>https://fobhelm.com/assets/shots/smart-card.webp</image:loc></image:image>
     <image:image><image:loc>https://fobhelm.com/assets/shots/otp-slots.webp</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://fobhelm.com/privacy.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
 </urlset>
