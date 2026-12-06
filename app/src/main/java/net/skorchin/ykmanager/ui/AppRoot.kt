@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -157,6 +158,17 @@ fun AppRoot(vm: AppViewModel) {
         saver.launch(f.suggestedName)
     }
 
+    // Back: close the menu if it's open, otherwise go to Home from any other screen, and on Home
+    // ask before leaving the app instead of closing it straight away.
+    var confirmExit by remember { mutableStateOf(false) }
+    BackHandler {
+        when {
+            drawer.isOpen -> scope.launch { drawer.close() }
+            screen != Screen.HOME -> vm.navigate(Screen.HOME)
+            else -> confirmExit = true
+        }
+    }
+
     ModalNavigationDrawer(
         drawerState = drawer,
         drawerContent = {
@@ -268,6 +280,20 @@ fun AppRoot(vm: AppViewModel) {
         TermsGate(
             onAccepted = { acceptTerms(context); accepted = true },
             onDeclined = { (context as? Activity)?.finish() },
+        )
+    }
+
+    if (confirmExit) {
+        AlertDialog(
+            onDismissRequest = { confirmExit = false },
+            title = { Text("Exit FobHelm?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmExit = false
+                    (context as? Activity)?.finish()
+                }) { Text("Exit") }
+            },
+            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Cancel") } },
         )
     }
 
