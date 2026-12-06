@@ -39,9 +39,11 @@
     btn.disabled = true; say('Signing you up…');
     try {
       const r = await rpc('join_beta', { p_name: name, p_email: email, p_device: form.device.value.trim() || null, p_source: source });
-      const next = ' Watch your inbox for the Google Play opt-in link.';
+      const next = ' Finish the two steps below to get the test build.';
       say((r.already ? `You're already signed up as tester #${r.position}.` : `You're in. You're tester #${r.position}.`) + next, 'ok');
       if (!r.already) form.reset();
+      const steps = document.getElementById('betaNext');
+      if (steps) { steps.hidden = false; steps.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     } catch (err) {
       say(err.message === 'invalid_email' ? 'Enter a valid Google account email.'
         : 'Something went wrong. Please try again in a minute.', 'err');
