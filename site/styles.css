@@ -366,3 +366,10 @@ tbody tr:hover{background:var(--surface)}
 .beta-link{display:inline-flex;gap:8px;align-items:center;margin-top:18px;color:var(--green);text-decoration:none;font-size:var(--text-sm);font-weight:500}
 .beta-link:hover{text-decoration:underline}
 .beta-link .ms{font-size:20px}
+
+.beta-next{margin-top:16px;background:var(--surface);border:1px solid var(--green);border-radius:var(--r);padding:24px}
+.beta-next h3{margin:0 0 12px}
+.beta-next ol{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:14px;color:var(--muted)}
+.beta-next li b{color:var(--text)}
+.beta-next .btn{margin-top:8px;display:flex;width:max-content;max-width:100%}
+.beta-next .hint{color:var(--faint);font-size:var(--text-xs)}
