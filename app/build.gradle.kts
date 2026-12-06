@@ -15,8 +15,8 @@ android {
         applicationId = "net.skorchin.ykmanager"
         minSdk = 24
         targetSdk = 36
-        versionCode = 65
-        versionName = "2.47"
+        versionCode = 66
+        versionName = "2.48-test1"
     }
 
     // Release signing material is resolved, in order, from:
@@ -62,7 +62,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrinks and obfuscates the release build. AGP puts the R8 mapping file
+            // (deobfuscation) and native debug symbols inside the App Bundle, and Play picks
+            // them up from there, so crash and ANR reports in Play Console are readable.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             signingConfig = if (releaseSigning != null) {
                 signingConfigs.getByName("release")
             } else {
