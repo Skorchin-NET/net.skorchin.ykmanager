@@ -4,7 +4,10 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+## v2.47 (versionCode 65)
+
 - Back button: pressing Back on any screen now returns to Home instead of closing the app. On Home, Back asks "Exit FobHelm?" before leaving. If the menu is open, Back closes it first.
+- Library and build updates: Jetpack Compose (BOM 2026.12.00), Guava 33.8.0, jose4j 0.9.7, Commons Lang 3.22.0, Android Gradle Plugin 9.5.3 and Gradle 9.9.3. The app now compiles against Android API 37.1; supported Android versions are unchanged.
 
 ## v2.46 (versionCode 63)
 
