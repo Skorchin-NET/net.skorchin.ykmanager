@@ -2,6 +2,9 @@
 
 # FobHelm for Android
 
+> [!TIP]
+> **Testers wanted.** FobHelm is in a Google Play closed test, and Google requires 12 testers for 14 days before it can go public. If you have an Android phone and a YubiKey, [sign up at fobhelm.com](https://fobhelm.com/?ref=github-readme#beta) and join the [FobHelm Testers group](https://groups.google.com/g/fobhelm-testers). Signed APKs are also on the [releases page](https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest).
+
 A starter Android app that manages a YubiKey the way the desktop **YubiKey Manager (ykman)** does, built on Yubico's official Android SDK ([YubiKit](https://developers.yubico.com/yubikit-android/index.html)).
 
 ## Features
