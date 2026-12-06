@@ -110,7 +110,7 @@ configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
 // doesn't reach this configuration, so raise it here. Drop once AGP's lint ships 33.7.2+.
 configurations.matching { it.name == "androidLintTool" }.configureEach {
     dependencyConstraints.add(
-        project.dependencies.constraints.create("com.google.guava:guava:33.7.2-jre") {
+        project.dependencies.constraints.create("com.google.guava:guava:33.8.0-jre") {
             because("GHSA-xxph-c9ww-hj94 fixed in 33.7.2")
         }
     )
