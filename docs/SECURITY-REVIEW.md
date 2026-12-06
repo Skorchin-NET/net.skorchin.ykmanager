@@ -1,4 +1,4 @@
-# Fobhelm – security review and scan results
+# FobHelm – security review and scan results
 
 Version reviewed: **2.27 (versionCode 29)**, commit on `main`, 2026-11-10.
 Scope: the Android app in this repository (`app/`). Reviewer: automated scans

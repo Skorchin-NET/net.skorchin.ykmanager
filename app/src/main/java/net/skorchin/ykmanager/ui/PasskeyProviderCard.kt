@@ -36,7 +36,7 @@ import net.skorchin.ykmanager.passkey.PASSKEY_SELF_TEST_RP_ID
 import net.skorchin.ykmanager.passkey.PasskeyStore
 import net.skorchin.ykmanager.passkey.YubiKeyPasskeyService
 
-/** Whether Fobhelm is currently an enabled passkey provider (Android 14+). */
+/** Whether FobHelm is currently an enabled passkey provider (Android 14+). */
 fun isPasskeyProviderEnabled(context: Context): Boolean? {
     if (Build.VERSION.SDK_INT < 34) return null
     val cm = context.getSystemService(android.credentials.CredentialManager::class.java) ?: return null
@@ -58,7 +58,7 @@ private fun openProviderSettings(context: Context) {
 }
 
 /**
- * Card on the Passkeys screen: turn Fobhelm on as the phone's passkey
+ * Card on the Passkeys screen: turn FobHelm on as the phone's passkey
  * provider so sign-ins in browsers and apps go straight to the YubiKey.
  */
 @Composable
@@ -94,8 +94,8 @@ fun PasskeyProviderCard() {
         }
         Hint(
             "Android's built-in security key support often can't use a PIN or stored passkeys over NFC. " +
-                "With Fobhelm as a passkey provider, the YubiKey shows up in the passkey sheet of Chrome, " +
-                "other browsers and apps, and Fobhelm handles the tap, PIN, fingerprint and account choice."
+                "With FobHelm as a passkey provider, the YubiKey shows up in the passkey sheet of Chrome, " +
+                "other browsers and apps, and FobHelm handles the tap, PIN, fingerprint and account choice."
         )
         Spacer(Modifier.height(4.dp))
         InfoRow("Status", when (enabled) { true -> "On"; false -> "Off"; null -> "Unknown" })
@@ -104,7 +104,7 @@ fun PasskeyProviderCard() {
             SmallButton(if (enabled == true) "Provider settings" else "Turn on") { openProviderSettings(context) }
         }
         if (enabled != true) {
-            Hint("In the list that opens, switch on \"YubiKey (Fobhelm)\". Some phones call it Additional services.")
+            Hint("In the list that opens, switch on \"YubiKey (FobHelm)\". Some phones call it Additional services.")
         }
         Spacer(Modifier.height(8.dp))
         if (chrome.isEmpty()) {
@@ -117,7 +117,7 @@ fun PasskeyProviderCard() {
                 null -> "Unknown (update Chrome)"
             })
             if (st.usesAnotherService != true) {
-                Hint("${st.browser.label} won't show Fobhelm until you pick \"Autofill using another service\" " +
+                Hint("${st.browser.label} won't show FobHelm until you pick \"Autofill using another service\" " +
                     "under Settings > Autofill services, then restart ${st.browser.label}. Clearing Chrome's data resets this.")
                 ButtonRow {
                     SmallButton("Open ${st.browser.label} setting") {
@@ -129,7 +129,7 @@ fun PasskeyProviderCard() {
 
         Spacer(Modifier.height(8.dp))
         SectionTitle("Test")
-        Hint("Opens Android's passkey sheet with a test request. If Fobhelm is set up, a \"Fobhelm test\" entry appears.")
+        Hint("Opens Android's passkey sheet with a test request. If FobHelm is set up, a \"FobHelm test\" entry appears.")
         ButtonRow {
             SmallButton(if (testing) "Testing..." else "Test passkey sheet", enabled = !testing) {
                 val activity = context.findActivity() ?: return@SmallButton
@@ -149,13 +149,13 @@ fun PasskeyProviderCard() {
                         }
                         when {
                             e.errorMessage?.toString()?.contains(PASSKEY_SELF_TEST_OK) == true ->
-                                "Working: Android showed Fobhelm and you picked it. If a site still doesn't list it, the browser is the cause (see the Chrome setting above)."
+                                "Working: Android showed FobHelm and you picked it. If a site still doesn't list it, the browser is the cause (see the Chrome setting above)."
                             asked && e is GetCredentialCancellationException ->
-                                "Working: Android asked Fobhelm and showed it. The sheet was closed before picking the test entry."
+                                "Working: Android asked FobHelm and showed it. The sheet was closed before picking the test entry."
                             asked ->
-                                "Android asked Fobhelm, but the sheet did not open (${e.type}). Copy the log below and share it."
+                                "Android asked FobHelm, but the sheet did not open (${e.type}). Copy the log below and share it."
                             e is NoCredentialException || !asked ->
-                                "Not working: Android never asked Fobhelm. Turn it on with the button above (as the preferred or an additional service), then try again."
+                                "Not working: Android never asked FobHelm. Turn it on with the button above (as the preferred or an additional service), then try again."
                             else -> "Test failed: ${e.type}"
                         }
                     }
@@ -173,7 +173,7 @@ fun PasskeyProviderCard() {
         ToggleRow("Offer the YubiKey when a site asks for a phone passkey", allowPlatformOnly) {
             allowPlatformOnly = it; store.allowPlatformOnly = it
         }
-        Hint("Some sites ask to store the passkey in the phone itself. Off: Fobhelm stays out of the way " +
+        Hint("Some sites ask to store the passkey in the phone itself. Off: FobHelm stays out of the way " +
             "and nothing is written to the key. On: you can save it on the YubiKey anyway, but the site may refuse it.")
         ToggleRow("Remember accounts in the passkey sheet", remember) {
             remember = it; store.rememberAccounts = it; remembered = store.accounts().size
@@ -190,7 +190,7 @@ fun PasskeyProviderCard() {
         Spacer(Modifier.height(8.dp))
         SectionTitle("Diagnostics")
         Hint(
-            if (logCount == 0) "Each time Android asks Fobhelm for a passkey, and the last 15 sign-ins (what the site asked for and what was sent back), are listed here. " +
+            if (logCount == 0) "Each time Android asks FobHelm for a passkey, and the last 15 sign-ins (what the site asked for and what was sent back), are listed here. " +
                 "No PINs, challenges, signatures or keys are recorded."
             else "$logCount recent passkey ${if (logCount == 1) "request" else "requests"} recorded. " +
                 "If a site rejects a sign-in, copy this and share it so the cause can be found. No PINs, signatures or keys are included."
@@ -199,7 +199,7 @@ fun PasskeyProviderCard() {
             ButtonRow {
                 SmallButton("Copy log") {
                     val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("Fobhelm passkey log", store.logText()))
+                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("FobHelm passkey log", store.logText()))
                 }
                 SmallButton(if (showLog) "Hide" else "Show") { showLog = !showLog }
                 SmallButton("Clear") { store.clearLog(); logCount = 0; showLog = false }

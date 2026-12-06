@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every YubiKey enumerates with Yubico's USB vendor ID 0x1050 (4176), whatever its
      enabled interfaces (OTP/FIDO/CCID). Matching on the vendor ID lets Android offer
-     "Always open Fobhelm when YubiKey is connected" and grants USB access with it. -->
+     "Always open FobHelm when YubiKey is connected" and grants USB access with it. -->
 <resources>
     <usb-device vendor-id="4176" />
 </resources>

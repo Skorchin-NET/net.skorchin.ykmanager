@@ -1,6 +1,6 @@
 {
-  "name": "Fobhelm",
-  "short_name": "Fobhelm",
+  "name": "FobHelm",
+  "short_name": "FobHelm",
   "description": "YubiKey manager for Android",
   "start_url": "/",
   "display": "browser",

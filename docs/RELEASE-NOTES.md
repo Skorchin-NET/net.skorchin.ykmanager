@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- YK Manager is now FobHelm. The app name, passkey provider label, menus and messages use the new name. It is the same app (package `net.skorchin.ykmanager`), so it updates in place and keeps your settings, remembered accounts and passkey provider setup. If Android lists the provider under the old name, switch it off and on in Settings > Passwords, passkeys & accounts.
+
 ## v2.45 (versionCode 62)
 
 - Easier to find your way: the menu groups everyday screens (Authenticator codes, Passkeys, Fingerprints) above an Advanced section (Smart card, OpenPGP, OTP slots, Interfaces, Batch setup, Key report), with a one-line explanation under each. Screens the connected key doesn't support stay listed, greyed out with the reason.

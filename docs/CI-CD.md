@@ -1,4 +1,4 @@
-# CI/CD for Fobhelm
+# CI/CD for FobHelm
 
 All pipelines run on GitHub Actions from `.github/workflows/`.
 
@@ -57,9 +57,9 @@ A fix that only shows up on hardware after release goes into the next batch unle
    ```
 
 4. The **Release build** workflow verifies the tag equals `versionName`, builds, checks the signature and `applicationId`, and publishes a GitHub Release `v2.28` with:
-   - `YKManager-v2.28-playstore.aab` – upload this to Play Console
-   - `YKManager-v2.28-release.apk` – side-loadable APK
-   - `YKManager-v2.28-SHA256SUMS.txt`
+   - `FobHelm-v2.28-playstore.aab` – upload this to Play Console
+   - `FobHelm-v2.28-release.apk` – side-loadable APK
+   - `FobHelm-v2.28-SHA256SUMS.txt`
 
    Tags containing a hyphen (e.g. `v2.28-rc1`) are published as pre-releases.
 

@@ -64,7 +64,7 @@ android {
             signingConfig = if (releaseSigning != null) {
                 signingConfigs.getByName("release")
             } else {
-                logger.warn("YK Manager: no release keystore found; signing release build with the debug key.")
+                logger.warn("FobHelm: no release keystore found; signing release build with the debug key.")
                 signingConfigs.getByName("debug")
             }
             proguardFiles(

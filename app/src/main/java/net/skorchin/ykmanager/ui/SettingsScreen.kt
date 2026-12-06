@@ -48,10 +48,10 @@ fun SettingsScreen(vm: AppViewModel) {
         SectionTitle("USB")
         SectionCard {
             CheckRow(
-                "Open Fobhelm when a YubiKey is plugged in",
+                "Open FobHelm when a YubiKey is plugged in",
                 openOnUsb,
-                "Android asks which app to open for the key. Tick \"Always open Fobhelm when YubiKey is " +
-                    "connected\" and tap OK to make Fobhelm the default: it then opens straight away, " +
+                "Android asks which app to open for the key. Tick \"Always open FobHelm when YubiKey is " +
+                    "connected\" and tap OK to make FobHelm the default: it then opens straight away, " +
                     "with USB access granted, every time a YubiKey is connected.",
             ) { vm.settings.setOpenOnUsb(it) }
             Spacer(Modifier.height(8.dp))
@@ -241,7 +241,7 @@ internal fun UsbStatusCard(vm: AppViewModel) {
             Spacer(Modifier.width(8.dp))
             OutlinedButton(onClick = {
                 val cm = context.getSystemService(android.content.ClipboardManager::class.java)
-                cm?.setPrimaryClip(android.content.ClipData.newPlainText("Fobhelm USB status", snapshot()))
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("FobHelm USB status", snapshot()))
                 vm.core.toast("USB status copied")
             }) { Text("Copy") }
         }

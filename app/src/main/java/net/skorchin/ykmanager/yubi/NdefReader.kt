@@ -213,7 +213,7 @@ object ScanCodes {
             val shift = v and 0x80 != 0
             val c = when (val u = v and 0x7F) {
                 // 0x32 is the ISO "non-US #" key, which US hosts type as backslash (older
-                // Fobhelm versions programmed backslash this way).
+                // FobHelm versions programmed backslash this way).
                 0x32 -> if (shift) '|' else '\\'
                 in 0x04..0x38 -> (if (shift) SHIFT else PLAIN)[u - 0x04]
                 in 0x54..0x63 -> KEYPAD[u - 0x54]

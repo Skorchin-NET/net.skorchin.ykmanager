@@ -89,7 +89,7 @@ class PasskeyActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT < 34) { finish(); return }
         if (intent.action == ACTION_SELF_TEST) {
-            // Picked from the test sheet: report success back to Fobhelm and close.
+            // Picked from the test sheet: report success back to FobHelm and close.
             val result = Intent()
             PendingIntentHandler.setGetCredentialException(
                 result, androidx.credentials.exceptions.GetCredentialCancellationException(PASSKEY_SELF_TEST_OK))
