@@ -7,7 +7,9 @@ plugins {
 
 android {
     namespace = "net.skorchin.ykmanager"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "net.skorchin.ykmanager"
