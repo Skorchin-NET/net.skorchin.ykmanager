@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System requirements · FobHelm</title>
+<meta name="description" content="FobHelm system requirements: Android version, USB and NFC connections, and supported YubiKey models.">
+<link rel="canonical" href="https://fobhelm.com/requirements.html">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="192x192">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .policy{max-width:760px;padding:56px 0 80px}
+  .policy h1{font-size:var(--text-xl);margin:18px 0 6px}
+  .policy h2{font-size:var(--text-lg);margin:34px 0 8px}
+  .policy h3{font-size:var(--text-base);margin:22px 0 6px}
+  .policy p,.policy li,.policy td{color:var(--muted)}
+  .policy ul,.policy ol{padding-left:1.2em}
+  .policy li{margin:4px 0}
+  .policy a{color:var(--green)}
+  .policy table{width:100%;border-collapse:collapse;margin:10px 0}
+  .policy th,.policy td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+  .doc-nav{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 8px;font-size:.95em}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="FobHelm home"><img src="/assets/mark.png" alt="" width="50" height="28"><span>FobHelm</span></a>
+  </div>
+</header>
+<main class="wrap policy">
+  <nav class="doc-nav" aria-label="Help pages"><a href="/setup.html">Getting started</a><a href="/requirements.html">System requirements</a><a href="/#download">Download</a><a href="/support.html">Support</a></nav>
+
+  <h1>System requirements</h1>
+
+  <h2>Phone or tablet</h2>
+  <table>
+    <tr><th>Android</th><td>Android 7.0 (API 24) or later</td></tr>
+    <tr><th>Passkey provider</th><td>Android 14 or later, with Chrome or another browser that supports Android Credential Manager</td></tr>
+    <tr><th>Connection</th><td>NFC, or a USB-C port with USB host (OTG) support. USB-A keys need an OTG adapter.</td></tr>
+    <tr><th>Camera</th><td>Optional, to scan QR codes when adding authenticator accounts</td></tr>
+    <tr><th>Network</th><td>Not needed to manage a key. Used only by the passkey provider to check that an app may use a site's passkeys.</td></tr>
+  </table>
+  <p>FobHelm doesn't run on iPhone, iPad or desktop computers.</p>
+
+  <h2>Supported YubiKeys</h2>
+  <table>
+    <tr><th>YubiKey</th><th>What FobHelm can manage</th></tr>
+    <tr><td>YubiKey 5 series (including 5 FIPS and 5 CSPN)</td><td>Everything: authenticator codes, passkeys, certificates, OTP slots, OpenPGP, applications, reset</td></tr>
+    <tr><td>YubiKey Bio Multi-protocol Edition</td><td>Passkeys, fingerprints, certificates, applications, reset</td></tr>
+    <tr><td>YubiKey Bio FIDO Edition</td><td>Passkeys, fingerprints, applications, reset</td></tr>
+    <tr><td>Security Key series</td><td>Passkeys, applications (NFC on/off), reset</td></tr>
+    <tr><td>YubiKey 4 series</td><td>Authenticator codes, certificates, OTP slots, OpenPGP, applications, reset</td></tr>
+    <tr><td>YubiKey NEO</td><td>Same as YubiKey 4 (U2F only, no passkey management)</td></tr>
+    <tr><td>YubiKey Standard, Edge and Nano (firmware 2.x)</td><td>OTP slots</td></tr>
+  </table>
+  <p>Form factors: USB-C keys (such as YubiKey 5C) plug in directly. NFC keys (such as YubiKey 5 NFC and 5C NFC) work by tapping. USB-A keys (such as YubiKey 5 Nano) work through an OTG adapter. Fingerprint enrollment needs USB, because the sensor isn't powered over NFC.</p>
+
+  <h2>Protocols</h2>
+  <p>FIDO2/WebAuthn, U2F, OATH TOTP and HOTP, Yubico OTP, HMAC-SHA1 challenge-response, static password, Smart Card (PIV) and OpenPGP.</p>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>YubiKey and Yubico are trademarks of Yubico AB. FobHelm is an independent app built on Yubico's open-source YubiKit SDK and is not affiliated with or endorsed by Yubico. <a href="/privacy.html">Privacy policy</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
