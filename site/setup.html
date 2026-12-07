@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started with FobHelm and your YubiKey · FobHelm</title>
+<meta name="description" content="Install FobHelm on Android, connect a YubiKey over USB or NFC, and set up codes, passkeys, certificates and OTP slots.">
+<link rel="canonical" href="https://fobhelm.com/setup.html">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/icon.png" type="image/png" sizes="192x192">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .policy{max-width:760px;padding:56px 0 80px}
+  .policy h1{font-size:var(--text-xl);margin:18px 0 6px}
+  .policy h2{font-size:var(--text-lg);margin:34px 0 8px}
+  .policy h3{font-size:var(--text-base);margin:22px 0 6px}
+  .policy p,.policy li,.policy td{color:var(--muted)}
+  .policy ul,.policy ol{padding-left:1.2em}
+  .policy li{margin:4px 0}
+  .policy a{color:var(--green)}
+  .policy table{width:100%;border-collapse:collapse;margin:10px 0}
+  .policy th,.policy td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+  .doc-nav{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 8px;font-size:.95em}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="FobHelm home"><img src="/assets/mark.png" alt="" width="50" height="28"><span>FobHelm</span></a>
+  </div>
+</header>
+<main class="wrap policy">
+  <nav class="doc-nav" aria-label="Help pages"><a href="/setup.html">Getting started</a><a href="/requirements.html">System requirements</a><a href="/#download">Download</a><a href="/support.html">Support</a></nav>
+
+  <h1>Getting started</h1>
+  <p>FobHelm manages a YubiKey from an Android phone or tablet, over USB or NFC. Nothing is registered with FobHelm itself: there's no account, and everything you set up lives on your YubiKey.</p>
+
+  <h2>1. Install FobHelm</h2>
+  <ul>
+    <li><strong>Google Play (testing):</strong> join the <a href="https://groups.google.com/g/fobhelm-testers">FobHelm Testers group</a>, then <a href="https://play.google.com/apps/testing/net.skorchin.ykmanager">opt in to the test</a> and install from Google Play.</li>
+    <li><strong>Signed APK:</strong> download it from <a href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest">GitHub Releases</a>. Each release includes SHA-256 checksums so you can verify the file.</li>
+  </ul>
+
+  <h2>2. Connect your YubiKey</h2>
+  <ul>
+    <li><strong>USB:</strong> plug a USB-C YubiKey into the phone (or a USB-A key through an OTG adapter). Allow FobHelm to access the device when Android asks.</li>
+    <li><strong>NFC:</strong> turn on NFC in Android settings, then hold an NFC YubiKey flat against the back of the phone until FobHelm reads it.</li>
+  </ul>
+  <p>The Home screen shows the key's model, firmware, serial number and which applications are enabled. The menu only shows screens the connected key supports.</p>
+
+  <h2>3. Set up what you need</h2>
+  <h3>Authenticator codes (OATH TOTP/HOTP)</h3>
+  <ol>
+    <li>Open <strong>Accounts</strong> and tap <strong>Add</strong>.</li>
+    <li>Scan the site's QR code, paste an <code>otpauth://</code> link, or enter the secret manually.</li>
+    <li>Tap or plug in your YubiKey to save it. Codes are calculated on the key each time you connect it.</li>
+  </ol>
+  <h3>Passkeys and security keys (FIDO2/WebAuthn, U2F)</h3>
+  <ol>
+    <li>Open <strong>Passkeys</strong> and set a FIDO2 PIN if your key doesn't have one.</li>
+    <li>To use your YubiKey for passkey sign-in on Android 14 and up, tap <strong>Turn on</strong> in the Passkey provider card, then in Chrome choose <strong>Settings &gt; Autofill services &gt; Autofill using another service</strong> and restart Chrome.</li>
+    <li>Register your YubiKey on a website as usual and pick <strong>YubiKey</strong> in Android's sign-in sheet. Tap or plug in the key, enter the PIN and touch the key when it blinks.</li>
+    <li>To review or delete passkeys stored on the key, unlock the Passkeys screen with your PIN.</li>
+  </ol>
+  <h3>Smart card certificates (PIV)</h3>
+  <ol>
+    <li>Open <strong>Certificates</strong>. Change the default PIN, PUK and management key first.</li>
+    <li>Generate a key with a self-signed certificate or CSR, or import a PKCS#12, PEM or DER file into a slot.</li>
+    <li>Optionally choose <strong>Protect with PIN</strong>, which stores a random management key on the YubiKey, unlocked by your PIN (compatible with YubiKey Manager).</li>
+  </ol>
+  <h3>OTP slots (Yubico OTP, HOTP, static password, challenge-response)</h3>
+  <ol>
+    <li>Open <strong>OTP slots</strong> to see what each slot holds.</li>
+    <li>Choose a slot and program Yubico OTP, HOTP, a static password or HMAC-SHA1 challenge-response.</li>
+  </ol>
+  <h3>OpenPGP</h3>
+  <p>Open <strong>OpenPGP</strong> to change PINs, set a reset code, set retry counts and change touch policies. Generate or import OpenPGP keys with GnuPG on a computer.</p>
+
+  <h2>4. Keep a record</h2>
+  <p><strong>Full inventory</strong> reads every application on the key into one report you can print, save as a PDF or share. It includes configuration only, never secrets, PINs or codes.</p>
+  <p>Questions? See <a href="/support.html">Support</a>.</p>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>YubiKey and Yubico are trademarks of Yubico AB. FobHelm is an independent app built on Yubico's open-source YubiKit SDK and is not affiliated with or endorsed by Yubico. <a href="/privacy.html">Privacy policy</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
