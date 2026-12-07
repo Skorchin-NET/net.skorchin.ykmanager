@@ -1,0 +1,4 @@
+6b7675c9125d635ab235ee1f0f5702703ba3187d2c85f428303df3bd47a4a405  FobHelm-v2.48-test3-mapping.txt
+297073ac62955ead1628daaefea4ecbc7ae0863ad78ebfc2e50c2b4cc761e51c  FobHelm-v2.48-test3-native-debug-symbols.zip
+79a7ab2366b705178ae73101d961de86f93deafc000b9bf82d3d8fdea919d93c  FobHelm-v2.48-test3-playstore.aab
+5d681568b1f222e42ab69637c3ceb677b2eb2a2aa0bd5b0af2c24453db5595d0  FobHelm-v2.48-test3-release.apk
