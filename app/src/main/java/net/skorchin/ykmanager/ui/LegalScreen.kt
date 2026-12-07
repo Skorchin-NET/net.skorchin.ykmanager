@@ -2,6 +2,7 @@ package net.skorchin.ykmanager.ui
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +21,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -149,6 +151,50 @@ private fun TermsBody() {
     }
 }
 
+const val TESTERS_GROUP_URL = "https://groups.google.com/g/fobhelm-testers"
+const val PLAY_OPT_IN_URL = "https://play.google.com/apps/testing/net.skorchin.ykmanager"
+
+/** True when this copy came from Google Play (so the user is already a Play tester or user). */
+fun installedFromPlay(context: Context): Boolean = runCatching {
+    val pm = context.packageManager
+    val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        pm.getInstallSourceInfo(context.packageName).installingPackageName
+    } else {
+        @Suppress("DEPRECATION") pm.getInstallerPackageName(context.packageName)
+    }
+    installer == "com.android.vending"
+}.getOrDefault(false)
+
+private fun openUrl(context: Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+}
+
+/** Invites people who sideloaded the APK (e.g. from GitHub) to join the Google Play closed test. */
+@Composable
+fun PlayTestCard(context: Context) {
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Help FobHelm reach Google Play", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(
+                "FobHelm is in a Google Play closed test and needs 12 testers for 14 days before it can be " +
+                    "published. Use the same Google account for both steps, then install FobHelm from Play. " +
+                    "If Play says it can't install over this copy, uninstall this one first.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Button(onClick = { openUrl(context, TESTERS_GROUP_URL) }, modifier = Modifier.fillMaxWidth()) {
+                Text("1. Join the testers group")
+            }
+            OutlinedButton(onClick = { openUrl(context, PLAY_OPT_IN_URL) }, modifier = Modifier.fillMaxWidth()) {
+                Text("2. Become a tester on Google Play")
+            }
+        }
+    }
+}
+
 /** Full "About & legal" screen reachable from the drawer. */
 @Composable
 fun LegalScreen() {
@@ -162,6 +208,8 @@ fun LegalScreen() {
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("An independent manager for hardware security keys. Not affiliated with or endorsed by Yubico AB.",
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+
+        if (!installedFromPlay(context)) PlayTestCard(context)
 
         Card(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
