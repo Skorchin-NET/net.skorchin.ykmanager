@@ -4,12 +4,13 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
-- Safer passkey requests: FobHelm now refuses a passkey request from an app (not a browser) whose website name is not a plain domain (for example `site.com@other.com`) before checking anything online. Requests from browsers are unchanged.
-- Build safety: every GitHub Actions step in the build, release and security workflows is pinned to an exact commit, so a hijacked tag can't change how FobHelm is built or signed. Dependabot keeps the pins up to date.
+## v2.48 (versionCode 69)
 
 - The FobHelm logo now appears inside the app: in the menu header, on Home before a key is read, on About & legal, and on the first-run Terms of Use. The Android 12+ launch screen now shows the icon on black, so the silver logo is visible.
-
+- About & legal: if you installed FobHelm from GitHub instead of Google Play, a card now invites you to join the testers group and the Play closed test, so FobHelm can reach the 12 testers Google requires before going public. Copies installed from Google Play don't show it.
 - Smaller download: the release build is now optimized with R8 (the APK shrinks from about 19.5 MB to about 5.6 MB). Crash reports in Google Play Console are now readable, because each bundle includes its deobfuscation map and the release ships a native debug symbols file.
+- Safer passkey requests: FobHelm now refuses a passkey request from an app (not a browser) whose website name is not a plain domain (for example `site.com@other.com`) before checking anything online. Requests from browsers are unchanged.
+- Build safety: every GitHub Actions step in the build, release and security workflows is pinned to an exact commit, so a hijacked tag can't change how FobHelm is built or signed. Dependabot keeps the pins up to date.
 
 ## v2.47 (versionCode 65)
 
