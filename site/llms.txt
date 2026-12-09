@@ -1,0 +1,47 @@
+# FobHelm
+
+> FobHelm (formerly YK Manager) is a free, open-source Android app that manages a YubiKey the way the desktop YubiKey Manager (ykman) does, with no computer needed. It works over USB-C/OTG and NFC and covers every YubiKey application: authenticator codes (OATH), passkeys (FIDO2), smart card (PIV), OTP slots, OpenPGP, interfaces and device settings, fingerprints on YubiKey Bio, batch provisioning, and a Credential Manager passkey provider for Android 14+.
+
+FobHelm is built on Yubico's official YubiKit Android SDK. It is independent and not affiliated with or endorsed by Yubico. It is licensed under GPL-3.0, runs on Android 7.0 (API 24) and later, and is in a Google Play closed test. Signed APKs with SHA-256 checksums are published on GitHub Releases.
+
+## What it does
+
+- Authenticator codes (OATH): TOTP and HOTP codes with live countdown and auto-refresh over USB; add accounts by QR scan, picked image, otpauth:// URI, manual entry or Google Authenticator export; pin, rename and delete accounts; set, change or remove the OATH password.
+- Passkeys (FIDO2): PIN status and retries, AAGUID, minimum PIN length, free credential slots; set and change the FIDO2 PIN; list resident passkeys with full details (RP ID, user handle, credential ID, credProtect, public key) and delete them; Always require UV.
+- Passkey provider (Android 14+): registers with Android Credential Manager so "YubiKey" appears in the sign-in sheet; PIN entry before the NFC tap so one tap handles PIN and signature; works in Chrome via "Autofill using another service"; supports U2F-only keys on sites that allow non-discoverable credentials.
+- Smart card (PIV): all slots with certificate details; generate ECC P-256/P-384 or RSA 2048–4096 keys with a self-signed certificate or CSR; import PKCS#12, PEM or DER; export and delete certificates; change PIN, PUK and management key; unblock PIN; set retry counts; PIN-protected management key compatible with ykman.
+- OTP slots: identify how each slot is programmed; program Yubico OTP, OATH-HOTP, static password or HMAC-SHA1 challenge-response with access codes; swap, delete, configure NDEF output and output settings; decode a Yubico OTP with its AES key.
+- OpenPGP: per-key fingerprints, creation dates, origin and touch policies; change user and admin PINs, set a reset code, unblock, set retry counts and change touch policies.
+- Interfaces: enable or disable each application over USB and NFC; set or remove the configuration lock code; auto-eject and challenge-response timeouts.
+- Fingerprints (YubiKey Bio): enroll, rename and remove fingerprints over USB.
+- Batch setup (recipes): apply the same OTP, FIDO2, OATH, PIV, OpenPGP and device configuration to many keys, with a preview of every change and a CSV batch log.
+- Key report: one read of every application into a report to print, save as PDF or share; configuration only, never PINs, secrets or codes.
+- Factory reset of each application (OATH, FIDO, PIV, OpenPGP, OTP), guarded by typing RESET.
+
+## Supported keys
+
+- YubiKey 5, 5 FIPS, 5 CSPN: everything.
+- YubiKey Bio Multi-protocol: passkeys, fingerprints, smart card, interfaces, reset.
+- YubiKey Bio FIDO Edition: passkeys, fingerprints, interfaces, reset.
+- Security Key series: passkeys, interfaces, reset.
+- YubiKey 4 and NEO: authenticator codes, smart card, OTP slots, OpenPGP, interfaces.
+- YubiKey Standard, Edge, Nano (firmware 2.x): OTP slots.
+
+## Privacy and security
+
+- PINs are never stored. The FIDO2 PIN is held in memory only for the key it was entered on.
+- A remembered OATH password is stored as a derived access key protected by Android Keystore and excluded from backups.
+- Only the passkey provider uses the internet, to fetch Google's privileged-browser list and a site's assetlinks.json. No user data is sent.
+
+## Links
+
+- [Home page](https://fobhelm.com/): features, screenshots, FAQ and download
+- [Getting started](https://fobhelm.com/setup.html): install, connect a key over USB or NFC, set up the passkey provider
+- [System requirements](https://fobhelm.com/requirements.html): Android versions, USB/NFC and supported keys
+- [Support](https://fobhelm.com/support.html): troubleshooting and contact
+- [Privacy policy](https://fobhelm.com/privacy.html)
+- [Source code](https://github.com/Skorchin-NET/net.skorchin.ykmanager): GitHub repository and README
+- [Releases](https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest): signed APK, Android App Bundle and SHA-256 checksums
+- [Release notes](https://github.com/Skorchin-NET/net.skorchin.ykmanager/blob/main/docs/RELEASE-NOTES.md)
+- [Google Play closed test](https://play.google.com/apps/testing/net.skorchin.ykmanager)
+- [AlternativeTo listing](https://alternativeto.net/software/fobhelm/about/)
