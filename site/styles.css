@@ -152,6 +152,8 @@ tbody tr:hover{background:var(--surface)}
 .foot p{font-size:var(--text-xs);color:var(--faint);max-width:760px}
 .foot a{color:var(--muted)}
 .foot .brand{flex:none;font-size:var(--text-sm)}
+.foot-badge{flex:none;margin-left:auto;line-height:0}
+.foot-badge img{width:244px;height:79px;max-width:100%}
 
 /* ===== PHONE (Material 3 dark, app theme) ===== */
 .phone{--p-bg:#141218;--p-on:#e6e0e9;--p-onv:#cac4d0;--p-card:#36343b;--p-card2:#2b2930;--p-outline:#938f99;--p-outv:#49454f;--p-pri:#9bd469;--p-onpri:#1c3700;--p-sec:#4a4458;
@@ -304,6 +306,7 @@ tbody tr:hover{background:var(--surface)}
   .app-card.tall{grid-row:auto}
   .strip-in>div{padding:18px 12px}
   .foot-in{flex-direction:column;gap:14px}
+  .foot-badge{margin-left:0}
   td:first-child{white-space:normal}
   th,td{padding:12px 14px}
   .cta-row .btn{flex:1 1 100%;justify-content:center}
