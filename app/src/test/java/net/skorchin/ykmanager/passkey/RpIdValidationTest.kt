@@ -27,4 +27,28 @@ class RpIdValidationTest {
         assertTrue(CallerVerifier.isValidRpId("localhost", allowSingleLabel = true))
         assertFalse(CallerVerifier.isValidRpId("localhost", allowSingleLabel = false))
     }
+
+    @Test
+    fun lengthLimits() {
+        val l63 = "a".repeat(63)
+        val name253 = listOf(l63, l63, l63, "a".repeat(61)).joinToString(".")
+        assertTrue(name253.length == 253)
+        assertTrue(CallerVerifier.isValidRpId(name253))
+        assertFalse(CallerVerifier.isValidRpId("a.$name253"))
+        assertTrue(CallerVerifier.isValidRpId("$l63.com"))
+    }
+
+    @Test
+    fun rejectsEmptyLabelsAndOddCharacters() {
+        listOf(
+            "example..com", "_dmarc.example.com", "example%2ecom", "example.com\n", "exa\tmple.com",
+            "1.2.3.4", "10.0.0.1", "example.com,evil.com", "example.com;evil.com", "user:pass@example.com",
+        ).forEach { assertFalse(it, CallerVerifier.isValidRpId(it)) }
+    }
+
+    @Test
+    fun caseAndUnicodeNamesAreAccepted() {
+        listOf("EXAMPLE.COM", "Login.Example.Com", "BÜCHER.example", "例え.jp").forEach { assertTrue(it, CallerVerifier.isValidRpId(it)) }
+    }
 }
+
