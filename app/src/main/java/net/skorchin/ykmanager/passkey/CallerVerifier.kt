@@ -191,25 +191,35 @@ object CallerVerifier {
         }
         val ok = runCatching {
             val text = httpGet("https://$rpId/.well-known/assetlinks.json", 256 * 1024) ?: return@runCatching false
-            val statements = JSONArray(text)
-            (0 until statements.length()).any { i ->
-                val s = statements.getJSONObject(i)
-                val relations = s.optJSONArray("relation") ?: return@any false
-                val rel = (0 until relations.length()).map { relations.getString(it) }
-                val relevant = rel.any {
-                    it == "delegate_permission/common.get_login_creds" ||
-                        it == "delegate_permission/common.handle_all_urls"
-                }
-                val target = s.optJSONObject("target") ?: return@any false
-                if (!relevant || target.optString("namespace") != "android_app") return@any false
-                if (target.optString("package_name") != pkg) return@any false
-                val fps = target.optJSONArray("sha256_cert_fingerprints") ?: return@any false
-                (0 until fps.length()).any { j -> fps.getString(j).uppercase(Locale.ROOT) in fingerprints }
-            }
+            assetLinksGrant(text, pkg, fingerprints)
         }.getOrDefault(false)
         assetLinkCache[key] = System.currentTimeMillis() to ok
         return ok
     }
+
+    /**
+     * True if the Digital Asset Links statements in [json] let the app [pkg], signed with one of
+     * [fingerprints] (upper-case, colon-separated SHA-256), use the site's sign-in credentials.
+     * Only `get_login_creds` and `handle_all_urls` relations for an `android_app` target count.
+     * Malformed JSON grants nothing.
+     */
+    internal fun assetLinksGrant(json: String, pkg: String, fingerprints: List<String>): Boolean = runCatching {
+        val statements = JSONArray(json)
+        (0 until statements.length()).any { i ->
+            val s = statements.getJSONObject(i)
+            val relations = s.optJSONArray("relation") ?: return@any false
+            val rel = (0 until relations.length()).map { relations.getString(it) }
+            val relevant = rel.any {
+                it == "delegate_permission/common.get_login_creds" ||
+                    it == "delegate_permission/common.handle_all_urls"
+            }
+            val target = s.optJSONObject("target") ?: return@any false
+            if (!relevant || target.optString("namespace") != "android_app") return@any false
+            if (target.optString("package_name") != pkg) return@any false
+            val fps = target.optJSONArray("sha256_cert_fingerprints") ?: return@any false
+            (0 until fps.length()).any { j -> fps.getString(j).uppercase(Locale.ROOT) in fingerprints }
+        }
+    }.getOrDefault(false)
 
     private fun httpGet(url: String, maxBytes: Int): String? {
         val c = URL(url).openConnection() as HttpURLConnection
