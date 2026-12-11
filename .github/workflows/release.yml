@@ -18,6 +18,9 @@ name: Release build
 #   PLAY_SERVICE_ACCOUNT_JSON   Google Play Console API service-account JSON
 # Optional repository variable
 #   PLAY_TRACK          internal | alpha | beta | production (default: no upload)
+#
+# After a tagged release is published, the "after-release" job redeploys the site (pages.yml
+# stamps the new version and date into it) and deletes draft test releases (fobhelm-test-*).
 
 on:
   push:
@@ -230,3 +233,32 @@ jobs:
           track: ${{ github.event_name == 'workflow_dispatch' && inputs.play_track || vars.PLAY_TRACK }}
           status: draft
           releaseName: v${{ needs.build.outputs.version_name }}
+
+  after-release:
+    name: Update site and remove test drafts
+    needs: github-release
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write   # start pages.yml
+      contents: write  # delete draft releases
+    steps:
+      - name: Redeploy the site with the new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A release made with GITHUB_TOKEN does not trigger other workflows, so start Pages directly.
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}"
+
+      - name: Delete draft test releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only drafts whose tag starts with fobhelm-test-; published releases are never touched.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq '.[] | select(.draft and (.tag_name | startswith("fobhelm-test-"))) | "\(.id) \(.tag_name)"' |
+          while read -r ID TAG; do
+            echo "Deleting draft test release $TAG"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$ID"
+            # Drafts usually have no tag yet; remove it if one was pushed.
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" 2>/dev/null || true
+          done

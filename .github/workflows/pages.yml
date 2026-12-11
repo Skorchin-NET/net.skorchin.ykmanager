@@ -1,7 +1,10 @@
 name: Showcase site
 
 # Publishes the static showcase site in site/ to GitHub Pages at
-# https://fobhelm.com. Runs only when the site (or this workflow) changes.
+# https://fobhelm.com. Runs when the site (or this workflow) changes, and is started by
+# release.yml after every published release. Before deploying it stamps the latest published
+# GitHub Release's version and date into site/index.html, so the site never shows an old
+# version and no manual "update site version" PR is needed.
 
 on:
   push:
@@ -9,6 +12,7 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/pages.yml"
+      - ".github/scripts/stamp-site-version.sh"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +33,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Stamp the latest release into the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The latest published release (drafts and pre-releases are never "latest").
+          read -r TAG PUBLISHED < <(gh release view --repo "$GITHUB_REPOSITORY" --json tagName,publishedAt --jq '"\(.tagName) \(.publishedAt)"')
+          V="${TAG#v}"
+          D=$(TZ=America/Phoenix date -d "$PUBLISHED" +%F)
+          .github/scripts/stamp-site-version.sh "$V" "$D" site/index.html
+          echo "Site stamped with v$V ($D)" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
