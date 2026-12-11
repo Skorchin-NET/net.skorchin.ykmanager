@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Help & troubleshooting
+    url: https://github.com/Skorchin-NET/net.skorchin.ykmanager#usb-and-nfc
+    about: How USB-first, open on plug-in and the lock-screen USB setting work.
+  - name: Security vulnerability
+    url: https://github.com/Skorchin-NET/net.skorchin.ykmanager/security/advisories/new
+    about: Report security issues privately, not as a public issue.
