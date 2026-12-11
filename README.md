@@ -147,7 +147,12 @@ app/src/main/java/net/skorchin/ykmanager/
 ├── MainActivity.kt          # Lifecycle, NFC reader mode / NDEF intents, USB discovery wiring
 ├── passkey/                 # Credential Manager passkey provider (service, activity, ceremony, JSON, diagnostics)
 ├── yubi/
-│   ├── YubiKeyCore.kt       # Discovery, connections, sessions, busy/touch/dialog state
+│   ├── YubiKeyCore.kt       # Discovery, running actions (USB first, NFC fallback), connections, sessions, busy/touch/dialog state
+│   ├── UsbRouting.kt        # pure USB/NFC decisions (route, fallback, lock-screen drop note, rescan, key switch) + USB event log
+│   ├── UsbMonitor.kt        # what Android sees on USB: attached devices, access, attach/detach broadcasts, USB status
+│   ├── NfcForegroundDispatch.kt  # backstop that keeps NFC taps in the app while it is in front
+│   ├── KeyModels.kt         # KeyInfo, Link, messages and dialogs shared by every feature
+│   ├── SessionPin.kt        # in-memory FIDO PIN, forgotten when a different key is connected
 │   ├── AppViewModel.kt      # Screens, feature wiring, USB auto-refresh, inventory
 │   ├── NfcTapHandler.kt     # What an NFC tap does when nothing is waiting (Settings → NFC tap)
 │   ├── OtpFeature.kt        # OTP slots API and slot identification, delegating to:
