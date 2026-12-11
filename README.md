@@ -9,16 +9,18 @@ A starter Android app that manages a YubiKey the way the desktop **YubiKey Manag
 
 ## Features
 
-Navigation drawer with the same sections as desktop YubiKey Manager:
+The side menu has three groups. **Everyday**: Home, Authenticator codes, Passkeys and (YubiKey Bio only) Fingerprints. **Advanced**: Smart card, OpenPGP, OTP slots, Interfaces, Batch setup and Key report. **App**: Settings, Help & troubleshooting, and About & legal. Each entry shows a short subtitle with the technical name (for example "OATH · TOTP and HOTP"), and entries the connected key doesn't support are greyed out.
 
 - **Home**: form factor, firmware, serial, part number, FIPS / Security Key flags, config lock state, timeouts, and enabled vs. supported applications per transport (USB / NFC).
-- **Accounts (OATH)**: TOTP/HOTP codes with countdown and auto-refresh over USB, tap to calculate touch/HOTP accounts, copy codes, add by QR scan, `otpauth://` URI or manual entry, rename, delete, and set/change/remove the OATH password (optionally remembered on the phone). **Pin to top** stars an account and lists it first (stored on this phone).
+- **Authenticator codes (OATH)**: TOTP/HOTP codes with countdown and auto-refresh over USB, tap to calculate touch/HOTP accounts, copy codes, add by QR scan, `otpauth://` URI or manual entry, rename, delete, and set/change/remove the OATH password (optionally remembered on the phone). **Pin to top** stars an account and lists it first (stored on this phone).
 - **Passkeys (FIDO2)**: versions, AAGUID, PIN status/retries, min PIN length, free credential slots; set/change PIN; unlock with the PIN to list and delete resident passkeys. Tap a passkey for its full record: RP ID/name/hash, user handle, credential ID (hex + base64url), transports, credProtect level, large-blob key, and the public key (algorithm, curve, point, fingerprint), each copyable.
-- **Certificates (PIV)**: all four main slots (plus retired slots on demand) with subject, issuer, serial, validity, signature algorithm, SHA-256 fingerprint, key type, origin and PIN/touch policy. Generate keys (ECC P-256/P-384, RSA 2048/3072/4096) with a self-signed certificate or CSR, import PKCS#12 / PEM / DER, export certificates, delete certificates (and keys on firmware 5.7+), change PIN / PUK / management key, unblock PIN, set retry counts. **Protect with PIN** stores a random management key on the YubiKey, unlocked by the PIN, in the same format as ykman and Yubico Authenticator (legacy PIN-derived keys also work).
+- **Smart card (PIV)**: all four main slots (plus retired slots on demand) with subject, issuer, serial, validity, signature algorithm, SHA-256 fingerprint, key type, origin and PIN/touch policy. Generate keys (ECC P-256/P-384, RSA 2048/3072/4096) with a self-signed certificate or CSR, import PKCS#12 / PEM / DER, export certificates, delete certificates (and keys on firmware 5.7+), change PIN / PUK / management key, unblock PIN, set retry counts. **Protect with PIN** stores a random management key on the YubiKey, unlocked by the PIN, in the same format as ykman and Yubico Authenticator (legacy PIN-derived keys also work).
 - **OTP slots**: reads the slot configuration the YubiKey reports (programmed/empty, touch-triggered vs. challenge-response) and identifies the exact type: captures what the slot types over USB, reads the NFC NDEF tag, or runs a challenge-response test. It also keeps a local history of what this app programmed (never secrets). You can program Yubico OTP / HOTP / static password / HMAC-SHA1 challenge-response with access codes, and delete, swap, calculate HMAC, and configure NDEF output. Output settings from the Personalization Tool's Settings tab (tabs, Enter, delays, pacing, numeric keypad, fast trigger, reference string, serial number visibility, LED, allow update) live under **Settings → OTP output** and can be pushed to an existing slot with **Update settings**. The **OTP decoder** decrypts a Yubico OTP with its AES key to show the private ID, counters and timer (the key never outputs the private ID in the clear).
 - **OpenPGP**: version, PIN retry counters, signature counter, signature PIN policy, and per-key fingerprint / creation date / origin / touch policy. Change PIN / admin PIN, set reset code, unblock PIN, set retry counts, change touch policies.
-- **Applications**: enable/disable each application over USB and NFC, set/change/remove the configuration lock code, auto-eject and challenge-response timeouts.
-- **Full inventory**: one read collects every application the key supports (device, OTP slots, accounts, FIDO2/passkeys, PIV certificates, OpenPGP) into a single report you can print, save as a PDF through Android's print dialog, or share as text. It lists configuration only, never secrets, PINs or codes.
+- **Interfaces**: enable/disable each application over USB and NFC, set/change/remove the configuration lock code, auto-eject and challenge-response timeouts.
+- **Key report**: one read collects every application the key supports (device, OTP slots, accounts, FIDO2/passkeys, PIV certificates, OpenPGP) into a single report you can print, save as a PDF through Android's print dialog, or share as text. It lists configuration only, never secrets, PINs or codes.
+- **Batch setup**: recipes that set up many keys the same way (see Recipes below).
+- **Help & troubleshooting**: what to check when the phone doesn't pass the key on over USB (Samsung Auto Blocker, "Block USB connections while locked", Android Advanced Protection), NFC placement and taps that open Secure Folder or the browser, shortcuts to the phone's security and NFC settings, and the live **USB status** card.
 - **Factory reset** (under Settings): OATH, FIDO, PIV, OpenPGP, and both OTP slots, each with confirmation.
 
 ### Why OTP slot contents can't be fully read back
@@ -44,10 +46,10 @@ Device detection uses YubiKit's `support` module (`DeviceUtil.readInfo`), which 
 | Key | What is available |
 |---|---|
 | YubiKey 5 / 5 FIPS / 5 CSPN | Everything |
-| YubiKey Bio Multi-protocol | Passkeys, Fingerprints, Certificates, Applications, Reset (incl. device-wide) |
-| YubiKey Bio FIDO Edition | Passkeys, Fingerprints, Applications, Reset |
-| Security Key series | Passkeys, Applications (NFC toggle), Reset |
-| YubiKey 4 | Accounts, Certificates, OTP slots, OpenPGP, Applications (USB mode), Reset |
+| YubiKey Bio Multi-protocol | Passkeys, Fingerprints, Smart card, Interfaces, Reset (incl. device-wide) |
+| YubiKey Bio FIDO Edition | Passkeys, Fingerprints, Interfaces, Reset |
+| Security Key series | Passkeys, Interfaces (NFC toggle), Reset |
+| YubiKey 4 | Authenticator codes, Smart card, OTP slots, OpenPGP, Interfaces (USB mode), Reset |
 | YubiKey NEO | Same as YubiKey 4 (U2F only, no passkey management) |
 | YubiKey Standard / Edge / Nano (fw 2.x) | OTP slots only |
 
@@ -87,15 +89,23 @@ Network use: the provider is the only feature that needs the INTERNET permission
 
 Status: the CTAP flow is covered by JVM unit tests against a software authenticator (`app/src/test/.../SoftAuthenticator.kt`), but it has not yet been tested on a phone with a real YubiKey.
 
-## How NFC actions work
+## USB and NFC
 
-USB-connected keys act immediately. For NFC, start an action in the UI and the app will ask you to **hold the YubiKey against the phone's NFC reader** — the action then runs during that tap (keep the key on the reader until the progress bar disappears). This mirrors how Yubico Authenticator works on Android.
+**USB first.** Every action uses a plugged-in YubiKey. FobHelm asks for an NFC tap only when there is no key on USB, or the USB key can't be opened or read, and the tap prompt then says why (for example "USB access for FobHelm was not granted"). If Android lists a key that hasn't been handed to the app yet, FobHelm reconnects and waits a few seconds before also offering NFC; whichever comes first runs the action.
+
+**Open on plug-in.** FobHelm registers for Yubico devices (USB vendor ID 0x1050). When you plug a key in, Android offers "Always open FobHelm when YubiKey is connected"; choosing it makes FobHelm the default and grants USB access without a separate prompt. Turn this on or off under **Settings → USB → Open FobHelm when a security key is plugged in**; clear another app's default under App info → Open by default.
+
+**Screen lock.** Samsung's **Block USB connections while locked** (Settings → Security and privacy → More security settings, on by default) and Android Advanced Protection's USB protection cut a YubiKey off when the screen locks, and it stays off until it is plugged in again. FobHelm keeps the screen on while a key is plugged in and the app is open, and if the key was dropped, the tap prompt says so and suggests replugging.
+
+**USB status** (Help & troubleshooting) is a live view of the USB devices Android reports, whether FobHelm has access, whether "Open on plug-in" is on, and the last 50 USB and NFC events, with **Reconnect USB** and **Copy** buttons. Paste the copied text into a bug report; it contains device IDs and events only, no key data.
+
+**NFC.** Start an action and the app asks you to **hold the YubiKey against the phone's NFC reader**; the action runs during that tap (keep the key on the reader until the progress bar disappears). While FobHelm is in front it holds NFC reader mode, so a tap can't open the browser or another NFC app.
 
 ## Requirements
 
 - Android 7.0+ (API 24) phone
 - Any YubiKey (NFC model for tap-to-connect, or any USB key + OTG adapter); see Supported keys
-- To build: Android Studio (latest), JDK 17. The project uses AGP 9.5.1 (built-in Kotlin, 2.4.21), Gradle 9.9, compileSdk 37 / targetSdk 36, YubiKit 3.3.0.
+- To build: Android Studio (latest), JDK 17. The project uses AGP 9.5.3 (built-in Kotlin, 2.4.21), Gradle 9.9.3, compileSdk 37.1 / targetSdk 36, NDK 29.0.14206865 (for release debug symbols), YubiKit 3.3.0.
 
 ## Build & install
 
@@ -107,7 +117,7 @@ Run unit tests with `./gradlew :app:testDebugUnitTest`.
 adb install app/build/outputs/apk/release/app-release.apk
 ```
 
-Or open the folder in Android Studio and press Run. A pre-built release APK is included alongside the source zip (`YubiKeyManager-v2.0-release.apk`).
+Or open the folder in Android Studio and press Run. Signed release APKs are on the [releases page](https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest).
 
 ### Release signing
 
@@ -126,6 +136,7 @@ Keep `keystore.jks` safe — Android only installs an update over an existing in
 | `android-ci.yml` – Android CI | push to `main`, pull requests | Unit tests, debug APK, release-variant compile check; APK and test reports as workflow artifacts |
 | `release.yml` – Release build | tag `vX.Y` (or manual run) | Signed AAB + APK, signature check, SHA-256 sums, GitHub Release; optional Google Play upload |
 | `security.yml` – Security scans | push, PR, weekly | OSV-Scanner SCA, Semgrep SAST, Android Lint |
+| `pages.yml` – Showcase site | changes under `site/`, after each release | Publishes [fobhelm.com](https://fobhelm.com) from `site/` to GitHub Pages |
 
 See [docs/CI-CD.md](docs/CI-CD.md) for the required secrets and the release procedure.
 
