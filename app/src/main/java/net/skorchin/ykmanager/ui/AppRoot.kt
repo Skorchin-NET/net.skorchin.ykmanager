@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
@@ -103,6 +104,7 @@ private fun Screen.icon(): ImageVector = when (this) {
     Screen.CERTIFICATES -> Icons.Filled.Badge
     Screen.SLOTS -> Icons.Filled.Key
     Screen.OPENPGP -> Icons.Filled.Lock
+    Screen.HSMAUTH -> Icons.Filled.Dns
     Screen.APPLICATIONS -> Icons.Filled.Apps
     Screen.RECIPES -> Icons.AutoMirrored.Filled.PlaylistAddCheck
     Screen.FINGERPRINTS -> Icons.Filled.Fingerprint
@@ -265,6 +267,7 @@ fun AppRoot(vm: AppViewModel) {
                     Screen.CERTIFICATES -> CertificatesScreen(vm)
                     Screen.SLOTS -> SlotsScreen(vm)
                     Screen.OPENPGP -> OpenPgpScreen(vm)
+                    Screen.HSMAUTH -> HsmAuthScreen(vm)
                     Screen.APPLICATIONS -> ApplicationsScreen(vm)
                     Screen.RECIPES -> RecipesScreen(vm)
                     Screen.FINGERPRINTS -> FingerprintsScreen(vm)

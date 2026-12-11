@@ -4,6 +4,14 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+YubiKey 5.8 and YubiKit 3.3 features (not yet tested on a key):
+
+- New YubiHSM Auth screen (under Advanced): list, add, generate, import and delete the credentials used to log in to a YubiHSM 2, save an EC credential's public key, change a credential's password (firmware 5.8+) and change the management key. YubiHSM Auth also appears in the Key report and under Factory reset.
+- Smart card: generate Ed25519 and X25519 keys (firmware 5.7+), and ML-DSA / ML-KEM keys on keys that offer them. X25519 and ML-KEM keys can't sign, so FobHelm saves their public key instead of a certificate. Triple DES management keys are no longer offered on keys that dropped them.
+- Passkeys: shows the new CTAP 2.3 details on firmware 5.8+. You can choose to list passkeys without the PIN next time; the key gives FobHelm a read-only token that can't sign in, delete or change anything (the PIN itself is never stored). Enterprise Edition keys can turn on enterprise attestation, and the passkey sheet uses it when an allowed website asks.
+- Passkey sheet: explicit support for payment confirmation (thirdPartyPayment) and signing (previewSign) requests, next to the existing PRF, large blob and credential protection support.
+- Settings > NFC security: new opt-in "Encrypt NFC traffic (SCP11b)" for firmware 5.7.2+.
+
 ## v2.49 (versionCode 70)
 
 - Internal: the USB and NFC code in `YubiKeyCore` is split into smaller parts with unit tests that don't need a key: USB-first routing, the lock-screen USB drop note, rescanning when the app comes to the front, key-switch detection and forgetting the FIDO PIN when another key is connected. No change in behaviour.

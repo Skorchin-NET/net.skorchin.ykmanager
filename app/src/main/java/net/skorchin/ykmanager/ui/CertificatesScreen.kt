@@ -32,7 +32,6 @@ import java.text.DateFormat
 
 private enum class PivDialog { CHANGE_PIN, CHANGE_PUK, UNBLOCK, MGMT_KEY, RETRIES }
 
-private val KEY_TYPES = listOf(KeyType.ECCP256, KeyType.ECCP384, KeyType.RSA2048, KeyType.RSA3072, KeyType.RSA4096)
 private val PIN_POLICIES = listOf(PinPolicy.DEFAULT, PinPolicy.NEVER, PinPolicy.ONCE, PinPolicy.ALWAYS)
 private val TOUCH_POLICIES = listOf(TouchPolicy.DEFAULT, TouchPolicy.NEVER, TouchPolicy.ALWAYS, TouchPolicy.CACHED)
 
@@ -144,7 +143,9 @@ fun CertificatesScreen(vm: AppViewModel) {
             requireMatch(v, "new", "rep", 6) ?: run { vm.piv.unblockPin(v.chars("cur"), v.chars("new")); null }
         }
         PivDialog.MGMT_KEY -> {
-            val types = listOf(ManagementKeyType.AES192, ManagementKeyType.TDES, ManagementKeyType.AES128, ManagementKeyType.AES256)
+            // The PQC-ready YubiKey (firmware 6+) removed TDES; it only takes AES management keys.
+            val types = listOfNotNull(ManagementKeyType.AES192, ManagementKeyType.TDES.takeIf { st.tdesSupported },
+                ManagementKeyType.AES128, ManagementKeyType.AES256)
             FormDialog("Change management key", listOf(
                 if (st.pinUnlocksMgmtKey) Field.Text("cur", "Current management key (hex)", "",
                     supporting = "Leave blank to unlock it with the PIN")
@@ -181,18 +182,20 @@ fun CertificatesScreen(vm: AppViewModel) {
     }
 
     generateFor?.let { slot ->
+        val keyTypes = st.keyTypes
         FormDialog("Generate key in ${PivFeature.slotName(slot)}", listOf(
-            Field.Choice("kt", "Key type", KEY_TYPES.map { it.name }),
+            Field.Choice("kt", "Key type", keyTypes.map(PivFeature::keyLabel)),
             Field.Choice("out", "Output", listOf("Self-signed certificate", "Certificate signing request (CSR)")),
             Field.Text("subj", "Subject", "CN=YubiKey PIV", supporting = "e.g. CN=Jane Doe,O=Example"),
             Field.Text("days", "Validity (days, self-signed)", "365", numeric = true),
             Field.Choice("pp", "PIN policy", PIN_POLICIES.map(::policyLabel)),
             Field.Choice("tp", "Touch policy", TOUCH_POLICIES.map(::policyLabel)),
             mgmtField, Field.Text("pin", "PIN (to sign the certificate/CSR)", secret = true, pin = true),
-            Field.Note("Any existing key in this slot is replaced. RSA 3072/4096 need firmware 5.7+ and can take a minute."),
+            Field.Note("Any existing key in this slot is replaced. RSA 3072/4096, Ed25519 and X25519 need firmware 5.7+; RSA can take a minute. " +
+                "X25519 and ML-KEM keys can't sign, so FobHelm saves their public key instead of a certificate or CSR."),
         ), "Generate", onDismiss = { generateFor = null }) { v ->
             if (v.text("pin").isBlank()) return@FormDialog "Enter the PIN"
-            vm.piv.generate(slot, KEY_TYPES[v.choice("kt")], PIN_POLICIES[v.choice("pp")], TOUCH_POLICIES[v.choice("tp")],
+            vm.piv.generate(slot, keyTypes[v.choice("kt")], PIN_POLICIES[v.choice("pp")], TOUCH_POLICIES[v.choice("tp")],
                 v.text("subj").trim(), v.int("days", 365),
                 if (v.choice("out") == 0) CertOutput.SELF_SIGNED else CertOutput.CSR, v.text("mk"), v.chars("pin")); null
         }

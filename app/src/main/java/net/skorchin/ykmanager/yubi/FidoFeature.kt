@@ -74,9 +74,66 @@ data class FidoState(
     val maxMinPinRpIds: Int = 0,
     val passkeys: List<Passkey>? = null,   // null until unlocked with the PIN
     val existingCount: Int? = null,
+    /** CTAP 2.3 (firmware 5.8+) facts; null/empty when the key doesn't report them. */
+    val ctap23: Ctap23Info = Ctap23Info(),
+    /** Enterprise attestation: null = not supported, false = supported but off, true = on. */
+    val enterpriseAttestation: Boolean? = null,
+    /** True when the passkey list came from the stored read-only token, without the PIN. */
+    val listedWithoutPin: Boolean = false,
+    /** The key supports read-only passkey-list tokens (CTAP 2.3 PCMR permission). */
+    val pcmrSupported: Boolean = false,
+    /** A read-only token for this key is stored on the phone. */
+    val pcmrStored: Boolean = false,
 )
 
-class FidoFeature(private val core: YubiKeyCore) {
+/** What a CTAP 2.3 key reports about itself in authenticatorGetInfo. */
+data class Ctap23Info(
+    val maxPinLength: Int? = null,
+    val pinComplexityPolicy: Boolean? = null,
+    val pinComplexityPolicyUrl: String? = null,
+    val longTouchForReset: Boolean = false,
+    val transportsForReset: List<String> = emptyList(),
+    val attestationFormats: List<String> = emptyList(),
+    val uvCountSinceLastPinEntry: Int? = null,
+    val hasEncIdentifier: Boolean = false,
+    val hasEncCredStoreState: Boolean = false,
+) {
+    val any: Boolean get() = maxPinLength != null || pinComplexityPolicy != null || pinComplexityPolicyUrl != null ||
+        longTouchForReset || transportsForReset.isNotEmpty() || attestationFormats.isNotEmpty() ||
+        uvCountSinceLastPinEntry != null || hasEncIdentifier || hasEncCredStoreState
+
+    companion object {
+        fun from(info: Ctap2Session.InfoData): Ctap23Info = Ctap23Info(
+            maxPinLength = runCatching { info.maxPinLength }.getOrNull()?.takeIf { it > 0 },
+            pinComplexityPolicy = runCatching { info.pinComplexityPolicy }.getOrNull(),
+            pinComplexityPolicyUrl = runCatching { info.pinComplexityPolicyUrl }.getOrNull()
+                ?.let { String(it, Charsets.UTF_8) }?.takeIf { it.isNotBlank() },
+            longTouchForReset = runCatching { info.longTouchForReset }.getOrDefault(false),
+            transportsForReset = runCatching { info.transportsForReset }.getOrNull().orEmpty(),
+            attestationFormats = runCatching { info.attestationFormats }.getOrNull().orEmpty(),
+            uvCountSinceLastPinEntry = runCatching { info.uvCountSinceLastPinEntry }.getOrNull(),
+            hasEncIdentifier = runCatching { info.encIdentifier }.getOrNull() != null,
+            hasEncCredStoreState = runCatching { info.getCredStoreStatePresent() }.getOrDefault(false),
+        )
+
+        /** encCredStoreState has no public getter; it is present when the key lists it in getInfo. */
+        private fun Ctap2Session.InfoData.getCredStoreStatePresent(): Boolean =
+            runCatching { getCredStoreState(ByteArray(32)) != null }.getOrDefault(false)
+    }
+}
+
+class FidoFeature(private val core: YubiKeyCore, context: android.content.Context) {
+
+    /**
+     * Read-only passkey-list tokens (CTAP 2.3 persistent PIN/UV auth token with only the PCMR
+     * permission), keyed by the key's decrypted encIdentifier. A token can list passkeys and
+     * nothing else: it can't sign in, delete, or change settings, and the key invalidates it
+     * when the PIN changes or FIDO is reset. Stored only when the user opts in.
+     */
+    private val roTokens = AccessKeyStore(context, "fido_readonly_tokens")
+
+    /** The user ticked "list without the PIN next time" on the last unlock. */
+    @Volatile private var rememberReadOnly = false
 
     private val _state = MutableStateFlow(FidoState())
     val state: StateFlow<FidoState> = _state.asStateFlow()
@@ -144,6 +201,25 @@ class FidoFeature(private val core: YubiKeyCore) {
                         .sortedBy { it.name }
                 }.onSuccess { fingerprints = it; bindPin() }
             }
+            val pcmr = CredentialManagement.isReadonlySupported(info) && info.encIdentifier != null
+            var roListed = false
+            if (pin != null && pinSet && pcmr && rememberReadOnly && passkeys != null) {
+                rememberReadOnly = false
+                runCatching { storeReadOnlyToken(s, info, pin) }
+                    .onSuccess { core.usbLog("FIDO: read-only passkey-list token stored for this key") }
+                    .onFailure { core.usbLog("FIDO: couldn't get a read-only token: ${YubiKeyCore.describe(it)}") }
+            }
+            val stored = if (pcmr) findReadOnlyToken(info) else null
+            if (passkeys == null && pinSet && cmSupported && stored != null) {
+                runCatching { enumerateWith(s, stored.first, stored.second) }.onSuccess {
+                    passkeys = it.first; existing = it.second; roListed = true
+                    core.usbLog("passkeys listed over $via with the read-only token: ${it.second}")
+                }.onFailure { e ->
+                    // PIN changed or FIDO reset: the key no longer accepts this token.
+                    roTokens.remove(stored.third)
+                    core.usbLog("FIDO: read-only token no longer accepted, forgotten (${YubiKeyCore.describe(e)})")
+                }
+            }
             FidoState(
                 loaded = true,
                 bioSupported = bioSupported,
@@ -165,6 +241,11 @@ class FidoFeature(private val core: YubiKeyCore) {
                 maxMinPinRpIds = info.maxRpidsForSetMinPinLength,
                 passkeys = passkeys,
                 existingCount = existing,
+                ctap23 = Ctap23Info.from(info),
+                enterpriseAttestation = opts["ep"] as? Boolean,
+                listedWithoutPin = roListed,
+                pcmrSupported = pcmr,
+                pcmrStored = pcmr && (roListed || findReadOnlyToken(info) != null),
             )
         }
     }
@@ -199,11 +280,21 @@ class FidoFeature(private val core: YubiKeyCore) {
 
     private fun enumerate(s: Ctap2Session, info: Ctap2Session.InfoData, pin: CharArray): Pair<List<Passkey>, Int> {
         val cm = credMgmt(s, info, pin)
-        val meta = cm.metadata
+        val count = cm.metadata.existingResidentCredentialsCount
+        // Same token/protocol as cm, but keeps credProtect and large-blob information.
+        return listPasskeys(s, cm.pinUvAuth, lastToken ?: error("no token"), count)
+    }
+
+    /** List passkeys with a stored read-only token; metadata may not be allowed, so count the list. */
+    private fun enumerateWith(s: Ctap2Session, proto: PinUvAuthProtocol, token: ByteArray): Pair<List<Passkey>, Int> {
+        val list = listPasskeys(s, proto, token, null).first
+        return list to list.size
+    }
+
+    private fun listPasskeys(s: Ctap2Session, proto: PinUvAuthProtocol, token: ByteArray, count: Int?): Pair<List<Passkey>, Int> {
         val list = mutableListOf<Passkey>()
-        if (meta.existingResidentCredentialsCount > 0) {
-            // Same token/protocol as cm, but keeps credProtect and large-blob information.
-            val raw = RawCredentialManagement(s, cm.pinUvAuth, lastToken ?: error("no token"))
+        if (count == null || count > 0) {
+            val raw = RawCredentialManagement(s, proto, token)
             for (c in raw.enumerateAll()) {
                 @Suppress("UNCHECKED_CAST")
                 list += Passkey(
@@ -225,7 +316,70 @@ class FidoFeature(private val core: YubiKeyCore) {
                 )
             }
         }
-        return list.sortedWith(compareBy({ it.rpId }, { it.userName })) to meta.existingResidentCredentialsCount
+        return list.sortedWith(compareBy({ it.rpId }, { it.userName })) to (count ?: list.size)
+    }
+
+    // ------------------------------------------------------------------
+    // Read-only passkey list without the PIN (CTAP 2.3 PPUAT + PCMR, firmware 5.8+)
+    // ------------------------------------------------------------------
+
+    private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
+
+    /** Ask the key for a persistent token with only the PCMR permission and store it. */
+    private fun storeReadOnlyToken(s: Ctap2Session, info: Ctap2Session.InfoData, pin: CharArray) {
+        val proto = protocol(info)
+        val token = ClientPin(s, proto).getPinToken(pin, ClientPin.PIN_PERMISSION_PCMR, null)
+        // encIdentifier is re-randomised on each getInfo; read it fresh.
+        val id = s.info.getIdentifier(token) ?: throw UserFacingException("The key didn't report an identifier")
+        roTokens.put(hex(id), byteArrayOf(proto.version.toByte()) + token)
+    }
+
+    /** The stored token whose decrypted encIdentifier matches the connected key, if any. */
+    private fun findReadOnlyToken(info: Ctap2Session.InfoData): Triple<PinUvAuthProtocol, ByteArray, String>? {
+        for (name in roTokens.names()) {
+            val blob = roTokens.get(name) ?: continue
+            if (blob.size < 2) continue
+            val token = blob.copyOfRange(1, blob.size)
+            val id = runCatching { info.getIdentifier(token) }.getOrNull() ?: continue
+            if (hex(id) == name) {
+                val proto = if (blob[0].toInt() == 2) PinUvAuthProtocolV2() else PinUvAuthProtocolV1()
+                return Triple(proto, token, name)
+            }
+        }
+        return null
+    }
+
+    /** Forget the read-only token for the connected key (or every token when none matches). */
+    fun forgetReadOnly() {
+        core.run("forget read-only access") { device ->
+            val name = core.fido(device) { s -> findReadOnlyToken(s.cachedInfo)?.third }
+            if (name != null) roTokens.remove(name) else roTokens.clear()
+            _state.value = _state.value.copy(pcmrStored = false)
+            if (rememberedPin == null) _state.value = _state.value.copy(passkeys = null, listedWithoutPin = false)
+            core.toast("FobHelm will ask for the PIN again to list passkeys on this key")
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Enterprise attestation (authenticatorConfig, firmware 5.8: up to 16 RP IDs)
+    // ------------------------------------------------------------------
+
+    /**
+     * Turn on enterprise attestation. It stays on until a FIDO reset. Only sites in the list
+     * Yubico programmed into an Enterprise Edition key (or the platform's managed list) get it.
+     */
+    fun enableEnterpriseAttestation(pin: CharArray) {
+        core.run("turn on enterprise attestation") { device ->
+            core.fido(device) { s ->
+                val info = s.cachedInfo
+                if (!info.options.containsKey("ep")) throw UserFacingException("This key doesn't support enterprise attestation")
+                if (info.options["ep"] == true) return@fido
+                try { config(s, info, pin).enableEnterpriseAttestation() } catch (e: CommandException) {
+                    throw UserFacingException("Could not turn on enterprise attestation (${KeyErrors.ctap(e)}).")
+                }
+            }
+            core.toast("Enterprise attestation is on until the next FIDO reset")
+        }
     }
 
     // ------------------------------------------------------------------
@@ -304,14 +458,15 @@ class FidoFeature(private val core: YubiKeyCore) {
         }
     }
 
-    fun unlock(pin: CharArray) {
+    fun unlock(pin: CharArray, rememberReadOnly: Boolean = false) {
+        this.rememberReadOnly = rememberReadOnly
         rememberedPin = pin
         core.run("list your passkeys") { }
     }
 
     fun lock() {
         rememberedPin = null
-        _state.value = _state.value.copy(passkeys = null, fingerprints = null)
+        _state.value = _state.value.copy(passkeys = null, fingerprints = null, listedWithoutPin = false)
     }
 
     // ------------------------------------------------------------------
@@ -437,8 +592,8 @@ class FidoFeature(private val core: YubiKeyCore) {
         }
     }
 
-    fun delete(passkey: Passkey) {
-        val pin = rememberedPin ?: return core.error("Unlock with your PIN first")
+    fun delete(passkey: Passkey, pinIn: CharArray? = null) {
+        val pin = rememberedPin ?: pinIn ?: return core.error("Unlock with your PIN first")
         core.run("delete the passkey") { device ->
             core.fido(device) { s -> credMgmt(s, s.cachedInfo, pin).deleteCredential(passkey.credentialId) }
             // Reflect the deletion immediately; the refresh that follows may not reach the key over NFC.
