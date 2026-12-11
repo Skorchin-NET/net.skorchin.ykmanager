@@ -1,0 +1,85 @@
+name: Bug report
+description: Something in FobHelm doesn't work with your phone or YubiKey.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Most USB and NFC problems depend on the exact phone, Android version and key, so please fill in every field.
+        **Never paste PINs, passwords, OTP codes, secret keys or recovery codes.** The USB status text contains device IDs and events only.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Include the exact error message if one was shown.
+      placeholder: "I plugged in my YubiKey and tapped Passkeys → Unlock. Expected the list of passkeys; got \"Couldn't use the key over USB (...)\"."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - USB connection
+        - NFC tap
+        - Passkeys / passkey provider (sign-in in other apps)
+        - Authenticator codes (OATH)
+        - OTP slots
+        - Smart card (PIV)
+        - OpenPGP
+        - Interfaces, Batch setup or Key report
+        - Settings or something else
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model
+      placeholder: Samsung Galaxy S26 Ultra (SM-S948U)
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      description: Settings → About phone → Software information. Include One UI or similar if your phone has it.
+      placeholder: Android 17, One UI 9
+    validations:
+      required: true
+  - type: input
+    id: key
+    attributes:
+      label: YubiKey model and firmware
+      description: Shown on FobHelm's Home screen once the key is read.
+      placeholder: YubiKey 5C NFC, firmware 5.7.4
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection
+      options:
+        - USB
+        - NFC
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FobHelm version
+      description: About & legal shows the version. Say whether it came from Google Play or GitHub.
+      placeholder: v2.48 from GitHub
+    validations:
+      required: true
+  - type: textarea
+    id: usb-status
+    attributes:
+      label: USB status
+      description: Help & troubleshooting → USB status → Copy, right after the problem happens, then paste here. It lists the USB devices Android sees, access, and recent USB and NFC events.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Phone security settings you changed (Samsung Auto Blocker, "Block USB connections while locked", Android Advanced Protection), adapters or hubs, cases, screenshots with personal details hidden.
