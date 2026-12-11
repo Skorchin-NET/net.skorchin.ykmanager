@@ -20,10 +20,8 @@ import com.yubico.yubikit.core.smartcard.SmartCardConnection
 import com.yubico.yubikit.fido.ctap.Ctap2Session
 import com.yubico.yubikit.management.Capability
 import com.yubico.yubikit.management.DeviceInfo
-import com.yubico.yubikit.management.FormFactor
 import com.yubico.yubikit.management.ManagementSession
 import com.yubico.yubikit.support.DeviceUtil
-import com.yubico.yubikit.yubiotp.ConfigurationState
 import com.yubico.yubikit.yubiotp.YubiOtpSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,72 +36,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlinx.coroutines.withContext
-import java.io.Closeable
 import java.io.IOException
 
-/** How the app is currently talking to a YubiKey. */
-enum class Link { NONE, USB, NFC }
-
-/** Snapshot of the basic information every screen needs. */
-data class KeyInfo(
-    val transport: Transport,
-    val deviceInfo: DeviceInfo?,
-    val otpState: ConfigurationState?,
-    val otpVersion: com.yubico.yubikit.core.Version?,
-    val serial: Int?,
-    /** Product name such as "YubiKey 5C NFC", "YubiKey NEO" or "Security Key NFC". */
-    val name: String = "YubiKey",
-    val keyType: YubiKeyType? = null,
-) {
-    val version: com.yubico.yubikit.core.Version? get() = deviceInfo?.version ?: otpVersion
-
-    /** Capabilities the key supports over the transport it is currently connected on. */
-    val supportedCapabilities: Int?
-        get() = deviceInfo?.let { d ->
-            val cur = d.getSupportedCapabilities(transport)
-            // Some legacy keys only report one transport; fall back to the other.
-            if (cur != 0) cur else d.getSupportedCapabilities(if (transport == Transport.USB) Transport.NFC else Transport.USB)
-        }
-
-    /** True if the key is known to support [cap]; unknown keys are treated as supporting everything. */
-    fun supports(cap: Capability): Boolean {
-        val caps = supportedCapabilities ?: return true
-        return caps and cap.bit != 0
-    }
-
-    val isBio: Boolean
-        get() = deviceInfo?.let {
-            it.formFactor == FormFactor.USB_A_BIO || it.formFactor == FormFactor.USB_C_BIO || it.fpsVersion != null
-        } ?: false
-
-    /** FIDO-only products: Security Key series and YubiKey Bio FIDO Edition. */
-    val isFidoOnly: Boolean
-        get() = supportedCapabilities?.let { caps ->
-            caps and (Capability.OTP.bit or Capability.OATH.bit or Capability.PIV.bit or
-                Capability.OPENPGP.bit or Capability.HSMAUTH.bit) == 0
-        } ?: false
-
-    /** YubiKey 5.0+ style device configuration (per-application toggles, NFC, lock code). */
-    val hasDeviceConfig: Boolean get() = version?.isAtLeast(5, 0, 0) ?: false
-
-    /** YubiKey NEO / YubiKey 4 style USB interface mode switching. */
-    val hasLegacyMode: Boolean
-        get() = version?.let { it.isAtLeast(3, 0, 0) && it.isLessThan(5, 0, 0) } ?: false
-
-    /** Device-wide reset exists on YubiKey Bio Multi-protocol Edition (firmware 5.6+). */
-    val hasDeviceReset: Boolean
-        get() = isBio && !isFidoOnly && (version?.isAtLeast(5, 6, 0) ?: false)
-}
-
-data class Message(val text: String, val isError: Boolean = false, val id: Long = System.nanoTime())
-
-/** A dialog with a title, a body and optionally a value to copy. */
-data class InfoDialog(val title: String, val body: String, val copyValue: String? = null)
-
-/** A file the UI should offer to save (certificates, CSRs, ...). */
-data class ExportFile(val suggestedName: String, val mimeType: String, val bytes: ByteArray)
-
-typealias DeviceAction = suspend (YubiKeyDevice) -> Unit
 
 /**
  * Owns YubiKey discovery and all communication with the key.
@@ -117,7 +51,6 @@ typealias DeviceAction = suspend (YubiKeyDevice) -> Unit
 class YubiKeyCore(app: Application) {
 
     private val yubiKit = YubiKitManager(app)
-    private val usbManager = app.getSystemService(android.hardware.usb.UsbManager::class.java)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
     private var usbDevice: UsbYubiKeyDevice? = null
@@ -223,41 +156,20 @@ class YubiKeyCore(app: Application) {
     }
 
     // ------------------------------------------------------------------
-    // USB diagnostics (Settings > USB > USB status)
+    // USB diagnostics (Settings > USB > USB status) and Android's view of USB
     // ------------------------------------------------------------------
 
-    private val usbEvents = ArrayDeque<String>()
-
-    /** Record a USB decision or event for the USB status card (last 30, no key data). */
-    fun usbLog(msg: String) {
-        val t = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
-        synchronized(usbEvents) {
-            usbEvents.addLast("$t  $msg")
-            while (usbEvents.size > 50) usbEvents.removeFirst()
-        }
+    private val usbMonitor = UsbMonitor(app).also { m ->
+        m.handedOver = { usbDevice != null }
+        m.onStillListed = { rescanUsb() }
     }
+
+    /** Record a USB decision or event for the USB status card (last 50, no key data). */
+    fun usbLog(msg: String) = usbMonitor.log(msg)
 
     /** Plain-text snapshot of what Android and the app currently see on USB. */
     fun usbStatusText(): String = buildString {
-        val um = usbManager
-        val devices = runCatching { um?.deviceList?.values?.toList() }.getOrNull()
-        appendLine("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
-        appendLine("USB host support: ${if (um == null) "no USB service" else "yes"}")
-        if (devices == null) appendLine("Attached USB devices: could not be read")
-        else if (devices.isEmpty()) appendLine("Attached USB devices: none")
-        else devices.forEach { d ->
-            val yubico = d.vendorId == YUBICO_VENDOR_ID
-            val access = runCatching { um!!.hasPermission(d) }.getOrNull()
-            appendLine("Device %04x:%04x%s, %d interfaces, access %s".format(
-                d.vendorId, d.productId, if (yubico) " (Yubico)" else "", d.interfaceCount,
-                when (access) { true -> "granted"; false -> "NOT granted"; null -> "unknown" }))
-            runCatching {
-                appendLine("  interfaces: " + (0 until d.interfaceCount).joinToString(", ") { i ->
-                    val f = d.getInterface(i)
-                    "#${f.id} class %02x/%02x, %d endpoints".format(f.interfaceClass, f.interfaceSubclass, f.endpointCount)
-                })
-            }
-        }
+        usbMonitor.appendDevices(this)
         _keyInfo.value?.let { k ->
             appendLine("Last key read: ${k.name}, firmware ${k.deviceInfo?.version ?: k.otpVersion ?: "?"}, over ${k.transport}")
         }
@@ -268,61 +180,24 @@ class YubiKeyCore(app: Application) {
         usbDroppedAt?.let { appendLine("Last USB drop: " + java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date(it))) }
         appendLine("Passkey prompt active: ${net.skorchin.ykmanager.passkey.PasskeyPromptState.active}")
         appendLine("Recent USB events:")
-        synchronized(usbEvents) { if (usbEvents.isEmpty()) appendLine("  (none)") else usbEvents.forEach { appendLine("  $it") } }
+        val events = usbMonitor.log.snapshot()
+        if (events.isEmpty()) appendLine("  (none)") else events.forEach { appendLine("  $it") }
     }.trimEnd()
-
-    /** One-line description of a USB device for the event log (IDs only, no key data). */
-    private fun describeUsb(d: android.hardware.usb.UsbDevice?): String {
-        if (d == null) return "no device in the intent"
-        val access = runCatching { usbManager?.hasPermission(d) }.getOrNull()
-        val listed = runCatching { usbManager?.deviceList?.values?.any { it.deviceName == d.deviceName } }.getOrNull()
-        return "%04x:%04x, %d interfaces, access %s, listed by Android %s".format(
-            d.vendorId, d.productId, d.interfaceCount,
-            when (access) { true -> "granted"; false -> "NOT granted"; null -> "unknown" },
-            when (listed) { true -> "yes"; false -> "NO"; null -> "unknown" })
-    }
-
-    private val usbWatch = android.os.Handler(android.os.Looper.getMainLooper())
-
-    /** Log, now and shortly after, whether Android still lists the key (shows drops right after plug-in). */
-    private fun watchAfterAttach(d: android.hardware.usb.UsbDevice?) {
-        if (d == null) return
-        for (delay in longArrayOf(1_000, 3_000)) usbWatch.postDelayed({
-            val listed = runCatching { usbManager?.deviceList?.values?.any { it.deviceName == d.deviceName } }.getOrNull()
-            usbLog("${delay / 1000} s after plug-in: Android ${if (listed == true) "still lists the key" else "no longer lists the key"}, handed to the app: ${usbDevice != null}")
-            if (listed == true) rescanUsb()
-        }, delay)
-    }
 
     /** Android opened the app for a plugged-in key: record what it delivered and make sure the key gets used. */
     fun onUsbAttachIntent(d: android.hardware.usb.UsbDevice?) {
-        usbLog("opened by Android for a plugged-in key: ${describeUsb(d)}")
+        usbLog("opened by Android for a plugged-in key: ${usbMonitor.describe(d)}")
         rescanUsb()
-        watchAfterAttach(d)
-    }
-
-    init {
-        // System attach/detach broadcasts, logged so USB status shows exactly when Android connects and drops the key.
-        val receiver = object : android.content.BroadcastReceiver() {
-            override fun onReceive(c: android.content.Context, i: android.content.Intent) {
-                val d = androidx.core.content.IntentCompat.getParcelableExtra(i, android.hardware.usb.UsbManager.EXTRA_DEVICE, android.hardware.usb.UsbDevice::class.java)
-                when (i.action) {
-                    android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED -> { usbLog("Android: device attached ${describeUsb(d)}"); watchAfterAttach(d) }
-                    android.hardware.usb.UsbManager.ACTION_USB_DEVICE_DETACHED -> usbLog("Android: device detached " + (d?.let { "%04x:%04x".format(it.vendorId, it.productId) } ?: ""))
-                }
-            }
-        }
-        val filter = android.content.IntentFilter().apply {
-            addAction(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_ATTACHED)
-            addAction(android.hardware.usb.UsbManager.ACTION_USB_DEVICE_DETACHED)
-        }
-        runCatching { androidx.core.content.ContextCompat.registerReceiver(app, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED) }
-            .onFailure { usbLog("could not watch USB attach/detach: ${it.javaClass.simpleName}") }
+        usbMonitor.watchAfterAttach(d)
     }
 
     /** Restart USB discovery: YubiKit lists attached keys again and asks for access if it is missing. */
     fun reconnectUsb() {
         usbLog("reconnect requested")
+        restartUsbDiscovery()
+    }
+
+    private fun restartUsbDiscovery() {
         runCatching { yubiKit.stopUsbDiscovery() }
         usbStarted = false
         startUsbDiscovery()
@@ -342,24 +217,11 @@ class YubiKeyCore(app: Application) {
         if (!yubiKeyPluggedIn()) usbDroppedAt = System.currentTimeMillis()
     }
 
-    /**
-     * Explanation for the tap prompt when a key was on USB a little while ago but Android no
-     * longer lists it. Samsung's "Block USB connections while locked" (and Android's Advanced
-     * Protection USB protection) cut keyboard-type USB devices such as a YubiKey when the screen
-     * locks, and keep them off until the key is plugged in again.
-     */
-    private fun usbDropReason(): String? {
-        val at = usbDroppedAt ?: return null
-        if (System.currentTimeMillis() - at > 60 * 60_000L) return null
-        val t = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date(at))
-        return "Android disconnected the key from USB at $t (this happens when the screen locks). " +
-            "Unplug it and plug it back in to use USB, or tap instead."
+    private fun usbDropReason(): String? = UsbRouting.dropReason(usbDroppedAt, System.currentTimeMillis()) { at ->
+        java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date(at))
     }
 
-    /** True when a Yubico USB device is attached to the phone, whether or not it has been opened. */
-    private fun yubiKeyPluggedIn(): Boolean = runCatching {
-        usbManager?.deviceList?.values?.any { it.vendorId == YUBICO_VENDOR_ID }
-    }.getOrNull() == true
+    private fun yubiKeyPluggedIn(): Boolean = usbMonitor.yubiKeyPluggedIn()
 
     /**
      * Make sure a YubiKey that is plugged in right now is actually being used. Called
@@ -372,23 +234,21 @@ class YubiKeyCore(app: Application) {
      * In both cases the key sits there unused until it is unplugged; this picks it up.
      */
     fun rescanUsb() {
-        if (net.skorchin.ykmanager.passkey.PasskeyPromptState.active) return
-        val um = usbManager ?: return
-        val key = runCatching { um.deviceList.values.firstOrNull { it.vendorId == YUBICO_VENDOR_ID } }.getOrNull() ?: return
-        // Only act once Android has granted access; if it has not (the user declined, or the prompt
-        // is still open) leave it to YubiKit, so the permission prompt does not reappear on every resume.
-        if (!um.hasPermission(key)) return
         val device = usbDevice
-        when {
-            !usbStarted -> startUsbDiscovery()
-            device == null -> {
-                // Restarting discovery makes YubiKit list attached devices again and see the granted access.
-                runCatching { yubiKit.stopUsbDiscovery() }
-                usbStarted = false
-                startUsbDiscovery()
-            }
-            // Attached during a passkey prompt (or the first read failed): read it once now.
-            _keyInfo.value == null && !_busy.value && rescanReadFor !== device -> {
+        val decision = UsbRouting.rescan(
+            passkeyPromptActive = net.skorchin.ykmanager.passkey.PasskeyPromptState.active,
+            yubicoAttachedWithAccess = usbMonitor.yubiKeyAccess() == true,
+            discoveryRunning = usbStarted,
+            keyHandedOver = device != null,
+            keyRead = _keyInfo.value != null,
+            busy = _busy.value,
+            alreadyRereadThisKey = device != null && rescanReadFor === device,
+        )
+        when (decision) {
+            UsbRouting.Rescan.NOTHING -> Unit
+            UsbRouting.Rescan.START_DISCOVERY -> startUsbDiscovery()
+            UsbRouting.Rescan.RESTART_DISCOVERY -> restartUsbDiscovery()
+            UsbRouting.Rescan.READ_KEY -> if (device != null) {
                 rescanReadFor = device
                 launchJob(device) { runGuarded("read the key") { refreshAll(device) } }
             }
@@ -444,27 +304,10 @@ class YubiKeyCore(app: Application) {
         }
     }
 
-    /**
-     * Backstop for reader mode. While the app is in front, route every tag the
-     * system would otherwise dispatch (NDEF link, tech or tag intents) to this
-     * activity, so a tap can never open the browser, Secure Folder or another
-     * NFC app even if Android or the phone maker drops reader mode for a moment.
-     * MainActivity.handleNfcIntent treats such an intent like any other tap.
-     */
-    private fun enableForegroundDispatch(activity: Activity): Boolean = runCatching {
-        val adapter = android.nfc.NfcAdapter.getDefaultAdapter(activity) ?: return false
-        val intent = android.content.Intent(activity, activity.javaClass)
-            .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or
-            (if (android.os.Build.VERSION.SDK_INT >= 31) android.app.PendingIntent.FLAG_MUTABLE else 0)
-        val pi = android.app.PendingIntent.getActivity(activity, 0x4E46, intent, flags)
-        adapter.enableForegroundDispatch(activity, pi, null, null)
-        true
-    }.getOrElse { usbLog("NFC: foreground dispatch failed: ${it.javaClass.simpleName}"); false }
+    private fun enableForegroundDispatch(activity: Activity): Boolean =
+        NfcForegroundDispatch.enable(activity) { usbLog("NFC: foreground dispatch failed: ${it.javaClass.simpleName}") }
 
-    private fun disableForegroundDispatch(activity: Activity) {
-        runCatching { android.nfc.NfcAdapter.getDefaultAdapter(activity)?.disableForegroundDispatch(activity) }
-    }
+    private fun disableForegroundDispatch(activity: Activity) = NfcForegroundDispatch.disable(activity)
 
     /** A tag delivered through an NFC intent rather than reader mode; treat it like a tap. */
     fun onNfcIntentTag(tag: android.nfc.Tag, ndefMessage: ByteArray?) {
@@ -547,10 +390,6 @@ class YubiKeyCore(app: Application) {
     // ------------------------------------------------------------------
 
     /**
-     * Run [action] against the key: immediately over USB, or on the next NFC
-     * tap. After the action, the visible screen is refreshed.
-     */
-    /**
      * Run [action] on the YubiKey. USB always comes first: a plugged-in key is used
      * whenever Android lists one, and an NFC tap is requested only when there is no key
      * on USB or the USB key cannot be opened or read. The tap prompt then says why.
@@ -558,8 +397,8 @@ class YubiKeyCore(app: Application) {
     fun run(name: String, refresh: Boolean = true, action: DeviceAction) {
         val usb = usbDevice
         val job = name to action
-        when {
-            usb != null -> {
+        when (UsbRouting.route(usbHandedOver = usb != null, yubicoAttached = usb == null && yubiKeyPluggedIn())) {
+            UsbRouting.Route.USB -> if (usb != null) {
                 usbLog("action \"$name\": using USB key")
                 launchJob(usb) {
                     when (val r = attemptOnUsb(name) { action(usb) }) {
@@ -579,7 +418,7 @@ class YubiKeyCore(app: Application) {
                     }
                 }
             }
-            yubiKeyPluggedIn() -> {
+            UsbRouting.Route.RECONNECT -> {
                 // Plugged in but not handed over (yet). Restarting discovery re-checks access, and
                 // asks for it if needed since the user just started this action. The action runs
                 // as soon as the key is reported; after a few seconds without it, offer NFC too.
@@ -587,21 +426,11 @@ class YubiKeyCore(app: Application) {
                 onNextUsbAttach = job
                 pending = job
                 _tapPrompt.value = "Connecting to the key on USB to $name…"
-                runCatching { yubiKit.stopUsbDiscovery() }
-                usbStarted = false
-                startUsbDiscovery()
+                restartUsbDiscovery()
                 scope.launch {
                     delay(USB_CONNECT_TIMEOUT_MS)
                     if (onNextUsbAttach === job && usbDevice == null) {
-                        val granted = runCatching {
-                            usbManager?.deviceList?.values?.firstOrNull { it.vendorId == YUBICO_VENDOR_ID }
-                                ?.let { usbManager.hasPermission(it) }
-                        }.getOrNull()
-                        val why = when (granted) {
-                            false -> "USB access for FobHelm was not granted"
-                            null -> "the key was unplugged"
-                            true -> "the key did not respond on USB"
-                        }
+                        val why = UsbRouting.connectFailureReason(usbMonitor.yubiKeyAccess())
                         usbLog("action \"$name\": USB not available ($why); NFC offered")
                         // Keep waiting for USB as well: whichever comes first runs the action.
                         _tapPrompt.value = "Couldn't connect over USB: $why. Hold your key against the back of the phone to $name, " +
@@ -609,7 +438,7 @@ class YubiKeyCore(app: Application) {
                     }
                 }
             }
-            else -> {
+            UsbRouting.Route.NFC -> {
                 usbLog("action \"$name\": no key on USB; using NFC")
                 runOnNfc(name, action, refresh, usbDropReason())
             }
@@ -632,14 +461,15 @@ class YubiKeyCore(app: Application) {
         block(); UsbAttempt.Done
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
-    } catch (e: UserFacingException) {
-        error(e.message ?: "Failed to $name"); UsbAttempt.Refused
-    } catch (e: com.yubico.yubikit.core.application.ApplicationNotAvailableException) {
-        UsbAttempt.TransportFailed(e)
-    } catch (e: com.yubico.yubikit.core.application.CommandException) {
-        error("Failed to $name: ${describe(e)}"); UsbAttempt.Refused
     } catch (e: Throwable) {
-        UsbAttempt.TransportFailed(e)
+        when (UsbRouting.classify(e)) {
+            UsbRouting.Outcome.REFUSED -> {
+                error(if (e is UserFacingException) e.message ?: "Failed to $name" else "Failed to $name: ${describe(e)}")
+                UsbAttempt.Refused
+            }
+            UsbRouting.Outcome.TRANSPORT_FAILED -> UsbAttempt.TransportFailed(e)
+            UsbRouting.Outcome.DONE -> UsbAttempt.Done
+        }
     }
 
     /** Ask for an NFC tap to run [job], explaining why USB was not used. */
@@ -760,11 +590,11 @@ class YubiKeyCore(app: Application) {
         // Compare with the last key seen, not only the current one: unplugging clears the current key
         // info, and a different key plugged in afterwards must still count as a change.
         val previous = old?.serial ?: lastSerial
-        if (previous != null && info.serial != null && previous != info.serial) {
+        val switched = UsbRouting.isKeySwitch(previous, info.serial)
+        if (switched) {
             usbLog("a different key is connected")
             onKeyChanged?.invoke()
         }
-        val switched = previous != null && info.serial != null && previous != info.serial
         if (info.serial != null) lastSerial = info.serial
         _keyInfo.value = info
         if (switched) toast("Switched to ${info.name} (serial ${info.serial})")
@@ -949,14 +779,7 @@ class YubiKeyCore(app: Application) {
         )
     }
 
-    private fun isHidTransportError(e: Throwable): Boolean {
-        var t: Throwable? = e
-        while (t != null) {
-            if (t.message?.contains("Unexpected amount of data") == true) return true
-            t = t.cause
-        }
-        return false
-    }
+    private fun isHidTransportError(e: Throwable) = UsbRouting.isHidTransportError(e)
 
     suspend fun <T> fido(device: YubiKeyDevice, block: (Ctap2Session) -> T): T = when {
         device.supportsConnection(FidoConnection::class.java) ->
@@ -982,21 +805,6 @@ class YubiKeyCore(app: Application) {
         /** How long to wait for a plugged-in key to be handed over before also offering NFC. */
         const val USB_CONNECT_TIMEOUT_MS = 4_000L
 
-        fun describe(e: Throwable): String {
-            val root = generateSequence(e) { it.cause }.last()
-            val msg = (e.message?.takeIf { it.isNotBlank() } ?: root.message)
-            return msg ?: e.javaClass.simpleName
-        }
-    }
-}
-
-/** An exception whose message is meant to be shown to the user as-is. */
-class UserFacingException(message: String) : Exception(message)
-
-internal inline fun <S : Closeable, T> S.useSession(block: (S) -> T): T {
-    try {
-        return block(this)
-    } finally {
-        try { close() } catch (_: Exception) { }
+        fun describe(e: Throwable): String = UsbRouting.describe(e)
     }
 }

@@ -81,36 +81,24 @@ class FidoFeature(private val core: YubiKeyCore) {
     private val _state = MutableStateFlow(FidoState())
     val state: StateFlow<FidoState> = _state.asStateFlow()
 
-    /**
-     * PIN typed in to unlock passkeys, kept in memory only (never stored) while the same YubiKey
-     * is in use. It is bound to that key's serial on first use and dropped as soon as a different
-     * key shows up, so it is never tried on another key (each wrong try costs one of 8 PIN retries).
-     */
-    private var enteredPin: CharArray? = null
-    /** Serial of the key [enteredPin] belongs to; null until it has been used on a key with a serial. */
-    private var pinSerial: Int? = null
+    /** PIN typed in to unlock passkeys, kept in memory only; see [SessionPin]. */
+    private val sessionPin = SessionPin()
 
     private var rememberedPin: CharArray?
         get() {
-            val pin = enteredPin ?: return null
-            val now = core.keyInfo.value?.serial
-            if (pinSerial != null && now != null && now != pinSerial) {
-                forgetPin()
+            val pin = sessionPin.get(core.keyInfo.value?.serial)
+            if (pin == null && sessionPin.forgotForOtherKey) {
+                sessionPin.forgotForOtherKey = false
                 core.usbLog("FIDO: a different key is connected; the PIN typed for the previous key was forgotten")
-                return null
             }
             return pin
         }
-        set(v) { forgetPin(); enteredPin = v }
+        set(v) = sessionPin.set(v)
 
-    private fun forgetPin() {
-        enteredPin?.fill('\u0000')
-        enteredPin = null
-        pinSerial = null
-    }
+    private fun forgetPin() = sessionPin.forget()
 
     /** The PIN worked on the key that is connected now: tie it to that key. */
-    private fun bindPin() { if (pinSerial == null) pinSerial = core.keyInfo.value?.serial }
+    private fun bindPin() = sessionPin.bind(core.keyInfo.value?.serial)
 
     fun clear() {
         _state.value = FidoState()

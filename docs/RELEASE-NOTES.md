@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Internal: the USB and NFC code in `YubiKeyCore` is split into smaller parts with unit tests that don't need a key: USB-first routing, the lock-screen USB drop note, rescanning when the app comes to the front, key-switch detection and forgetting the FIDO PIN when another key is connected. No change in behaviour.
+
 ## v2.48 (versionCode 69)
 
 - The FobHelm logo now appears inside the app: in the menu header, on Home before a key is read, on About & legal, and on the first-run Terms of Use. The Android 12+ launch screen now shows the icon on black, so the silver logo is visible.
