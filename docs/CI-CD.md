@@ -7,6 +7,7 @@ All pipelines run on GitHub Actions from `.github/workflows/`.
 | Android CI | `android-ci.yml` | push to `main`, pull requests, manual | debug APK, unit-test report (as workflow artifacts and a check) |
 | Release build | `release.yml` | tag `v*`, manual | signed AAB + APK + SHA-256 sums attached to a GitHub Release; optional Play upload |
 | Security scans | `security.yml` | push, PR, Mondays 12:30 UTC | OSV-Scanner SCA, Semgrep SAST, Android Lint report |
+| Showcase site | `pages.yml` | changes under `site/`, manual, and started by `release.yml` after each release | [fobhelm.com](https://fobhelm.com) on GitHub Pages |
 | Dependabot | `../dependabot.yml` | weekly | dependency and Actions update PRs (CI runs on each) |
 
 ## One-time setup: signing secrets
@@ -59,11 +60,26 @@ A fix that only shows up on hardware after release goes into the next batch unle
 4. The **Release build** workflow verifies the tag equals `versionName`, builds, checks the signature and `applicationId`, and publishes a GitHub Release `v2.28` with:
    - `FobHelm-v2.28-playstore.aab` – upload this to Play Console
    - `FobHelm-v2.28-release.apk` – side-loadable APK
+   - `FobHelm-v2.28-mapping.txt` – R8 mapping file, for reading obfuscated stack traces
+   - `FobHelm-v2.28-native-debug-symbols.zip` – native libraries for Play Console (see below)
    - `FobHelm-v2.28-SHA256SUMS.txt`
 
    Tags containing a hyphen (e.g. `v2.28-rc1`) are published as pre-releases.
 
 A manual run (Actions → Release build → Run workflow) from any branch builds the same artifacts without creating a release unless *publish_release* is ticked.
+
+## Release builds: R8 and debug symbols
+
+- **R8** shrinks and obfuscates the release build (`isMinifyEnabled = true`, `isShrinkResources = true`, rules in `app/proguard-rules.pro`). The mapping file is inside the App Bundle, so Play Console de-obfuscates crash and ANR reports by itself; the release also carries it as `FobHelm-vX.Y-mapping.txt` for reports from side-loaded APKs. After changing reflection-based code (serialisation, Credential Manager callbacks), check a release build on a phone, not only the debug build.
+- **NDK** `ndkVersion = "29.0.14206865"` is pinned in `app/build.gradle.kts` because `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` needs it to extract symbols. CI runners install it on demand; locally, install it with `sdkmanager "ndk;29.0.14206865"`.
+- **Native debug symbols**: the only native code is a prebuilt, already-stripped AndroidX library, so AGP has no symbols to put in the bundle and Play Console warns about missing symbols. `release.yml` therefore zips the bundle's `.so` files as `FobHelm-vX.Y-native-debug-symbols.zip`; upload it in Play Console → App bundle explorer → Downloads → Native debug symbols.
+
+## After a release
+
+The **after-release** job in `release.yml` runs for tagged releases (not pre-releases):
+
+- It starts `pages.yml`, which stamps the latest published release's version and date into `site/index.html` (`.github/scripts/stamp-site-version.sh`) before deploying, so fobhelm.com shows the new version without a manual site PR. The committed `site/index.html` may show an older version; the deployed page is always current.
+- It deletes draft releases whose tag starts with `fobhelm-test-` (test builds made for hardware checks). Published releases are never touched.
 
 ## Branch protection on `main`
 
@@ -74,6 +90,8 @@ A manual run (Actions → Release build → Run workflow) from any branch builds
 - linear history (use squash or rebase merges); no force pushes or branch deletion
 
 No review approval is required, so a solo maintainer can merge their own pull request once the checks are green. Branches don't need to be up to date with `main` before merging. Tags are not affected, so pushing a release tag still triggers the **Release build** workflow.
+
+**Every change reaches `main` through a merged pull request, including after a GitHub error.** If a merge fails (a server error, a conflict, or a PR that was closed by mistake), don't push the branch to `main` and don't rebase it in by hand. Rebase the branch on `main`, open a new pull request from it that links the failed one, wait for the required checks, and merge that. That way every commit on `main` has had the checks run on it and has a PR to point back to.
 
 ## Optional: automatic Google Play upload
 
@@ -86,7 +104,8 @@ Uploads are created in **draft** status so nothing goes live without a review in
 ## Build environment
 
 - `ubuntu-latest` runner with Temurin JDK 17 and the pre-installed Android SDK (AGP downloads platform 37 / build-tools on demand).
-- Gradle wrapper 9.9.1 with Android Gradle plugin 9.5.1, validated by `gradle/actions/setup-gradle` (`validate-wrappers: true`); build cache is written only from `main`.
+- The Gradle wrapper is validated by `gradle/actions/setup-gradle` (`validate-wrappers: true`); build cache is written only from `main`.
 - The release runtime classpath is locked (`app/gradle.lockfile`), so CI builds exactly what was scanned. Refresh it after changing app dependencies with `./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks`.
-- Actions versions: `actions/checkout@v7`, `actions/setup-java@v6`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7`, `actions/download-artifact@v8` (kept current by Dependabot).
+- Gradle wrapper 9.9.3 with Android Gradle plugin 9.5.3; compileSdk 37.1 (`release(37) { minorApiLevel = 1 }`), targetSdk 36.
+- **Actions are pinned to commit SHAs**, with the version in a trailing comment (for example `actions/checkout@3d3c42e… # v7.0.1`), so a moved or compromised tag can't change what runs. Dependabot updates the SHA and the comment together; when adding a step by hand, look up the release's commit (`gh api repos/OWNER/REPO/commits/TAG --jq .sha`) and use the same format. Current versions: `actions/checkout` v7, `actions/setup-java` v6, `gradle/actions/setup-gradle` v6, `actions/upload-artifact` v7, `actions/download-artifact` v8, `actions/configure-pages` v6, `actions/upload-pages-artifact` v5, `actions/deploy-pages` v5.
 - Build-tool dependencies: GitHub's dependency graph also lists libraries the Android Gradle plugin pulls in (reported against `settings.gradle.kts`). Dependabot can't update those, so the root `build.gradle.kts` raises vulnerable ones to patched versions with `buildscript` constraints; check them with `./gradlew buildEnvironment`.
