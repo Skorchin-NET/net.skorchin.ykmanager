@@ -8,6 +8,15 @@ import com.yubico.yubikit.fido.client.Ctap2Client
 import com.yubico.yubikit.fido.client.MultipleAssertionsAvailable
 import com.yubico.yubikit.fido.client.WebAuthnClient
 import com.yubico.yubikit.fido.client.clientdata.ClientDataProvider
+import com.yubico.yubikit.fido.client.extensions.CredBlobExtension
+import com.yubico.yubikit.fido.client.extensions.CredPropsExtension
+import com.yubico.yubikit.fido.client.extensions.CredProtectExtension
+import com.yubico.yubikit.fido.client.extensions.Extension
+import com.yubico.yubikit.fido.client.extensions.HmacSecretExtension
+import com.yubico.yubikit.fido.client.extensions.LargeBlobExtension
+import com.yubico.yubikit.fido.client.extensions.MinPinLengthExtension
+import com.yubico.yubikit.fido.client.extensions.SignExtension
+import com.yubico.yubikit.fido.client.extensions.ThirdPartyPaymentExtension
 import com.yubico.yubikit.fido.webauthn.PublicKeyCredential
 import com.yubico.yubikit.fido.webauthn.PublicKeyCredentialCreationOptions
 import com.yubico.yubikit.fido.webauthn.PublicKeyCredentialRequestOptions
@@ -51,7 +60,7 @@ object PasskeyCeremony {
         state: CommandState?,
         onFacts: (KeyFacts) -> Unit = {},
     ): Outcome {
-        val client = WebAuthnClient.create(conn, null, null)
+        val client = WebAuthnClient.create(conn, extensions(), null)
         try {
             var pinToUse: String? = pinIn
             if (client is Ctap2Client) {
@@ -76,7 +85,8 @@ object PasskeyCeremony {
             return if (isCreate) {
                 val options = PublicKeyCredentialCreationOptions.fromMap(map, SerializationType.JSON)
                 try {
-                    Outcome.Done(client.makeCredential(clientData, options, effectiveDomain, pinToUse?.toCharArray(), null, state))
+                    Outcome.Done(client.makeCredential(clientData, options, effectiveDomain, pinToUse?.toCharArray(),
+                        enterpriseAttestation(client, req), state))
                 } catch (e: ClientError) {
                     if (needsPinSetup(client, e)) throw NeedPinSetup() else throw e
                 }
@@ -99,6 +109,36 @@ object PasskeyCeremony {
         } finally {
             runCatching { client.close() }
         }
+    }
+
+    /**
+     * YubiKit's default extensions (credProps, credBlob, credProtect, prf / hmac-secret incl.
+     * hmac-secret-mc, minPinLength, largeBlob) plus the CTAP 2.3 ones firmware 5.8 adds:
+     * thirdPartyPayment (Secure Payment Confirmation "payment") and the previewSign signing
+     * extension. Each one only acts when the site asks for it and the key supports it.
+     */
+    fun extensions(): List<Extension> = listOf(
+        CredPropsExtension(),
+        CredBlobExtension(),
+        CredProtectExtension(),
+        HmacSecretExtension(),
+        MinPinLengthExtension(),
+        LargeBlobExtension(),
+        ThirdPartyPaymentExtension(),
+        SignExtension(),
+    )
+
+    /**
+     * attestation "enterprise": ask for vendor-facilitated enterprise attestation (1). The key
+     * only returns it for the RP IDs programmed into it (up to 16 on firmware 5.8) and only
+     * when enterprise attestation was turned on; otherwise it returns its normal attestation.
+     */
+    internal fun enterpriseAttestation(client: WebAuthnClient, req: JSONObject): Int? {
+        if (req.optString("attestation") != "enterprise" || client !is Ctap2Client || !client.isEnterpriseAttestationSupported) return null
+        val rpId = req.optJSONObject("rp")?.optString("id")?.takeIf { it.isNotBlank() } ?: return null
+        // Vendor-facilitated: the key holds the allowed RP ID list, so let it decide for this site.
+        client.userAgentConfiguration.setEpSupportedRpIds(listOf(rpId))
+        return 1
     }
 
     private fun needsPinSetup(client: WebAuthnClient, e: ClientError): Boolean =
