@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Back button: on Home, Back now leaves FobHelm straight away, without the "Exit FobHelm?" prompt. Back still closes the menu first and returns to Home from other screens.
+
 ## v2.49 (versionCode 70)
 
 - Internal: the USB and NFC code in `YubiKeyCore` is split into smaller parts with unit tests that don't need a key: USB-first routing, the lock-screen USB drop note, rescanning when the app comes to the front, key-switch detection and forgetting the FIDO PIN when another key is connected. No change in behaviour.

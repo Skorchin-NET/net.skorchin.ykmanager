@@ -158,14 +158,12 @@ fun AppRoot(vm: AppViewModel) {
         saver.launch(f.suggestedName)
     }
 
-    // Back: close the menu if it's open, otherwise go to Home from any other screen, and on Home
-    // ask before leaving the app instead of closing it straight away.
-    var confirmExit by remember { mutableStateOf(false) }
-    BackHandler {
+    // Back: close the menu if it's open, otherwise go to Home from any other screen. On Home the
+    // handler is disabled so Android's normal back behaviour leaves the app with no extra prompt.
+    BackHandler(enabled = drawer.isOpen || screen != Screen.HOME) {
         when {
             drawer.isOpen -> scope.launch { drawer.close() }
-            screen != Screen.HOME -> vm.navigate(Screen.HOME)
-            else -> confirmExit = true
+            else -> vm.navigate(Screen.HOME)
         }
     }
 
@@ -283,20 +281,6 @@ fun AppRoot(vm: AppViewModel) {
         TermsGate(
             onAccepted = { acceptTerms(context); accepted = true },
             onDeclined = { (context as? Activity)?.finish() },
-        )
-    }
-
-    if (confirmExit) {
-        AlertDialog(
-            onDismissRequest = { confirmExit = false },
-            title = { Text("Exit FobHelm?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmExit = false
-                    (context as? Activity)?.finish()
-                }) { Text("Exit") }
-            },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text("Cancel") } },
         )
     }
 
