@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+## v2.50 (versionCode 71)
+
 - Back button: on Home, Back now leaves FobHelm straight away, without the "Exit FobHelm?" prompt. Back still closes the menu first and returns to Home from other screens.
 
 ## v2.49 (versionCode 70)
