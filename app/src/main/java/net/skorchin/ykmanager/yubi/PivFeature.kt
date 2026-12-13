@@ -68,6 +68,10 @@ data class PivState(
     val mgmtKeyDerived: Boolean = false,
     val canAttest: Boolean = false,
     val canMoveKey: Boolean = false,
+    /** Key types this key can generate and import, in the order the UI lists them. */
+    val keyTypes: List<KeyType> = listOf(KeyType.ECCP256, KeyType.ECCP384, KeyType.RSA2048),
+    /** False on the PQC-ready YubiKey (firmware 6+), which only takes AES management keys. */
+    val tdesSupported: Boolean = true,
 ) {
     /** True when the management key can be unlocked with the PIN instead of typing it. */
     val pinUnlocksMgmtKey: Boolean get() = mgmtKeyProtected || mgmtKeyDerived
@@ -99,6 +103,10 @@ private class PivSigner(
     private val sigAlgName = when (keyType) {
         KeyType.ECCP384 -> "SHA384WITHECDSA"
         KeyType.ECCP256 -> "SHA256WITHECDSA"
+        KeyType.ED25519 -> "Ed25519"
+        KeyType.MLDSA44 -> "ML-DSA-44"
+        KeyType.MLDSA65 -> "ML-DSA-65"
+        KeyType.MLDSA87 -> "ML-DSA-87"
         else -> "SHA256WITHRSA"
     }
 
@@ -112,6 +120,9 @@ private class PivSigner(
         return when (keyType) {
             KeyType.ECCP256 -> session.rawSignOrDecrypt(slot, keyType, sha("SHA-256", data))
             KeyType.ECCP384 -> session.rawSignOrDecrypt(slot, keyType, sha("SHA-384", data))
+            // Ed25519 and ML-DSA sign the whole message (no pre-hash), with an empty context.
+            KeyType.ED25519, KeyType.MLDSA44, KeyType.MLDSA65, KeyType.MLDSA87 ->
+                session.rawSignOrDecrypt(slot, keyType, data)
             else -> {
                 // RSA PKCS#1 v1.5: 00 01 FF..FF 00 || DigestInfo(SHA-256)
                 val digestInfo = DigestInfo(
@@ -146,7 +157,7 @@ class PivFeature(private val core: YubiKeyCore) {
 
     suspend fun refresh(device: YubiKeyDevice, includeRetired: Boolean = showRetired) {
         _state.value = core.smartCard(device) { conn ->
-            val s = PivSession(conn)
+            val s = PivSession(conn, core.scpFor(conn))
             val hasMeta = s.supports(PivSession.FEATURE_METADATA)
             val slots = (MAIN_SLOTS + if (includeRetired) RETIRED_SLOTS else emptyList()).map { slot ->
                 val cert = runCatching { s.getCertificate(slot) }.getOrNull()
@@ -167,6 +178,8 @@ class PivFeature(private val core: YubiKeyCore) {
                 mgmtKeyDerived = pivman.hasDerivedKey && !pivman.keyStored,
                 canAttest = s.supports(PivSession.FEATURE_ATTESTATION),
                 canMoveKey = s.supports(PivSession.FEATURE_MOVE_KEY),
+                keyTypes = supportedKeyTypes(s),
+                tdesSupported = s.supports(PivSession.FEATURE_TDES_KEY),
             )
         }
     }
@@ -225,6 +238,19 @@ class PivFeature(private val core: YubiKeyCore) {
         }
     }
 
+    /** What the connected key can hold: 25519 and larger RSA from 5.7, ML-DSA/ML-KEM on the PQC-ready key. */
+    private fun supportedKeyTypes(s: PivSession): List<KeyType> = buildList {
+        add(KeyType.ECCP256)
+        if (s.supports(PivSession.FEATURE_P384)) add(KeyType.ECCP384)
+        if (s.supports(PivSession.FEATURE_CV25519)) { add(KeyType.ED25519); add(KeyType.X25519) }
+        if (s.supports(PivSession.FEATURE_RSA_GENERATION)) {
+            add(KeyType.RSA2048)
+            if (s.supports(PivSession.FEATURE_RSA3072_RSA4096)) { add(KeyType.RSA3072); add(KeyType.RSA4096) }
+        }
+        if (s.supports(PivSession.FEATURE_MLDSA)) { add(KeyType.MLDSA44); add(KeyType.MLDSA65); add(KeyType.MLDSA87) }
+        if (s.supports(PivSession.FEATURE_MLKEM)) { add(KeyType.MLKEM512); add(KeyType.MLKEM768); add(KeyType.MLKEM1024) }
+    }
+
     fun generate(
         slot: Slot, keyType: KeyType, pinPolicy: PinPolicy, touchPolicy: TouchPolicy,
         subject: String, validDays: Int, output: CertOutput, mgmtKeyHex: String, pin: CharArray,
@@ -233,10 +259,15 @@ class PivFeature(private val core: YubiKeyCore) {
             val name = runCatching { X500Name(if (subject.contains("=")) subject else "CN=$subject") }
                 .getOrElse { throw UserFacingException("Subject must look like CN=Name,O=Org") }
             val csr: ByteArray? = core.smartCard(device) { conn ->
-                val s = PivSession(conn)
+                val s = PivSession(conn, core.scpFor(conn))
                 s.auth(mgmtKeyHex, pin)
                 if (touchPolicy == TouchPolicy.ALWAYS || touchPolicy == TouchPolicy.CACHED) core.showTouchPrompt(true)
                 val pub: PublicKeyValues = s.generateKey(slot, keyType, pinPolicy, touchPolicy)
+                if (!canSign(keyType)) {
+                    // X25519 and ML-KEM keys can't sign, so there is no self-signed certificate or
+                    // CSR; save the public key so a CA (or the other party) can use it.
+                    return@smartCard pem("PUBLIC KEY", pub.encoded)
+                }
                 val spki = SubjectPublicKeyInfo.getInstance(pub.encoded)
                 // Verify right before signing: slot 9C (and "Always" policies) need it for each use.
                 s.pin(pin)
@@ -257,7 +288,10 @@ class PivFeature(private val core: YubiKeyCore) {
                 }
             }
             core.showTouchPrompt(false)
-            if (csr != null) {
+            if (csr != null && !canSign(keyType)) {
+                core.offerExport(ExportFile("${slotName(slot)}-public.pem", "application/x-pem-file", csr))
+                core.toast("${keyLabel(keyType)} key generated in slot ${slotHex(slot)}. It can't sign, so save its public key and import a certificate for it.")
+            } else if (csr != null) {
                 core.offerExport(ExportFile("${slotName(slot)}.csr", "application/pkcs10", pem("CERTIFICATE REQUEST", csr)))
                 core.toast("Key generated. Save the certificate signing request.")
             } else {
@@ -278,7 +312,7 @@ class PivFeature(private val core: YubiKeyCore) {
             val (key, cert) = parseImport(bytes, password)
             if (key == null && cert == null) throw UserFacingException("No certificate or private key found in the file")
             core.smartCard(_device) { conn ->
-                val s = PivSession(conn)
+                val s = PivSession(conn, core.scpFor(conn))
                 s.auth(mgmtKeyHex, pin)
                 if (key != null) s.putKey(slot, PrivateKeyValues.fromPrivateKey(key), pinPolicy, touchPolicy)
                 if (cert != null) s.putCertificate(slot, cert)
@@ -353,7 +387,7 @@ class PivFeature(private val core: YubiKeyCore) {
         if (!deleteCert && !deleteKey) return
         core.run("delete slot ${slotHex(slot)}") { device ->
             core.smartCard(device) { conn ->
-                val s = PivSession(conn)
+                val s = PivSession(conn, core.scpFor(conn))
                 s.auth(mgmtKeyHex, pin)
                 if (deleteKey && !s.supports(PivSession.FEATURE_MOVE_KEY)) {
                     throw UserFacingException("Deleting a key requires firmware 5.7 or newer. Nothing was deleted.")
@@ -374,7 +408,7 @@ class PivFeature(private val core: YubiKeyCore) {
         if (from == to) return
         core.run("move the key to slot ${slotHex(to)}") { device ->
             core.smartCard(device) { conn ->
-                val s = PivSession(conn)
+                val s = PivSession(conn, core.scpFor(conn))
                 if (!s.supports(PivSession.FEATURE_MOVE_KEY)) {
                     throw UserFacingException("Moving keys requires firmware 5.7 or newer")
                 }
@@ -398,7 +432,7 @@ class PivFeature(private val core: YubiKeyCore) {
     fun attest(slot: Slot) {
         core.run("attest slot ${slotHex(slot)}") { device ->
             val att = core.smartCard(device) { conn ->
-                val s = PivSession(conn)
+                val s = PivSession(conn, core.scpFor(conn))
                 if (!s.supports(PivSession.FEATURE_ATTESTATION)) {
                     throw UserFacingException("Attestation requires firmware 4.3 or newer")
                 }
@@ -461,7 +495,7 @@ class PivFeature(private val core: YubiKeyCore) {
                 throw UserFacingException("Enter the PIN to store the management key protected by it")
             }
             core.smartCard(device) { conn ->
-                val s = PivSession(conn)
+                val s = PivSession(conn, core.scpFor(conn))
                 val pinDone = s.auth(currentHex, pin)
                 val pivman = Pivman.parseData(runCatching { s.getObject(Pivman.OBJ_DATA) }.getOrNull())
                 if (protectWithPin && !pinDone) s.pin(pin!!)
@@ -498,7 +532,7 @@ class PivFeature(private val core: YubiKeyCore) {
 
     fun reset() {
         core.run("reset the PIV application") { device ->
-            core.smartCard(device) { conn -> PivSession(conn).reset() }
+            core.smartCard(device) { conn -> PivSession(conn, core.scpFor(conn)).reset() }
             core.toast("PIV reset. PIN 123456, PUK 12345678, default management key.")
         }
     }
@@ -507,7 +541,7 @@ class PivFeature(private val core: YubiKeyCore) {
         core.run(name) { device ->
             val msg = core.smartCard(device) { conn ->
                 try {
-                    op(PivSession(conn))
+                    op(PivSession(conn, core.scpFor(conn)))
                 } catch (e: com.yubico.yubikit.core.application.InvalidPinException) {
                     throw UserFacingException("Wrong PIN/PUK. ${e.attemptsRemaining} attempt(s) remaining.")
                 }
@@ -517,6 +551,26 @@ class PivFeature(private val core: YubiKeyCore) {
     }
 
     companion object {
+        /** Key types that can sign (and so get a self-signed certificate or CSR). */
+        fun canSign(t: KeyType) = t != KeyType.X25519 && t != KeyType.MLKEM512 && t != KeyType.MLKEM768 && t != KeyType.MLKEM1024
+
+        fun keyLabel(t: KeyType): String = when (t) {
+            KeyType.ECCP256 -> "ECC P-256"
+            KeyType.ECCP384 -> "ECC P-384"
+            KeyType.ED25519 -> "Ed25519"
+            KeyType.X25519 -> "X25519 (key agreement only)"
+            KeyType.RSA1024 -> "RSA 1024"
+            KeyType.RSA2048 -> "RSA 2048"
+            KeyType.RSA3072 -> "RSA 3072"
+            KeyType.RSA4096 -> "RSA 4096"
+            KeyType.MLDSA44 -> "ML-DSA-44 (post-quantum)"
+            KeyType.MLDSA65 -> "ML-DSA-65 (post-quantum)"
+            KeyType.MLDSA87 -> "ML-DSA-87 (post-quantum)"
+            KeyType.MLKEM512 -> "ML-KEM-512 (post-quantum, encryption only)"
+            KeyType.MLKEM768 -> "ML-KEM-768 (post-quantum, encryption only)"
+            KeyType.MLKEM1024 -> "ML-KEM-1024 (post-quantum, encryption only)"
+        }
+
         const val DEFAULT_MGMT_KEY = "010203040506070801020304050607080102030405060708"
 
         val MAIN_SLOTS = listOf(Slot.AUTHENTICATION, Slot.SIGNATURE, Slot.KEY_MANAGEMENT, Slot.CARD_AUTH)

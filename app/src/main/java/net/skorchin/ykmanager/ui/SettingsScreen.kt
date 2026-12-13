@@ -42,6 +42,7 @@ fun SettingsScreen(vm: AppViewModel) {
     val nfcAvailable by vm.core.nfcAvailable.collectAsStateWithLifecycle()
     val out by vm.settings.otpOutput.collectAsStateWithLifecycle()
     val openOnUsb by vm.settings.openOnUsb.collectAsStateWithLifecycle()
+    val scpOverNfc by vm.settings.scpOverNfc.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     ScreenColumn {
@@ -75,6 +76,17 @@ fun SettingsScreen(vm: AppViewModel) {
             Hint("Live USB status, phone settings that block YubiKeys, and NFC tips are in Help & troubleshooting.")
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { vm.navigate(net.skorchin.ykmanager.yubi.Screen.TROUBLESHOOTING) }) { Text("Open Help & troubleshooting") }
+        }
+        SectionTitle("NFC security")
+        SectionCard {
+            CheckRow(
+                "Encrypt NFC traffic (SCP11b)",
+                scpOverNfc,
+                "On YubiKeys with firmware 5.7.2 or newer, authenticator codes, smart card, OpenPGP, YubiHSM Auth " +
+                    "and key management traffic over NFC is sent through an encrypted channel, so PINs and passwords " +
+                    "can't be read from the radio link. USB is not affected. Each tap takes a little longer. " +
+                    "Turn it off if a key fails to connect over NFC.",
+            ) { vm.settings.setScpOverNfc(it) }
         }
         SectionTitle("NFC tap")
         SectionCard {

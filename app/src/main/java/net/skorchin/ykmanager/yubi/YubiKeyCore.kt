@@ -17,6 +17,10 @@ import com.yubico.yubikit.core.application.CommandState
 import com.yubico.yubikit.core.fido.FidoConnection
 import com.yubico.yubikit.core.otp.OtpConnection
 import com.yubico.yubikit.core.smartcard.SmartCardConnection
+import com.yubico.yubikit.core.smartcard.scp.ScpKeyParams
+import com.yubico.yubikit.core.smartcard.scp.Scp11KeyParams
+import com.yubico.yubikit.core.smartcard.scp.ScpKid
+import com.yubico.yubikit.core.smartcard.scp.SecurityDomainSession
 import com.yubico.yubikit.fido.ctap.Ctap2Session
 import com.yubico.yubikit.management.Capability
 import com.yubico.yubikit.management.DeviceInfo
@@ -722,6 +726,34 @@ class YubiKeyCore(app: Application) {
         }
     }
 
+    /** Settings hook: whether NFC smart card traffic should be encrypted with SCP11b. */
+    var scpEnabled: () -> Boolean = { false }
+    private var scpCache: Pair<Int?, Scp11KeyParams>? = null
+
+    /**
+     * SCP11b parameters for an NFC smart card connection when the setting is on and the key
+     * supports it (firmware 5.7.2+), otherwise null. The key's SCP11b public key is read from
+     * its Security Domain and verified only by chain shape, the same trust model ykman uses
+     * without an explicit CA. Over USB the channel is local, so plain APDUs are kept.
+     */
+    fun scpFor(conn: SmartCardConnection): ScpKeyParams? {
+        if (!scpEnabled() || conn.transport != Transport.NFC) return null
+        val info = _keyInfo.value
+        if (info?.version?.isAtLeast(5, 7, 2) != true) return null
+        scpCache?.let { (serial, p) -> if (serial == info.serial) return p }
+        return try {
+            val sd = SecurityDomainSession(conn)
+            val ref = sd.keyInformation.keys.firstOrNull { it.kid == ScpKid.SCP11b }
+                ?: throw UserFacingException("This key has no SCP11b key. Turn off \"Encrypt NFC traffic\" in Settings.")
+            val certs = sd.getCertificateBundle(ref)
+            if (certs.isEmpty()) throw UserFacingException("The key's SCP11b certificate is missing. Turn off \"Encrypt NFC traffic\" in Settings.")
+            Scp11KeyParams(ref, certs.last().publicKey).also { scpCache = info.serial to it }
+        } catch (e: UserFacingException) { throw e
+        } catch (e: Exception) {
+            throw UserFacingException("Couldn't set up the encrypted NFC channel (${e.message}). Turn off \"Encrypt NFC traffic\" in Settings to continue.")
+        }
+    }
+
     suspend fun <T> smartCard(device: YubiKeyDevice, block: (SmartCardConnection) -> T): T {
         if (!device.supportsConnection(SmartCardConnection::class.java)) {
             throw UserFacingException(
@@ -733,7 +765,7 @@ class YubiKeyCore(app: Application) {
 
     suspend fun <T> management(device: YubiKeyDevice, block: (ManagementSession) -> T): T = when {
         device.supportsConnection(SmartCardConnection::class.java) ->
-            connect(device, SmartCardConnection::class.java) { c -> ManagementSession(c).useSession(block) }
+            connect(device, SmartCardConnection::class.java) { c -> ManagementSession(c, scpFor(c)).useSession(block) }
         device.supportsConnection(OtpConnection::class.java) ->
             connect(device, OtpConnection::class.java) { c -> ManagementSession(c).useSession(block) }
         device.supportsConnection(FidoConnection::class.java) ->
@@ -785,7 +817,7 @@ class YubiKeyCore(app: Application) {
         device.supportsConnection(FidoConnection::class.java) ->
             connect(device, FidoConnection::class.java) { c -> Ctap2Session(c).useSession(block) }
         device.supportsConnection(SmartCardConnection::class.java) ->
-            connect(device, SmartCardConnection::class.java) { c -> Ctap2Session(c).useSession(block) }
+            connect(device, SmartCardConnection::class.java) { c -> Ctap2Session(c, scpFor(c)).useSession(block) }
         else -> throw UserFacingException("FIDO2 is not reachable. Enable it under Applications.")
     }
 

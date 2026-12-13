@@ -115,7 +115,7 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
         requireUnlocked: Boolean = true,
         block: (OathSession) -> T,
     ): T = core.smartCard(device) { conn ->
-        val s = OathSession(conn)
+        val s = OathSession(conn, core.scpFor(conn))
         if (s.isLocked) {
             val k = knownKey(s.deviceId)
             if (k == null || !s.unlock(accessKey(k))) {
@@ -128,7 +128,7 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
 
     suspend fun refresh(device: com.yubico.yubikit.core.YubiKeyDevice) {
         _state.value = core.smartCard(device) { conn ->
-            val s = OathSession(conn)
+            val s = OathSession(conn, core.scpFor(conn))
             var locked = s.isLocked
             if (locked) {
                 knownKey(s.deviceId)?.let { k -> if (s.unlock(accessKey(k))) locked = false else forgetKey(s.deviceId) }
@@ -153,7 +153,7 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
     fun unlock(password: CharArray, remember: Boolean) {
         core.run("unlock accounts") { device ->
             core.smartCard(device) { conn ->
-                val s = OathSession(conn)
+                val s = OathSession(conn, core.scpFor(conn))
                 val key = s.deriveAccessKey(password)
                 if (!s.unlock(accessKey(key))) throw UserFacingException("Wrong password")
                 rememberKey(s.deviceId, key, remember)
@@ -238,7 +238,7 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
     fun setPassword(current: CharArray?, new: CharArray) {
         core.run("set the password") { device ->
             core.smartCard(device) { conn ->
-                val s = OathSession(conn)
+                val s = OathSession(conn, core.scpFor(conn))
                 if (s.isLocked) {
                     val ok = current?.let { s.unlock(accessKey(s.deriveAccessKey(it))) }
                         ?: knownKey(s.deviceId)?.let { s.unlock(accessKey(it)) } ?: false
@@ -256,7 +256,7 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
     fun removePassword(current: CharArray) {
         core.run("remove the password") { device ->
             core.smartCard(device) { conn ->
-                val s = OathSession(conn)
+                val s = OathSession(conn, core.scpFor(conn))
                 if (s.isLocked && !s.unlock(accessKey(s.deriveAccessKey(current)))) {
                     throw UserFacingException("Wrong password")
                 }
@@ -275,7 +275,7 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
 
     fun reset() {
         core.run("reset the OATH application") { device ->
-            core.smartCard(device) { conn -> val s = OathSession(conn); forgetKey(s.deviceId); s.reset() }
+            core.smartCard(device) { conn -> val s = OathSession(conn, core.scpFor(conn)); forgetKey(s.deviceId); s.reset() }
             core.toast("OATH application reset. All accounts were deleted.")
         }
     }

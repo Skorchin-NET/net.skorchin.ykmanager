@@ -52,8 +52,8 @@ class OpenPgpFeature(private val core: YubiKeyCore) {
          * Build an [OpenPgpSession], turning YubiKit's parse failures for key
          * types it does not know into a clear message.
          */
-        fun openSession(conn: SmartCardConnection): OpenPgpSession = try {
-            OpenPgpSession(conn)
+        fun openSession(conn: SmartCardConnection, scp: com.yubico.yubikit.core.smartcard.scp.ScpKeyParams? = null): OpenPgpSession = try {
+            OpenPgpSession(conn, scp)
         } catch (e: IllegalArgumentException) {
             throw UserFacingException(
                 "This key's OpenPGP slots use a key type the bundled YubiKit library can't handle yet " +
@@ -80,6 +80,7 @@ class OpenPgpFeature(private val core: YubiKeyCore) {
         _state.value = core.smartCard(device) { conn ->
             val p = SmartCardProtocol(conn)
             p.select(AppId.OPENPGP)
+            core.scpFor(conn)?.let { p.initScp(it) }
             val outer = Tlvs.decodeMap(Tlvs.unpackValue(Do.APPLICATION_RELATED_DATA, p.getData(Do.APPLICATION_RELATED_DATA)))
             val aid = outer[Do.AID] ?: ByteArray(16)
             val version = Version(bcd(aid[6]), bcd(aid[7]), 0)
@@ -166,7 +167,7 @@ class OpenPgpFeature(private val core: YubiKeyCore) {
         core.run(name) { device ->
             core.smartCard(device) { conn ->
                 try {
-                    block(openSession(conn))
+                    block(openSession(conn, core.scpFor(conn)))
                 } catch (e: InvalidPinException) {
                     throw UserFacingException("Wrong PIN. ${e.attemptsRemaining} attempt(s) remaining.")
                 }

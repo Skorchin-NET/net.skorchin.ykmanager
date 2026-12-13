@@ -35,6 +35,7 @@ enum class Screen(
     FINGERPRINTS("Fingerprints", Capability.FIDO2, "YubiKey Bio"),
     CERTIFICATES("Smart card", Capability.PIV, "PIV certificates and keys", ScreenGroup.ADVANCED),
     OPENPGP("OpenPGP", Capability.OPENPGP, "Signing, encryption and SSH keys", ScreenGroup.ADVANCED),
+    HSMAUTH("YubiHSM Auth", Capability.HSMAUTH, "Credentials for YubiHSM 2 sessions", ScreenGroup.ADVANCED),
     SLOTS("OTP slots", Capability.OTP, "Yubico OTP, static password, challenge-response", ScreenGroup.ADVANCED),
     APPLICATIONS("Interfaces", null, "Turn applications on or off for USB and NFC", ScreenGroup.ADVANCED),
     RECIPES("Batch setup", null, "Recipes to set up many keys the same way", ScreenGroup.ADVANCED),
@@ -65,8 +66,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val otp = OtpFeature(core, app)
     val oath = OathFeature(core, app)
     val piv = PivFeature(core)
-    val fido = FidoFeature(core)
+    val fido = FidoFeature(core, app)
     val pgp = OpenPgpFeature(core)
+    val hsm = HsmAuthFeature(core)
     val mgmt = ManagementFeature(core)
     val recipes = RecipeFeature(core, otp, mgmt, app)
     val settings = AppSettings(app)
@@ -75,6 +77,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val screen: StateFlow<Screen> = _screen.asStateFlow()
 
     init {
+        core.scpEnabled = { settings.scpOverNfc.value }
         core.screenRefresher = { device ->
             when (_screen.value) {
                 Screen.ACCOUNTS -> oath.refresh(device)
@@ -82,13 +85,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 Screen.FINGERPRINTS -> fido.refresh(device)
                 Screen.CERTIFICATES -> piv.refresh(device)
                 Screen.OPENPGP -> pgp.refresh(device)
+                Screen.HSMAUTH -> hsm.refresh(device)
                 Screen.SLOTS -> otp.rebuild()
                 Screen.INVENTORY -> collectInventory(device)
                 else -> Unit
             }
         }
         core.onKeyChanged = {
-            oath.clear(); piv.clear(); fido.clear(); pgp.clear(); _inventoryAt.value = null
+            oath.clear(); piv.clear(); fido.clear(); pgp.clear(); hsm.clear(); _inventoryAt.value = null
         }
         core.idleTapHandler = { device, intentNdef -> handleIdleTap(device, intentNdef) }
         viewModelScope.launch {
@@ -137,6 +141,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         part("FIDO2", Capability.FIDO2) { fido.refresh(device) }
         part("PIV", Capability.PIV) { piv.refresh(device, includeRetired = true) }
         part("OpenPGP", Capability.OPENPGP) { pgp.refresh(device) }
+        part("YubiHSM Auth", Capability.HSMAUTH) { hsm.refresh(device) }
         part("OTP", Capability.OTP) { otp.rebuild() }
         _inventoryErrors.value = errors
         _inventoryAt.value = System.currentTimeMillis()

@@ -17,9 +17,15 @@ import androidx.core.content.edit
  * application's device ID. Keys are encrypted with an AES-GCM key that lives
  * in the Android Keystore, so the stored bytes are useless off the device.
  * Nothing here is backed up (allowBackup is false).
+ *
+ * [FidoFeature] reuses it, under its own preferences file, for read-only passkey-list
+ * tokens (CTAP 2.3 PCMR), which are not PINs and can't sign in or change anything.
  */
-class AccessKeyStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("oath_access_keys", Context.MODE_PRIVATE)
+class AccessKeyStore(context: Context, prefsName: String = "oath_access_keys") {
+    private val prefs = context.applicationContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+
+    /** Every stored entry name (device IDs, or FIDO key identifiers for read-only tokens). */
+    fun names(): Set<String> = prefs.all.keys.toSet()
 
     fun get(deviceId: String): ByteArray? {
         val stored = prefs.getString(deviceId, null) ?: return null

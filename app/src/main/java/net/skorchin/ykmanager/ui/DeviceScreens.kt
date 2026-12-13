@@ -351,6 +351,7 @@ fun FactoryResetSection(vm: AppViewModel) {
                 " and the FIDO PIN. Must be done within a few seconds of plugging the key in (USB) and requires a touch.") { confirm = "FIDO" }
         if (has(Capability.PIV)) ResetCard("PIV (Certificates)", "Deletes all certificates and keys. PIN, PUK and management key return to defaults.") { confirm = "PIV" }
         if (has(Capability.OPENPGP)) ResetCard("OpenPGP", "Deletes all OpenPGP keys. PINs return to defaults.") { confirm = "OpenPGP" }
+        if (has(Capability.HSMAUTH)) ResetCard("YubiHSM Auth", "Deletes all YubiHSM Auth credentials. The management key returns to the default.") { confirm = "YubiHSM Auth" }
         if (has(Capability.OTP)) ResetCard("OTP slots", "Deletes both OTP slots (fails if a slot has an access code).") { confirm = "OTP" }
     }
     confirm?.let { what ->
@@ -367,6 +368,7 @@ fun FactoryResetSection(vm: AppViewModel) {
                 "FIDO" -> vm.fido.reset()
                 "PIV" -> vm.piv.reset()
                 "OpenPGP" -> vm.pgp.reset()
+                "YubiHSM Auth" -> vm.hsm.reset()
                 "OTP" -> vm.otp.deleteBoth()
                 "Device" -> vm.mgmt.deviceReset()
             }

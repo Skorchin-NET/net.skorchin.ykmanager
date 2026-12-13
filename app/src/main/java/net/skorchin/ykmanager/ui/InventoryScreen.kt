@@ -47,6 +47,7 @@ fun InventoryScreen(vm: AppViewModel) {
     val fido by vm.fido.state.collectAsStateWithLifecycle()
     val piv by vm.piv.state.collectAsStateWithLifecycle()
     val pgp by vm.pgp.state.collectAsStateWithLifecycle()
+    val hsm by vm.hsm.state.collectAsStateWithLifecycle()
     val otpSlots by vm.otp.slots.collectAsStateWithLifecycle()
     val errors by vm.inventoryErrors.collectAsStateWithLifecycle()
     val collectedAt by vm.inventoryAt.collectAsStateWithLifecycle()
@@ -59,7 +60,7 @@ fun InventoryScreen(vm: AppViewModel) {
         }
         val report = buildInventory(
             k, collectedAt!!, oath, { vm.oath.isFavorite(oath.deviceId, it, favorites) }, fido, piv, pgp, otpSlots,
-            vm.otp.ndefSlot(k.serial).takeIf { vm.otp.ndefSlotKnown(k.serial) }, errors,
+            vm.otp.ndefSlot(k.serial).takeIf { vm.otp.ndefSlotKnown(k.serial) }, errors, hsm,
         )
         SectionCard {
             SectionTitle(report.title)
@@ -111,6 +112,7 @@ internal fun buildInventory(
     otpSlots: List<SlotView>,
     ndefSlot: Slot?,
     errors: Map<String, String>,
+    hsm: net.skorchin.ykmanager.yubi.HsmAuthState = net.skorchin.ykmanager.yubi.HsmAuthState(),
 ): InventoryReport {
     val d = k.deviceInfo
     val df = DateFormat.getDateInstance(DateFormat.MEDIUM)
@@ -212,6 +214,13 @@ internal fun buildInventory(
                 fido.pinRetries?.let { add("PIN retries left" to it.toString()) }
                 add("Minimum PIN length" to fido.minPinLength.toString())
                 add("Force PIN change" to if (fido.forcePinChange) "pending" else "no")
+                fido.ctap23.maxPinLength?.let { add("Maximum PIN length" to it.toString()) }
+                fido.ctap23.pinComplexityPolicy?.let { add("PIN complexity policy" to if (it) "enforced" else "off") }
+                fido.ctap23.pinComplexityPolicyUrl?.let { add("PIN rules" to it) }
+                if (fido.ctap23.longTouchForReset) add("Reset" to "needs a long touch")
+                if (fido.ctap23.transportsForReset.isNotEmpty()) add("Reset allowed over" to fido.ctap23.transportsForReset.joinToString { it.uppercase() })
+                if (fido.ctap23.attestationFormats.isNotEmpty()) add("Attestation formats" to fido.ctap23.attestationFormats.joinToString())
+                fido.enterpriseAttestation?.let { add("Enterprise attestation" to if (it) "on" else "off") }
                 fido.alwaysUv?.let { add("Always require UV" to if (it) "on" else "off") }
                 fido.existingCount?.let { add("Passkeys stored" to it.toString()) }
                 fido.remainingCredentials?.let { add("Free passkey slots" to it.toString()) }
@@ -300,6 +309,25 @@ internal fun buildInventory(
                         add("Touch" to uifName(key.touch))
                     },
                 )
+            },
+        )
+    }
+
+    // YubiHSM Auth -----------------------------------------------------------
+    if (k.supports(Capability.HSMAUTH)) {
+        sections += if (!hsm.loaded) InvSection("YubiHSM Auth", notes = unreadable("YubiHSM Auth")) else InvSection(
+            "YubiHSM Auth",
+            rows = buildList {
+                hsm.version?.let { add("Version" to it.toString()) }
+                hsm.managementKeyRetries?.let { add("Management key tries" to it.toString()) }
+                add("Credentials" to hsm.credentials.size.toString())
+            },
+            groups = hsm.credentials.map { c ->
+                InvSection(c.label, rows = listOf(
+                    "Type" to (c.algorithm?.label ?: "unknown"),
+                    "Touch" to yesNo(c.touchRequired),
+                    "Password tries" to c.retries.toString(),
+                ))
             },
         )
     }

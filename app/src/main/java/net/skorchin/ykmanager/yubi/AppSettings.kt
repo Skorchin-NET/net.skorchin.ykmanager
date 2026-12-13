@@ -123,7 +123,17 @@ class AppSettings(context: Context) {
         prefs.edit { putString(KEY_OTP_OUTPUT, v.toJson().toString()) }
     }
 
+    private val _scpOverNfc = MutableStateFlow(prefs.getBoolean(KEY_SCP_NFC, false))
+    /** Encrypt smart card traffic over NFC with SCP11b (firmware 5.7.2+). Off by default. */
+    val scpOverNfc: StateFlow<Boolean> = _scpOverNfc.asStateFlow()
+
+    fun setScpOverNfc(v: Boolean) {
+        _scpOverNfc.value = v
+        prefs.edit { putBoolean(KEY_SCP_NFC, v) }
+    }
+
     companion object {
+        private const val KEY_SCP_NFC = "scp11b_over_nfc"
         /** Activity alias in the manifest that receives NDEF text-record taps. */
         const val NFC_TEXT_ALIAS = "net.skorchin.ykmanager.NdefTextTap"
         /** Activity alias of the main screen that receives USB_DEVICE_ATTACHED for YubiKeys. */

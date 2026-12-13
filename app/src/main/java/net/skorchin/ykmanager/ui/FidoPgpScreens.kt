@@ -35,7 +35,7 @@ import com.yubico.yubikit.openpgp.Uif
 // Passkeys (FIDO2)
 // ----------------------------------------------------------------------
 
-private enum class FidoDialog { SET_PIN, CHANGE_PIN, UNLOCK, ALWAYS_UV, PIN_POLICY }
+private enum class FidoDialog { SET_PIN, CHANGE_PIN, UNLOCK, ALWAYS_UV, PIN_POLICY, ENTERPRISE }
 
 @Composable
 fun PasskeysScreen(vm: AppViewModel) {
@@ -64,6 +64,15 @@ fun PasskeysScreen(vm: AppViewModel) {
             st.remainingCredentials?.let { InfoRow("Free passkey slots", it.toString()) }
             if (st.forcePinChange) Text("The key requires you to change the PIN before use.",
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            val c = st.ctap23
+            c.maxPinLength?.let { InfoRow("Max PIN length", it.toString()) }
+            c.pinComplexityPolicy?.let { InfoRow("PIN complexity policy", if (it) "enforced" else "off") }
+            c.pinComplexityPolicyUrl?.let { InfoRow("PIN rules", it) }
+            c.uvCountSinceLastPinEntry?.let { InfoRow("Fingerprint uses since last PIN", it.toString()) }
+            if (c.longTouchForReset) InfoRow("Reset", "needs a long touch (about 10 s)")
+            if (c.transportsForReset.isNotEmpty()) InfoRow("Reset allowed over", c.transportsForReset.joinToString { it.uppercase() })
+            if (c.attestationFormats.isNotEmpty()) InfoRow("Attestation formats", c.attestationFormats.joinToString())
+            st.enterpriseAttestation?.let { InfoRow("Enterprise attestation", if (it) "on" else "off") }
             Spacer(Modifier.height(8.dp))
             ButtonRow {
                 if (!st.pinSet) SmallButton("Set PIN") { dialog = FidoDialog.SET_PIN }
@@ -84,6 +93,9 @@ fun PasskeysScreen(vm: AppViewModel) {
                     dialog = FidoDialog.ALWAYS_UV
                 }
                 SmallButton("PIN policy", enabled = st.pinSet) { dialog = FidoDialog.PIN_POLICY }
+                if (st.enterpriseAttestation == false) {
+                    SmallButton("Enterprise attestation", enabled = st.pinSet) { dialog = FidoDialog.ENTERPRISE }
+                }
             }
         }
 
@@ -98,6 +110,7 @@ fun PasskeysScreen(vm: AppViewModel) {
             }
             st.passkeys!!.isEmpty() -> Hint("No passkeys are stored on this key.")
             else -> {
+                if (st.listedWithoutPin) Hint("Listed with the read-only access stored on this phone. Deleting a passkey still needs the PIN.")
                 Hint("Tap a passkey to see everything the key stores about it.")
                 st.passkeys!!.sortedBy { it.rpId }.forEach { p ->
                     Card(onClick = { selected = p }, modifier = Modifier.fillMaxWidth()) {
@@ -115,7 +128,10 @@ fun PasskeysScreen(vm: AppViewModel) {
                         }
                     }
                 }
-                SmallButton("Lock") { vm.fido.lock() }
+                ButtonRow {
+                    SmallButton("Lock") { vm.fido.lock() }
+                    if (st.pcmrStored) SmallButton("Forget read-only access") { vm.fido.forgetReadOnly() }
+                }
             }
         }
     }
@@ -139,9 +155,28 @@ fun PasskeysScreen(vm: AppViewModel) {
 
         FidoDialog.UNLOCK -> FormDialog(
             "Unlock passkeys",
-            listOf(Field.Text("pin", "FIDO2 PIN", secret = true, pin = true, supporting = retriesWarning(st.pinRetries))),
+            listOfNotNull(
+                Field.Text("pin", "FIDO2 PIN", secret = true, pin = true, supporting = retriesWarning(st.pinRetries)),
+                if (st.pcmrSupported) Field.Check("ro", "List passkeys on this key without the PIN next time", false) else null,
+                if (st.pcmrSupported) Field.Note("Stores a read-only token from the key on this phone (encrypted, never the PIN). " +
+                    "It can only list passkeys: it can't sign in, delete or change anything, and the key cancels it when the PIN changes or FIDO is reset.") else null,
+            ),
             "Unlock", onDismiss = { dialog = null },
-        ) { v -> vm.fido.unlock(v.chars("pin")); null }
+        ) { v -> vm.fido.unlock(v.chars("pin"), st.pcmrSupported && v.check("ro")); null }
+
+        FidoDialog.ENTERPRISE -> FormDialog(
+            "Turn on enterprise attestation?",
+            listOf(
+                Field.Note("Lets the websites your organization registered with Yubico (an Enterprise Edition key can hold up to 16) " +
+                    "identify this exact key when you create a passkey. Other websites are not affected. " +
+                    "Only a FIDO reset, which deletes every passkey, turns it off again."),
+                Field.Text("pin", "FIDO2 PIN", secret = true, pin = true),
+            ),
+            "Turn on", onDismiss = { dialog = null },
+        ) { v ->
+            if (v.text("pin").isEmpty()) return@FormDialog "Enter the PIN"
+            vm.fido.enableEnterpriseAttestation(v.chars("pin")); null
+        }
 
         FidoDialog.ALWAYS_UV -> {
             val enable = st.alwaysUv != true
@@ -188,7 +223,17 @@ fun PasskeysScreen(vm: AppViewModel) {
         PasskeyDetailsDialog(p, onDelete = { toDelete = p }, onDismiss = { selected = null })
     }
     toDelete?.let { p ->
-        ConfirmDialog("Delete passkey?",
+        if (st.listedWithoutPin) FormDialog(
+            "Delete passkey?",
+            listOf(
+                Field.Note("The passkey for ${p.rpId} (${p.userName}) will be permanently deleted. You won't be able to sign in with it anymore."),
+                Field.Text("pin", "FIDO2 PIN", secret = true, pin = true),
+            ),
+            "Delete", onDismiss = { toDelete = null },
+        ) { v ->
+            if (v.text("pin").isEmpty()) return@FormDialog "Enter the PIN"
+            vm.fido.delete(p, v.chars("pin")); null
+        } else ConfirmDialog("Delete passkey?",
             "The passkey for ${p.rpId} (${p.userName}) will be permanently deleted. You won't be able to sign in with it anymore.",
             "Delete", onDismiss = { toDelete = null }) { vm.fido.delete(p) }
     }

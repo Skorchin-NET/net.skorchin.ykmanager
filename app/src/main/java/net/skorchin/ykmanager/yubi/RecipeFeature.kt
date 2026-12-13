@@ -381,7 +381,7 @@ class RecipeFeature(
             if (!k.supports(Capability.OATH)) {
                 items += PreviewItem("OATH password", "-", "-", StepStatus.SKIP, "No OATH on this key")
             } else {
-                val locked = runCatching { core.smartCard(device) { OathSession(it).isAccessKeySet } }.getOrNull()
+                val locked = runCatching { core.smartCard(device) { OathSession(it, core.scpFor(it)).isAccessKeySet } }.getOrNull()
                 items += when (locked) {
                     true -> PreviewItem("OATH password", "already set", "-", StepStatus.SKIP, "Recipes only set a password where none exists")
                     false -> PreviewItem("OATH password", "none", "set", StepStatus.APPLY)
@@ -397,7 +397,7 @@ class RecipeFeature(
             } else {
                 val meta = runCatching {
                     core.smartCard(device) { c ->
-                        val s = PivSession(c)
+                        val s = PivSession(c, core.scpFor(c))
                         if (s.supports(PivSession.FEATURE_METADATA)) {
                             Triple(s.pinMetadata.isDefaultValue, s.pukMetadata.isDefaultValue, s.managementKeyMetadata.isDefaultValue)
                         } else null
@@ -490,7 +490,7 @@ class RecipeFeature(
             recipe.oathPassword?.let { pw ->
                 if (info.supports(Capability.OATH)) step("OATH password") {
                     core.smartCard(device) { c ->
-                        val s = OathSession(c)
+                        val s = OathSession(c, core.scpFor(c))
                         if (s.isAccessKeySet) throw UserFacingException("A password is already set; skipped")
                         s.setAccessKey(s.deriveAccessKey(pw.toCharArray()))
                     }
@@ -504,7 +504,7 @@ class RecipeFeature(
                     step("PIV management key") {
                         var generated: String? = null
                         core.smartCard(device) { c ->
-                            val s = PivSession(c)
+                            val s = PivSession(c, core.scpFor(c))
                             val type = if (s.supports(PivSession.FEATURE_METADATA)) {
                                 val m = s.managementKeyMetadata
                                 if (!m.isDefaultValue) throw UserFacingException("Management key already changed; skipped")
@@ -522,7 +522,7 @@ class RecipeFeature(
                 recipe.pivPin?.let { pin ->
                     step("PIV PIN") {
                         core.smartCard(device) { c ->
-                            val s = PivSession(c)
+                            val s = PivSession(c, core.scpFor(c))
                             if (s.supports(PivSession.FEATURE_METADATA) && !s.pinMetadata.isDefaultValue) throw UserFacingException("PIN already changed; skipped")
                             s.changePin("123456".toCharArray(), pin.toCharArray())
                         }
@@ -532,7 +532,7 @@ class RecipeFeature(
                 recipe.pivPuk?.let { puk ->
                     step("PIV PUK") {
                         core.smartCard(device) { c ->
-                            val s = PivSession(c)
+                            val s = PivSession(c, core.scpFor(c))
                             if (s.supports(PivSession.FEATURE_METADATA) && !s.pukMetadata.isDefaultValue) throw UserFacingException("PUK already changed; skipped")
                             s.changePuk("12345678".toCharArray(), puk.toCharArray())
                         }
@@ -545,13 +545,13 @@ class RecipeFeature(
             if (recipe.hasPgp && info.supports(Capability.OPENPGP)) {
                 recipe.pgpUserPin?.let { pin ->
                     step("OpenPGP user PIN") {
-                        core.smartCard(device) { c -> OpenPgpFeature.openSession(c).changeUserPin("123456".toCharArray(), pin.toCharArray()) }
+                        core.smartCard(device) { c -> OpenPgpFeature.openSession(c, core.scpFor(c)).changeUserPin("123456".toCharArray(), pin.toCharArray()) }
                         "User PIN set" to null
                     }
                 }
                 recipe.pgpAdminPin?.let { pin ->
                     step("OpenPGP admin PIN") {
-                        core.smartCard(device) { c -> OpenPgpFeature.openSession(c).changeAdminPin("12345678".toCharArray(), pin.toCharArray()) }
+                        core.smartCard(device) { c -> OpenPgpFeature.openSession(c, core.scpFor(c)).changeAdminPin("12345678".toCharArray(), pin.toCharArray()) }
                         "Admin PIN set" to null
                     }
                 }
