@@ -12,6 +12,10 @@ YubiKey 5.8 and YubiKit 3.3 features (not yet tested on a key):
 - Passkey sheet: explicit support for payment confirmation (thirdPartyPayment) and signing (previewSign) requests, next to the existing PRF, large blob and credential protection support.
 - Settings > NFC security: new opt-in "Encrypt NFC traffic (SCP11b)" for firmware 5.7.2+.
 
+## v2.50 (versionCode 71)
+
+- Back button: on Home, Back now leaves FobHelm straight away, without the "Exit FobHelm?" prompt. Back still closes the menu first and returns to Home from other screens.
+
 ## v2.49 (versionCode 70)
 
 - Internal: the USB and NFC code in `YubiKeyCore` is split into smaller parts with unit tests that don't need a key: USB-first routing, the lock-screen USB drop note, rescanning when the app comes to the front, key-switch detection and forgetting the FIDO PIN when another key is connected. No change in behaviour.
