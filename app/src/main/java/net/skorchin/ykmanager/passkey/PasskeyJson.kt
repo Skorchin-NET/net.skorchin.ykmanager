@@ -205,8 +205,18 @@ object PasskeyJson {
             val spki = spkiFromCose(cose)
             if (spki != null) r.put("publicKey", b64(spki))
         }
-        if (!r.has("transports")) r.put("transports", JSONArray())
+        r.put("transports", compatibleTransports(r.optJSONArray("transports")))
         return RegistrationInfo(requested, fmt, outFmt)
+    }
+
+    /**
+     * Transports as a WebAuthn Level 2 client reports them. YubiKey firmware 5.8 also lists
+     * "smart-card" (new in Level 3), which some sites' parsers reject, and a security key
+     * can't be reached over it from another device anyway.
+     */
+    private val LEVEL2_TRANSPORTS = setOf("usb", "nfc", "ble", "hybrid", "internal")
+    fun compatibleTransports(t: JSONArray?): JSONArray = JSONArray().apply {
+        if (t != null) for (i in 0 until t.length()) t.optString(i).takeIf { it in LEVEL2_TRANSPORTS }?.let { put(it) }
     }
 
     private val P256_SPKI_PREFIX = hex("3059301306072a8648ce3d020106082a8648ce3d030107034200")

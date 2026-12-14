@@ -44,3 +44,20 @@ class RelatedOriginsTest {
         assertEquals("muse", CallerVerifier.siteLabel("muse.ai"))
     }
 }
+
+class PasskeyLogRedactionTest {
+    @Test fun prfOutputsAreNotLogged() {
+        val ext = org.json.JSONObject("""{"prf":{"enabled":true,"results":{"first":"HwBMjBr8gdTSCqnn-iSNdsDsT98TV2pCV1xRz7Koj7A"}},"credProps":{"rk":true}}""")
+        val s = PasskeyDiagnostics.redactExtensions(ext).toString()
+        assertFalse(s.contains("HwBMjBr8"))
+        assertTrue(s.contains("\"enabled\":true"))
+        assertTrue(s.contains("\"rk\":true"))
+    }
+}
+
+class TransportFilterTest {
+    @Test fun smartCardIsDropped() {
+        val out = PasskeyJson.compatibleTransports(org.json.JSONArray(listOf("nfc", "smart-card", "usb")))
+        assertEquals("[\"nfc\",\"usb\"]", out.toString())
+    }
+}

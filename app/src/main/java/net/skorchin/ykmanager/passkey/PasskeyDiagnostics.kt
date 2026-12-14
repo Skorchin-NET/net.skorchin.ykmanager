@@ -52,13 +52,27 @@ object PasskeyDiagnostics {
         "${t.javaClass.simpleName}$code$ctap: ${t.message?.take(200) ?: "(no message)"}"
     }
 
+    /**
+     * Extension results with secret outputs replaced by their size: PRF / hmac-secret results
+     * are keys derived for the site, and largeBlob blobs are the site's stored data.
+     */
+    internal fun redactExtensions(ext: JSONObject): JSONObject {
+        val out = JSONObject(ext.toString())
+        out.optJSONObject("prf")?.optJSONObject("results")?.let { r ->
+            for (k in r.keys().asSequence().toList()) r.put(k, "[redacted, ${r.optString(k).length} chars]")
+        }
+        out.optJSONObject("largeBlob")?.let { b -> if (b.has("blob")) b.put("blob", "[redacted]") }
+        if (out.has("hmacGetSecret")) out.put("hmacGetSecret", "[redacted]")
+        return out
+    }
+
     fun summarizeResponse(json: JSONObject, create: Boolean, mode: PasskeyJson.ClientDataMode): JSONObject = JSONObject().apply {
         put("credentialIdPrefix", json.optString("id").take(10))
         put("authenticatorAttachment", json.optString("authenticatorAttachment"))
         put("clientDataJSON", mode.name.lowercase())
         val r = json.optJSONObject("response")
         put("responseFields", JSONArray(r?.keys()?.asSequence()?.toList().orEmpty()))
-        put("clientExtensionResults", json.optJSONObject("clientExtensionResults")?.toString() ?: "(none)")
+        put("clientExtensionResults", json.optJSONObject("clientExtensionResults")?.let { redactExtensions(it).toString() } ?: "(none)")
         val ad = r?.optString("authenticatorData")?.let { runCatching { java.util.Base64.getUrlDecoder().decode(it) }.getOrNull() }
         if (ad != null && ad.size >= 37) {
             val f = ad[32].toInt() and 0xFF
