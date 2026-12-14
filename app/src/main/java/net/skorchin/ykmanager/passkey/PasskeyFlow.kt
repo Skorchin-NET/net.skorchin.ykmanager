@@ -128,6 +128,7 @@ class PasskeyFlow(
         preferredCredentialId: String?,
     ) {
         isCreate = create
+        runCatching { net.skorchin.ykmanager.yubi.DiagLog.init(context) }
         runCatching {
             diag.put("time", java.time.Instant.now().toString())
             diag.put("app", "FobHelm ${appVersion()}")
@@ -153,6 +154,7 @@ class PasskeyFlow(
                         diag.put("origin", v.origin)
                         diag.put("browser", v.isBrowser)
                         diag.put("rpId", rpId)
+                        if (v.relatedOrigin) diag.put("relatedOrigin", "$rpId lists ${v.origin} in /.well-known/webauthn")
                         diag.put("request", PasskeyDiagnostics.summarizeRequest(raw, create))
                     }
 
@@ -420,6 +422,8 @@ class PasskeyFlow(
         val (json, mode) = PasskeyJson.finalizeResponse(raw, matched, attachment)
         runCatching {
             diag.put("result", "returned to caller")
+            net.skorchin.ykmanager.yubi.DiagLog.log("passkey ${if (isCreate) "create" else "sign-in"} for $rpId: response returned to ${diag.optString("caller")}" +
+                " (if the app or site still shows an error, it rejected the response)")
             diag.put("response", PasskeyDiagnostics.summarizeResponse(json, isCreate, mode))
             store.addLog(diag)
         }
@@ -442,6 +446,9 @@ class PasskeyFlow(
 
     private fun handleError(e: Throwable, device: YubiKeyDevice) {
         val isNfc = device is NfcYubiKeyDevice
+        val detail = PasskeyDiagnostics.describeError(e)
+        runCatching { diag.put("errorDetail", detail) }
+        net.skorchin.ykmanager.yubi.DiagLog.log("passkey ${if (isCreate) "create" else "sign-in"} for $rpId over ${if (isNfc) "NFC" else "USB"} failed: $detail")
         val again = if (isNfc) "then tap your key again" else "then press Continue"
         val ctap = generateSequence(e) { it.cause }.filterIsInstance<CtapException>().firstOrNull()?.ctapError
 
@@ -521,6 +528,7 @@ class PasskeyFlow(
     private fun fatal(message: String, dom: DomError) {
         lastDomError = dom
         lastErrorMessage = message
+        net.skorchin.ykmanager.yubi.DiagLog.log("passkey ${if (isCreate) "create" else "sign-in"} for ${rpId.ifBlank { "?" }} stopped: $message")
         runCatching { diag.put("result", "error: $message"); store.addLog(diag) }
         _ui.update { it.copy(phase = Phase.FATAL, error = message, instruction = "") }
     }

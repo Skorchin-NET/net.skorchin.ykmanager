@@ -19,6 +19,12 @@ object PasskeyDiagnostics {
             put("authenticatorAttachment", sel?.optString("authenticatorAttachment")?.ifBlank { null } ?: "(unset)")
             put("attestation", o.optString("attestation").ifBlank { "(unset)" })
             put("excludeCredentials", o.optJSONArray("excludeCredentials")?.length() ?: 0)
+            o.optJSONObject("user")?.let { u ->
+                put("userIdBytes", runCatching { java.util.Base64.getUrlDecoder().decode(PasskeyJson.normalizeB64(u.optString("id"))).size }.getOrDefault(-1))
+                put("userName", if (!u.has("name")) "(missing)" else if (u.optString("name").isEmpty()) "(empty)" else "set")
+                put("userDisplayName", if (!u.has("displayName")) "(missing)" else if (u.optString("displayName").isEmpty()) "(empty)" else "set")
+            }
+            o.optJSONArray("attestationFormats")?.let { put("attestationFormats", it) }
             put("algorithms", JSONArray().apply {
                 o.optJSONArray("pubKeyCredParams")?.let { a -> for (i in 0 until a.length()) put(a.optJSONObject(i)?.opt("alg")) }
             })
@@ -35,13 +41,38 @@ object PasskeyDiagnostics {
         put("timeout", o.opt("timeout") ?: "(unset)")
     }
 
+    /**
+     * The exception and its causes as "Type: message" plus any CTAP status code, so a failure
+     * the sheet can only describe generally can still be traced. Messages from YubiKit and
+     * Android don't contain PINs or keys.
+     */
+    fun describeError(e: Throwable): String = generateSequence(e) { it.cause }.take(4).joinToString(" <- ") { t ->
+        val ctap = (t as? com.yubico.yubikit.core.fido.CtapException)?.ctapError?.let { " [CTAP 0x%02x]".format(it.toInt() and 0xFF) } ?: ""
+        val code = (t as? com.yubico.yubikit.fido.client.ClientError)?.errorCode?.let { " [$it]" } ?: ""
+        "${t.javaClass.simpleName}$code$ctap: ${t.message?.take(200) ?: "(no message)"}"
+    }
+
+    /**
+     * Extension results with secret outputs replaced by their size: PRF / hmac-secret results
+     * are keys derived for the site, and largeBlob blobs are the site's stored data.
+     */
+    internal fun redactExtensions(ext: JSONObject): JSONObject {
+        val out = JSONObject(ext.toString())
+        out.optJSONObject("prf")?.optJSONObject("results")?.let { r ->
+            for (k in r.keys().asSequence().toList()) r.put(k, "[redacted, ${r.optString(k).length} chars]")
+        }
+        out.optJSONObject("largeBlob")?.let { b -> if (b.has("blob")) b.put("blob", "[redacted]") }
+        if (out.has("hmacGetSecret")) out.put("hmacGetSecret", "[redacted]")
+        return out
+    }
+
     fun summarizeResponse(json: JSONObject, create: Boolean, mode: PasskeyJson.ClientDataMode): JSONObject = JSONObject().apply {
         put("credentialIdPrefix", json.optString("id").take(10))
         put("authenticatorAttachment", json.optString("authenticatorAttachment"))
         put("clientDataJSON", mode.name.lowercase())
         val r = json.optJSONObject("response")
         put("responseFields", JSONArray(r?.keys()?.asSequence()?.toList().orEmpty()))
-        put("clientExtensionResults", json.optJSONObject("clientExtensionResults")?.toString() ?: "(none)")
+        put("clientExtensionResults", json.optJSONObject("clientExtensionResults")?.let { redactExtensions(it).toString() } ?: "(none)")
         val ad = r?.optString("authenticatorData")?.let { runCatching { java.util.Base64.getUrlDecoder().decode(it) }.getOrNull() }
         if (ad != null && ad.size >= 37) {
             val f = ad[32].toInt() and 0xFF
