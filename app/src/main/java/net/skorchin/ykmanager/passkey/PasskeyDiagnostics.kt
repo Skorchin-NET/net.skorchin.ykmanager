@@ -19,6 +19,12 @@ object PasskeyDiagnostics {
             put("authenticatorAttachment", sel?.optString("authenticatorAttachment")?.ifBlank { null } ?: "(unset)")
             put("attestation", o.optString("attestation").ifBlank { "(unset)" })
             put("excludeCredentials", o.optJSONArray("excludeCredentials")?.length() ?: 0)
+            o.optJSONObject("user")?.let { u ->
+                put("userIdBytes", runCatching { java.util.Base64.getUrlDecoder().decode(PasskeyJson.normalizeB64(u.optString("id"))).size }.getOrDefault(-1))
+                put("userName", if (!u.has("name")) "(missing)" else if (u.optString("name").isEmpty()) "(empty)" else "set")
+                put("userDisplayName", if (!u.has("displayName")) "(missing)" else if (u.optString("displayName").isEmpty()) "(empty)" else "set")
+            }
+            o.optJSONArray("attestationFormats")?.let { put("attestationFormats", it) }
             put("algorithms", JSONArray().apply {
                 o.optJSONArray("pubKeyCredParams")?.let { a -> for (i in 0 until a.length()) put(a.optJSONObject(i)?.opt("alg")) }
             })
@@ -33,6 +39,17 @@ object PasskeyDiagnostics {
         put("extensions", JSONArray(o.optJSONObject("extensions")?.keys()?.asSequence()?.toList().orEmpty()))
         o.optJSONArray("hints")?.let { put("hints", it) }
         put("timeout", o.opt("timeout") ?: "(unset)")
+    }
+
+    /**
+     * The exception and its causes as "Type: message" plus any CTAP status code, so a failure
+     * the sheet can only describe generally can still be traced. Messages from YubiKit and
+     * Android don't contain PINs or keys.
+     */
+    fun describeError(e: Throwable): String = generateSequence(e) { it.cause }.take(4).joinToString(" <- ") { t ->
+        val ctap = (t as? com.yubico.yubikit.core.fido.CtapException)?.ctapError?.let { " [CTAP 0x%02x]".format(it.toInt() and 0xFF) } ?: ""
+        val code = (t as? com.yubico.yubikit.fido.client.ClientError)?.errorCode?.let { " [$it]" } ?: ""
+        "${t.javaClass.simpleName}$code$ctap: ${t.message?.take(200) ?: "(no message)"}"
     }
 
     fun summarizeResponse(json: JSONObject, create: Boolean, mode: PasskeyJson.ClientDataMode): JSONObject = JSONObject().apply {

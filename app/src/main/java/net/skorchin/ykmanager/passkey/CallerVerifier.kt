@@ -41,6 +41,8 @@ object CallerVerifier {
             /** Human-readable caller, for example "Chrome" or "com.example.app". */
             val callerLabel: String,
             val isBrowser: Boolean,
+            /** True when the site name differs from the page and the site's /.well-known/webauthn lists the page. */
+            val relatedOrigin: Boolean = false,
         ) : Result()
 
         data class Rejected(val reason: String) : Result()
@@ -82,6 +84,15 @@ object CallerVerifier {
             val clean = origin.trimEnd('/')
             val host = clean.toUri().host?.lowercase(Locale.ROOT)
                 ?: return@withContext Result.Rejected("The browser sent an invalid website address.")
+            // Related Origin Requests: a page may use another site's name (Meta uses accounts.meta.com
+            // from facebook.com and instagram.com) when that site lists the page's origin in
+            // https://<rpId>/.well-known/webauthn. Browsers check this before handing the request over.
+            val id = rpId?.lowercase(Locale.ROOT)
+            if (id != null && id != host && !host.endsWith(".$id") && isValidRpId(id)) {
+                if (relatedOriginAllowed(id, clean)) {
+                    return@withContext Result.Allowed(clean, id, label, isBrowser = true, relatedOrigin = true)
+                }
+            }
             return@withContext Result.Allowed(clean, host, label, isBrowser = true)
         }
 
@@ -169,6 +180,62 @@ object CallerVerifier {
     private fun validate(json: String) {
         val apps = JSONObject(json).getJSONArray("apps")
         require(apps.length() > 0)
+    }
+
+    // ------------------------------------------------------------------
+    // Related Origin Requests (WebAuthn Level 3, section 5.11)
+    // ------------------------------------------------------------------
+
+    private val rorCache = ConcurrentHashMap<String, Pair<Long, String?>>()
+    private const val ROR_MAX_LABELS = 5
+
+    private fun relatedOriginAllowed(rpId: String, origin: String): Boolean {
+        val cached = rorCache[rpId]?.takeIf { System.currentTimeMillis() - it.first < 60 * 60 * 1000 }
+        val text = if (cached != null) cached.second else
+            runCatching { httpGet("https://$rpId/.well-known/webauthn", 256 * 1024) }.getOrNull()
+                .also { rorCache[rpId] = System.currentTimeMillis() to it }
+        return text != null && relatedOriginListed(text, origin)
+    }
+
+    /**
+     * True if the /.well-known/webauthn document [json] lists [origin], following the
+     * spec's limit: only origins whose site label is among the first five distinct labels count.
+     * Only https origins match, compared exactly (scheme, host and port).
+     */
+    internal fun relatedOriginListed(json: String, origin: String): Boolean = runCatching {
+        val want = normalizeOrigin(origin) ?: return false
+        val origins = JSONObject(json).getJSONArray("origins")
+        val labels = LinkedHashSet<String>()
+        for (i in 0 until origins.length()) {
+            val o = normalizeOrigin(origins.optString(i)) ?: continue
+            val label = siteLabel(java.net.URI(o).host ?: continue) ?: continue
+            if (label !in labels) {
+                if (labels.size >= ROR_MAX_LABELS) continue
+                labels += label
+            }
+            if (o == want) return true
+        }
+        false
+    }.getOrDefault(false)
+
+    private fun normalizeOrigin(o: String): String? {
+        val u = runCatching { java.net.URI(o.trim()) }.getOrNull() ?: return null
+        if (u.scheme?.lowercase(Locale.ROOT) != "https") return null
+        val host = u.host?.lowercase(Locale.ROOT) ?: return null
+        val port = if (u.port == -1 || u.port == 443) "" else ":${u.port}"
+        return "https://$host$port"
+    }
+
+    // Two-part public suffixes common enough to matter here (co.uk, com.au, ...). Without the
+    // full public suffix list this is approximate; it only affects the five-label limit.
+    private val SECOND_LEVEL = setOf("co", "com", "net", "org", "gov", "edu", "ac", "ne", "or", "go")
+
+    /** The registrable name without its public suffix: "facebook" for m.facebook.com. */
+    internal fun siteLabel(host: String): String? {
+        val parts = host.trimEnd('.').split('.').filter { it.isNotEmpty() }
+        if (parts.size < 2) return null
+        return if (parts.size >= 3 && parts.last().length == 2 && parts[parts.size - 2] in SECOND_LEVEL)
+            parts[parts.size - 3] else parts[parts.size - 2]
     }
 
     // ------------------------------------------------------------------
