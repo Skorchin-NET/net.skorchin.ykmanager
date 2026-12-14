@@ -4,10 +4,12 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
-- Passkeys: sites that save passkeys under a related domain now work, such as Meta (Facebook, Instagram, Messenger), which uses accounts.meta.com. FobHelm checks the site's published list of related addresses (/.well-known/webauthn), as browsers do, and refuses addresses that aren't on it.
+## v2.52 (versionCode 77)
+
+- Passkeys: saving a Meta passkey (Facebook, Instagram, Messenger) to a YubiKey now works. Instagram refused new passkeys that listed the "smart-card" connection YubiKey firmware 5.8 reports; FobHelm now lists only USB and NFC.
+- Passkeys: sites that save passkeys under a related domain now work in browsers, such as Meta, which uses accounts.meta.com from facebook.com and instagram.com. FobHelm checks the site's published list of related addresses (/.well-known/webauthn), as browsers do, and refuses addresses that aren't on it.
 - Passkeys: when saving or using a passkey fails, the passkey log and Settings > Diagnostics now record the exact error from the key or YubiKit (no PINs or keys), and note when a response was handed back but the app or site still refused it.
 - Passkeys: the passkey log no longer shows PRF (hmac-secret) or large blob outputs, only their size.
-- Passkeys: new passkeys no longer list the "smart-card" transport that YubiKey firmware 5.8 reports, which some sites reject; USB and NFC are still listed.
 - Updated YubiKit to 3.4.0.
 
 ## v2.51 (versionCode 76)
