@@ -59,6 +59,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
 
+/** Shown under every "Require touch" checkbox: what it does and that it can't be changed later. */
+private const val TOUCH_NOTE = "Require touch: the key must be touched to generate each code and to delete the account. " +
+    "This can't be changed later; to change it, delete the account and add it again from its QR code."
+
 private enum class AccDialog { ADD, URI, IMPORT, SET_PW, CHANGE_PW, REMOVE_PW, UNLOCK }
 
 @Composable
@@ -183,6 +187,7 @@ fun AccountsScreen(vm: AppViewModel) {
                     onCopy = { e.code?.value?.let { copyToClipboard(context, "Code", it) } },
                     onRename = { renameEntry = e },
                     onDelete = { deleteEntry = e },
+                    onDetails = { vm.core.showDialog(accountDetails(e)) },
                 )
             }
         }
@@ -217,6 +222,7 @@ fun AccountsScreen(vm: AppViewModel) {
                 Field.Choice("digits", "Digits", listOf("6", "7", "8")),
                 Field.Text("period", "Period (seconds)", "30", numeric = true),
                 Field.Check("touch", "Require touch"),
+                Field.Note(TOUCH_NOTE),
             ),
             confirmLabel = "Add",
             onDismiss = { dialog = null },
@@ -240,6 +246,7 @@ fun AccountsScreen(vm: AppViewModel) {
             listOf(
                 Field.Text("uri", "otpauth:// URI", scannedUri),
                 Field.Check("touch", "Require touch"),
+                Field.Note(TOUCH_NOTE),
             ),
             confirmLabel = "Add",
             onDismiss = { dialog = null },
@@ -257,6 +264,7 @@ fun AccountsScreen(vm: AppViewModel) {
                     "• $label"
                 }),
                 Field.Check("touch", "Require touch for all"),
+                Field.Note(TOUCH_NOTE),
             ),
             confirmLabel = "Add all",
             onDismiss = { dialog = null },
@@ -323,6 +331,7 @@ fun AccountsScreen(vm: AppViewModel) {
 private fun AccountRow(
     e: OathEntry, now: Long, favorite: Boolean, onToggleFavorite: () -> Unit,
     onCalculate: () -> Unit, onCopy: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit,
+    onDetails: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     val code = e.code
@@ -339,6 +348,12 @@ private fun AccountRow(
                 }
                 if (e.issuer != null) Text(e.name, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (e.credential.isTouchRequired) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.TouchApp, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(2.dp))
+                    Text("Touch required", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Spacer(Modifier.height(4.dp))
                 if (valid) Text(
                     code.value.chunked(if (code.value.length == 8) 4 else 3).joinToString(" "),
@@ -367,10 +382,23 @@ private fun AccountRow(
                     DropdownMenuItem(text = { Text(if (favorite) "Unpin" else "Pin to top") },
                         onClick = { menu = false; onToggleFavorite() })
                     DropdownMenuItem(text = { Text("Generate code") }, onClick = { menu = false; onCalculate() })
+                    DropdownMenuItem(text = { Text("Details") }, onClick = { menu = false; onDetails() })
                     DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; onRename() })
                     DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
                 }
             }
         }
     }
+}
+
+/** Account details: what the key reports about it, including whether touch is required. */
+private fun accountDetails(e: OathEntry): net.skorchin.ykmanager.yubi.InfoDialog {
+    val c = e.credential
+    val type = if (c.oathType == OathType.TOTP) "Time-based (TOTP), every ${c.period} seconds" else "Counter-based (HOTP)"
+    val touch = if (c.isTouchRequired) "Yes. The key must be touched to generate each code and to delete this account."
+        else "No. To require it, delete the account and add it again from its QR code with Require touch ticked."
+    return net.skorchin.ykmanager.yubi.InfoDialog(
+        e.issuer ?: e.name,
+        listOfNotNull(e.issuer?.let { "Issuer: $it" }, "Account: ${e.name}", "Type: $type", "Touch required: $touch").joinToString("\n\n"),
+    )
 }
