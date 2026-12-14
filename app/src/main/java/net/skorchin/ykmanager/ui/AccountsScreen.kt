@@ -123,7 +123,18 @@ fun AccountsScreen(vm: AppViewModel) {
             .enableAutoZoom()
             .build()
         DiagLog.log("scan: starting Google code scanner")
-        GmsBarcodeScanning.getClient(context, options).startScan()
+        fun openZxing() = zxingScanner.launch(
+            ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                .setPrompt("Scan the account's QR code").setBeepEnabled(false).setOrientationLocked(false)
+        )
+        // Never let Google's scanner take the app down: if it can't even be created, use ZXing.
+        val client = try {
+            GmsBarcodeScanning.getClient(context, options)
+        } catch (e: Exception) {
+            DiagLog.log("scan: Google scanner unavailable (${e.javaClass.simpleName}: ${e.message}); opening ZXing scanner")
+            openZxing(); return
+        }
+        client.startScan()
             .addOnSuccessListener { barcode ->
                 DiagLog.log("scan: Google scanner returned ${DiagLog.describe(barcode.rawValue)}")
                 handleScanned(barcode.rawValue)
@@ -131,10 +142,7 @@ fun AccountsScreen(vm: AppViewModel) {
             .addOnCanceledListener { DiagLog.log("scan: Google scanner cancelled") }
             .addOnFailureListener {
                 DiagLog.log("scan: Google scanner failed (${it.javaClass.simpleName}: ${it.message}); opening ZXing scanner")
-                zxingScanner.launch(
-                    ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                        .setPrompt("Scan the account's QR code").setBeepEnabled(false).setOrientationLocked(false)
-                )
+                openZxing()
             }
     }
 

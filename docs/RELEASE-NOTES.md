@@ -4,6 +4,7 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Authenticator: fixed a crash when tapping Scan QR code. The release build was stripping parts of Google's code scanner that it needs at runtime. If Google's scanner still can't start, FobHelm now opens its built-in scanner instead of closing.
 - Settings > Diagnostics: a log of QR scanning and USB/NFC steps, plus details of any crash, to copy or share. It never includes PINs, passwords, secrets, codes or scanned QR contents. After a crash, FobHelm points you to it on the next launch.
 - Authenticator: deleting an account that requires touch now asks you to touch the key first, like Yubico Authenticator. No touch means nothing is deleted. Thanks to u/gluetheknot on r/yubikey for the report.
 
