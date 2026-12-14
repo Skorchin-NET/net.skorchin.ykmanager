@@ -289,7 +289,8 @@ fun AccountsScreen(vm: AppViewModel) {
     deleteEntry?.let { e ->
         ConfirmDialog(
             "Delete account?",
-            "${e.issuer?.let { "$it: " } ?: ""}${e.name} will be removed from the key. Make sure you have another way to sign in.",
+            "${e.issuer?.let { "$it: " } ?: ""}${e.name} will be removed from the key. Make sure you have another way to sign in." +
+                if (e.credential.isTouchRequired) "\n\nThis account requires touch, so you'll need to touch the key to confirm." else "",
             "Delete",
             onDismiss = { deleteEntry = null },
         ) { vm.oath.delete(e) }

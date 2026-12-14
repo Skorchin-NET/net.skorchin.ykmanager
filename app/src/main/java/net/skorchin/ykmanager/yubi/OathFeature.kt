@@ -229,7 +229,22 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
 
     fun delete(entry: OathEntry) {
         core.run("delete the account") { device ->
-            withOath(device) { it.deleteCredential(entry.credential) }
+            withOath(device) { s ->
+                // The key itself doesn't ask for a touch to delete, so for a touch-protected
+                // account we ask for one first: calculating a code only succeeds after a tap,
+                // which proves the key is in hand. No tap (timeout or cancel) means no delete.
+                if (entry.credential.isTouchRequired) {
+                    core.showTouchPrompt(true)
+                    try {
+                        s.calculateCode(entry.credential)
+                    } catch (e: Exception) {
+                        throw UserFacingException("Not deleted: touch the key when it blinks to confirm deleting a touch-protected account (${e.message ?: e.javaClass.simpleName})")
+                    } finally {
+                        core.showTouchPrompt(false)
+                    }
+                }
+                s.deleteCredential(entry.credential)
+            }
             dropFavorite(_state.value.deviceId, entry)
             core.toast("Account deleted")
         }

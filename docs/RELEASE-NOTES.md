@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Authenticator: deleting an account that requires touch now asks you to touch the key first, like Yubico Authenticator. No touch means nothing is deleted. Thanks to u/gluetheknot on r/yubikey for the report.
+
 YubiKey 5.8 and YubiKit 3.3 features (not yet tested on a key):
 
 - New YubiHSM Auth screen (under Advanced): list, add, generate, import and delete the credentials used to log in to a YubiHSM 2, save an EC credential's public key, change a credential's password (firmware 5.8+) and change the management key. YubiHSM Auth also appears in the Key report and under Factory reset.
