@@ -133,8 +133,14 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
             if (locked) {
                 knownKey(s.deviceId)?.let { k -> if (s.unlock(accessKey(k))) locked = false else forgetKey(s.deviceId) }
             }
+            // The key leaves touch-required codes out of a bulk read, so keep any code the user
+            // just generated with a touch for as long as it's valid instead of locking the card again.
+            val now = System.currentTimeMillis()
+            val kept = _state.value.takeIf { it.deviceId == s.deviceId }?.entries.orEmpty()
+                .filter { it.credential.isTouchRequired && it.code != null && it.code.validUntil > now }
+                .associate { it.credential to it.code }
             val entries = if (locked) emptyList() else s.calculateCodes()
-                .map { (cred, code) -> OathEntry(cred, code) }
+                .map { (cred, code) -> OathEntry(cred, code ?: kept[cred]) }
                 .filter { !it.name.startsWith("_hidden:") }
                 .sortedWith(compareBy({ (it.issuer ?: it.name).lowercase() }, { it.name.lowercase() }))
             OathState(
@@ -163,7 +169,8 @@ class OathFeature(private val core: YubiKeyCore, context: android.content.Contex
     }
 
     fun calculate(entry: OathEntry) {
-        core.run("calculate a code") { device ->
+        // No re-read afterwards: it would only replace the code just shown (see refresh).
+        core.run("calculate a code", refresh = false) { device ->
             if (entry.credential.isTouchRequired) core.showTouchPrompt(true)
             val code = withOath(device) { it.calculateCode(entry.credential) }
             core.showTouchPrompt(false)
