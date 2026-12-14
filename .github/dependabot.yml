@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # 2.5.0 was reverted in #90; don't propose it again.
+      - dependency-name: "org.jetbrains.kotlin.plugin.compose"
+        versions: ["2.5.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
