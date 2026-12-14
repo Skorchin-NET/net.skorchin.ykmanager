@@ -132,6 +132,12 @@ fun AppRoot(vm: AppViewModel) {
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (net.skorchin.ykmanager.yubi.DiagLog.crashedLastRun) {
+            net.skorchin.ykmanager.yubi.DiagLog.acknowledgeCrash()
+            core.error("FobHelm closed unexpectedly last time. Settings > Diagnostics has the details to copy and share.")
+        }
+    }
     var accepted by remember { mutableStateOf(termsAccepted(context)) }
 
     LaunchedEffect(message) {

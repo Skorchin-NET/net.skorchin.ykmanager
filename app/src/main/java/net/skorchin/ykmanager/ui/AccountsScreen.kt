@@ -49,6 +49,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.journeyapps.barcodescanner.ScanContract
 import net.skorchin.ykmanager.yubi.QrCodes
+import net.skorchin.ykmanager.yubi.DiagLog
 import com.journeyapps.barcodescanner.ScanOptions
 import com.yubico.yubikit.oath.HashAlgorithm
 import com.yubico.yubikit.oath.OathType
@@ -77,11 +78,16 @@ fun AccountsScreen(vm: AppViewModel) {
     val uiScope = rememberCoroutineScope()
 
     fun handleScanned(text: String?) {
-        if (text.isNullOrBlank()) return
+        if (text.isNullOrBlank()) { DiagLog.log("scan: nothing to add"); return }
         val uris = runCatching { QrCodes.toOtpAuthUris(text) }
-            .getOrElse { vm.core.error("Could not read the export: ${it.message}"); return }
+            .getOrElse {
+                DiagLog.log("scan: could not read the export (${it.javaClass.simpleName}: ${it.message})")
+                vm.core.error("Could not read the export: ${it.message}"); return
+            }
+        DiagLog.log("scan: found ${uris.size} account link(s)")
         when {
-            uris.isEmpty() -> vm.core.error("That QR code is not an otpauth:// account: ${text.take(60)}")
+            uris.isEmpty() -> vm.core.error("That QR code is not an otpauth:// account" +
+                (if ("://" in text) " (it's a ${text.substringBefore("://").take(24)}:// link)" else "") + ".")
             uris.size == 1 -> { scannedUri = uris[0]; dialog = AccDialog.URI }
             else -> { importUris = uris; dialog = AccDialog.IMPORT }
         }
@@ -89,6 +95,7 @@ fun AccountsScreen(vm: AppViewModel) {
 
     // Fallback camera scanner (ZXing) for phones without Google Play services.
     val zxingScanner = androidx.activity.compose.rememberLauncherForActivityResult(ScanContract()) { result ->
+        DiagLog.log("scan: ZXing scanner returned ${if (result.contents == null) "nothing (cancelled)" else DiagLog.describe(result.contents)}")
         handleScanned(result.contents)
     }
     val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -115,9 +122,15 @@ fun AccountsScreen(vm: AppViewModel) {
             .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
             .enableAutoZoom()
             .build()
+        DiagLog.log("scan: starting Google code scanner")
         GmsBarcodeScanning.getClient(context, options).startScan()
-            .addOnSuccessListener { barcode -> handleScanned(barcode.rawValue) }
+            .addOnSuccessListener { barcode ->
+                DiagLog.log("scan: Google scanner returned ${DiagLog.describe(barcode.rawValue)}")
+                handleScanned(barcode.rawValue)
+            }
+            .addOnCanceledListener { DiagLog.log("scan: Google scanner cancelled") }
             .addOnFailureListener {
+                DiagLog.log("scan: Google scanner failed (${it.javaClass.simpleName}: ${it.message}); opening ZXing scanner")
                 zxingScanner.launch(
                     ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                         .setPrompt("Scan the account's QR code").setBeepEnabled(false).setOrientationLocked(false)
@@ -224,6 +237,7 @@ fun AccountsScreen(vm: AppViewModel) {
             onDismiss = { dialog = null },
         ) { v ->
             if (!v.text("uri").trim().startsWith("otpauth://")) return@FormDialog "The URI must start with otpauth://"
+            DiagLog.log("add from URI: require touch ${if (v.check("touch")) "on" else "off"}")
             vm.oath.addFromUri(v.text("uri"), v.check("touch")); null
         }
 

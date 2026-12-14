@@ -4,6 +4,7 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Settings > Diagnostics: a log of QR scanning and USB/NFC steps, plus details of any crash, to copy or share. It never includes PINs, passwords, secrets, codes or scanned QR contents. After a crash, FobHelm points you to it on the next launch.
 - Authenticator: deleting an account that requires touch now asks you to touch the key first, like Yubico Authenticator. No touch means nothing is deleted. Thanks to u/gluetheknot on r/yubikey for the report.
 
 YubiKey 5.8 and YubiKit 3.3 features (not yet tested on a key):
