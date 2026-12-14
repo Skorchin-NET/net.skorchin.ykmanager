@@ -376,3 +376,15 @@ tbody tr:hover{background:var(--surface)}
 .beta-next li b{color:var(--text)}
 .beta-next .btn{margin-top:8px;display:flex;width:max-content;max-width:100%}
 .beta-next .hint{color:var(--faint);font-size:var(--text-xs)}
+
+.ios-card{margin-top:16px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);padding:22px 24px}
+.ios-card h3{margin:0 0 8px;display:flex;gap:8px;align-items:center;font-size:var(--text-base,1rem)}
+.ios-card h3 .ms{color:var(--green);font-size:22px}
+.ios-card p{margin:0 0 14px;color:var(--muted);font-size:var(--text-sm)}
+.ios-row{display:flex;gap:10px;flex-wrap:wrap}
+.ios-row input{flex:1 1 200px;min-width:0;font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;outline:none;transition:border-color .15s}
+.ios-row input:focus{border-color:var(--green)}
+.ios-row .btn{justify-content:center;cursor:pointer;font:inherit;font-weight:600}
+.ios-row .btn:disabled{opacity:.6;cursor:wait}
+.ios-card .form-msg{margin:10px 0 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

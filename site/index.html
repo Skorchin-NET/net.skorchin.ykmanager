@@ -268,6 +268,17 @@
         </ol>
         <small class="hint">If Play says the test isn't available yet, it's still in Google's review. We'll email you when it opens.</small>
       </div>
+      <form class="ios-card" id="iosForm" novalidate>
+        <h3><span class="ms">phone_iphone</span> On an iPhone?</h3>
+        <p>FobHelm is Android-only right now. Leave your email if you'd use an iPhone version, and we'll let you know if one is built. This list is separate from the Android test.</p>
+        <label for="iEmail" class="sr-only">Email</label>
+        <div class="ios-row">
+          <input id="iEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@icloud.com">
+          <button class="btn btn-ghost" type="submit" id="iosBtn">I'm interested</button>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="iWebsite">Website</label><input id="iWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="form-msg" id="iosMsg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </div>
 </section>
