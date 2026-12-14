@@ -136,7 +136,43 @@ fun SettingsScreen(vm: AppViewModel) {
             )
         }
         OtpOutputSection(out) { vm.settings.setOtpOutput(it) }
+        DiagnosticsSection()
         FactoryResetSection(vm)
+    }
+}
+
+/** Settings > Diagnostics: the app-wide log, including the last crash, to copy or share. */
+@Composable
+private fun DiagnosticsSection() {
+    val context = LocalContext.current
+    var shown by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf("") }
+    SectionTitle("Diagnostics")
+    SectionCard {
+        Hint(
+            "Steps such as QR scanning and USB/NFC actions, plus details of any crash. " +
+                "No PINs, passwords, secrets, codes or scanned QR contents are recorded, so it's safe to paste."
+        )
+        Spacer(Modifier.height(8.dp))
+        ButtonRow {
+            SmallButton("Copy log") {
+                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("FobHelm diagnostics", net.skorchin.ykmanager.yubi.DiagLog.text()))
+            }
+            SmallButton("Share") {
+                runCatching {
+                    context.startActivity(Intent.createChooser(
+                        Intent(Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(Intent.EXTRA_SUBJECT, "FobHelm diagnostics")
+                            .putExtra(Intent.EXTRA_TEXT, net.skorchin.ykmanager.yubi.DiagLog.text()),
+                        "Share diagnostics",
+                    ))
+                }
+            }
+            SmallButton(if (shown) "Hide" else "Show") { text = net.skorchin.ykmanager.yubi.DiagLog.text(); shown = !shown }
+            SmallButton("Clear") { net.skorchin.ykmanager.yubi.DiagLog.clear(); text = net.skorchin.ykmanager.yubi.DiagLog.text() }
+        }
+        if (shown) Text(text, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
     }
 }
 

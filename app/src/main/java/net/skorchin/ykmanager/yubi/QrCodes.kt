@@ -28,7 +28,9 @@ object QrCodes {
      * When the image holds several codes, an otpauth one is preferred.
      */
     fun findInImage(context: Context, uri: Uri): String? {
-        val viaMlKit = runCatching { mlKit(context, uri) }.getOrNull()
+        val viaMlKit = runCatching { mlKit(context, uri) }
+            .onFailure { DiagLog.log("image: ML Kit reader failed (${it.javaClass.simpleName}: ${it.message}); trying ZXing") }
+            .getOrNull()
         if (!viaMlKit.isNullOrBlank()) return viaMlKit
         return decodeImage(context, uri)
     }
