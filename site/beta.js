@@ -4,7 +4,6 @@
   const API = 'https://rbjcctbmyepiybatxfnt.supabase.co/rest/v1/rpc/';
   const KEY = 'sb_publishable_XoH7gGTI51BJgwwuTbDwZg_tK9wiVWt';
   const form = document.getElementById('betaForm');
-  if (!form) return;
   const msg = document.getElementById('betaMsg');
   const btn = document.getElementById('betaBtn');
 
@@ -28,7 +27,7 @@
 
   const say = (text, kind) => { msg.textContent = text; msg.className = 'form-msg ' + (kind || ''); };
 
-  form.addEventListener('submit', async (e) => {
+  if (form) form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (form.website.value) return; // bot trap
     const name = form.name.value.trim();
@@ -49,4 +48,27 @@
         : 'Something went wrong. Please try again in a minute.', 'err');
     } finally { btn.disabled = false; }
   });
+
+  // iPhone interest list: email only, stored separately from the Android tester list
+  // (no welcome email, doesn't count toward Google Play's 12 testers).
+  const iosForm = document.getElementById('iosForm');
+  if (iosForm) {
+    const iosMsg = document.getElementById('iosMsg');
+    const iosBtn = document.getElementById('iosBtn');
+    const iosSay = (text, kind) => { iosMsg.textContent = text; iosMsg.className = 'form-msg ' + (kind || ''); };
+    iosForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (iosForm.website.value) return; // bot trap
+      const email = iosForm.email.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { iosSay('Enter a valid email.', 'err'); iosForm.email.focus(); return; }
+      iosBtn.disabled = true; iosSay('Saving…');
+      try {
+        const r = await rpc('join_ios_interest', { p_email: email, p_source: source });
+        iosSay(r.already ? "You're already on the iPhone list. Thanks." : "Thanks. We'll email you if an iPhone version is built.", 'ok');
+        if (!r.already) iosForm.reset();
+      } catch (err) {
+        iosSay(err.message === 'invalid_email' ? 'Enter a valid email.' : 'Something went wrong. Please try again in a minute.', 'err');
+      } finally { iosBtn.disabled = false; }
+    });
+  }
 })();
