@@ -169,7 +169,7 @@ class YubiKeyCore(app: Application) {
     }
 
     /** Record a USB decision or event for the USB status card (last 50, no key data). */
-    fun usbLog(msg: String) = usbMonitor.log(msg)
+    fun usbLog(msg: String) { usbMonitor.log(msg); DiagLog.log("usb/app: $msg") }
 
     /** Plain-text snapshot of what Android and the app currently see on USB. */
     fun usbStatusText(): String = buildString {

@@ -15,3 +15,15 @@
 -dontwarn org.jspecify.annotations.**
 -dontwarn org.slf4j.**
 -dontwarn javax.naming.**
+
+# ML Kit / Google code scanner: play-services-code-scanner 16.1.0 ships no consumer rules, and R8
+# full mode (default since AGP 9) strips internals it looks up at runtime, so
+# GmsBarcodeScanning.getClient() throws a NullPointerException in release builds only.
+# https://github.com/googlesamples/mlkit/issues/1018
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_code_scanner.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_barcode_bundled.** { *; }
+-dontwarn com.google.android.gms.internal.mlkit_**

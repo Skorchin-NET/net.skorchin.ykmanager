@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        net.skorchin.ykmanager.yubi.DiagLog.init(applicationContext)
         super.onCreate(savedInstanceState)
         vm.core.startUsbDiscovery()
         // Keep the passkey provider's list of trusted browsers current (at most once a day).

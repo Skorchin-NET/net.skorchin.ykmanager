@@ -4,6 +4,14 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+## v2.51 (versionCode 76)
+
+- Authenticator: fixed a crash when tapping Scan QR code. The release build was stripping parts of Google's code scanner that it needs at runtime. If Google's scanner still can't start, FobHelm now opens its built-in scanner instead of closing.
+- Authenticator: a code generated with a touch now stays on screen until it expires. Before, the accounts list reloaded straight after the touch and locked the card again.
+- Authenticator: deleting an account that requires touch now asks you to touch the key first, like Yubico Authenticator. No touch means nothing is deleted. Thanks to u/gluetheknot on r/yubikey for the report.
+- Authenticator: accounts that require touch now say so on their card, and a new Details item in each account's menu shows its type and whether touch is required. Add and import explain what Require touch does and that it can only be set when an account is added.
+- Settings > Diagnostics: a log of QR scanning and USB/NFC steps, plus details of any crash, to copy or share. It never includes PINs, passwords, secrets, codes or scanned QR contents. After a crash, FobHelm points you to it on the next launch.
+
 YubiKey 5.8 and YubiKit 3.3 features (not yet tested on a key):
 
 - New YubiHSM Auth screen (under Advanced): list, add, generate, import and delete the credentials used to log in to a YubiHSM 2, save an EC credential's public key, change a credential's password (firmware 5.8+) and change the management key. YubiHSM Auth also appears in the Key report and under Factory reset.

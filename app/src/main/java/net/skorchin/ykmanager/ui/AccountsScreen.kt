@@ -49,6 +49,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.journeyapps.barcodescanner.ScanContract
 import net.skorchin.ykmanager.yubi.QrCodes
+import net.skorchin.ykmanager.yubi.DiagLog
 import com.journeyapps.barcodescanner.ScanOptions
 import com.yubico.yubikit.oath.HashAlgorithm
 import com.yubico.yubikit.oath.OathType
@@ -57,6 +58,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
+
+/** Shown under every "Require touch" checkbox: what it does and that it can't be changed later. */
+private const val TOUCH_NOTE = "Require touch: the key must be touched to generate each code and to delete the account. " +
+    "This can't be changed later; to change it, delete the account and add it again from its QR code."
 
 private enum class AccDialog { ADD, URI, IMPORT, SET_PW, CHANGE_PW, REMOVE_PW, UNLOCK }
 
@@ -77,11 +82,16 @@ fun AccountsScreen(vm: AppViewModel) {
     val uiScope = rememberCoroutineScope()
 
     fun handleScanned(text: String?) {
-        if (text.isNullOrBlank()) return
+        if (text.isNullOrBlank()) { DiagLog.log("scan: nothing to add"); return }
         val uris = runCatching { QrCodes.toOtpAuthUris(text) }
-            .getOrElse { vm.core.error("Could not read the export: ${it.message}"); return }
+            .getOrElse {
+                DiagLog.log("scan: could not read the export (${it.javaClass.simpleName}: ${it.message})")
+                vm.core.error("Could not read the export: ${it.message}"); return
+            }
+        DiagLog.log("scan: found ${uris.size} account link(s)")
         when {
-            uris.isEmpty() -> vm.core.error("That QR code is not an otpauth:// account: ${text.take(60)}")
+            uris.isEmpty() -> vm.core.error("That QR code is not an otpauth:// account" +
+                (if ("://" in text) " (it's a ${text.substringBefore("://").take(24)}:// link)" else "") + ".")
             uris.size == 1 -> { scannedUri = uris[0]; dialog = AccDialog.URI }
             else -> { importUris = uris; dialog = AccDialog.IMPORT }
         }
@@ -89,6 +99,7 @@ fun AccountsScreen(vm: AppViewModel) {
 
     // Fallback camera scanner (ZXing) for phones without Google Play services.
     val zxingScanner = androidx.activity.compose.rememberLauncherForActivityResult(ScanContract()) { result ->
+        DiagLog.log("scan: ZXing scanner returned ${if (result.contents == null) "nothing (cancelled)" else DiagLog.describe(result.contents)}")
         handleScanned(result.contents)
     }
     val imagePicker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -115,13 +126,27 @@ fun AccountsScreen(vm: AppViewModel) {
             .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
             .enableAutoZoom()
             .build()
-        GmsBarcodeScanning.getClient(context, options).startScan()
-            .addOnSuccessListener { barcode -> handleScanned(barcode.rawValue) }
+        DiagLog.log("scan: starting Google code scanner")
+        fun openZxing() = zxingScanner.launch(
+            ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                .setPrompt("Scan the account's QR code").setBeepEnabled(false).setOrientationLocked(false)
+        )
+        // Never let Google's scanner take the app down: if it can't even be created, use ZXing.
+        val client = try {
+            GmsBarcodeScanning.getClient(context, options)
+        } catch (e: Exception) {
+            DiagLog.log("scan: Google scanner unavailable (${e.javaClass.simpleName}: ${e.message}); opening ZXing scanner")
+            openZxing(); return
+        }
+        client.startScan()
+            .addOnSuccessListener { barcode ->
+                DiagLog.log("scan: Google scanner returned ${DiagLog.describe(barcode.rawValue)}")
+                handleScanned(barcode.rawValue)
+            }
+            .addOnCanceledListener { DiagLog.log("scan: Google scanner cancelled") }
             .addOnFailureListener {
-                zxingScanner.launch(
-                    ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                        .setPrompt("Scan the account's QR code").setBeepEnabled(false).setOrientationLocked(false)
-                )
+                DiagLog.log("scan: Google scanner failed (${it.javaClass.simpleName}: ${it.message}); opening ZXing scanner")
+                openZxing()
             }
     }
 
@@ -162,6 +187,7 @@ fun AccountsScreen(vm: AppViewModel) {
                     onCopy = { e.code?.value?.let { copyToClipboard(context, "Code", it) } },
                     onRename = { renameEntry = e },
                     onDelete = { deleteEntry = e },
+                    onDetails = { vm.core.showDialog(accountDetails(e)) },
                 )
             }
         }
@@ -196,6 +222,7 @@ fun AccountsScreen(vm: AppViewModel) {
                 Field.Choice("digits", "Digits", listOf("6", "7", "8")),
                 Field.Text("period", "Period (seconds)", "30", numeric = true),
                 Field.Check("touch", "Require touch"),
+                Field.Note(TOUCH_NOTE),
             ),
             confirmLabel = "Add",
             onDismiss = { dialog = null },
@@ -219,11 +246,13 @@ fun AccountsScreen(vm: AppViewModel) {
             listOf(
                 Field.Text("uri", "otpauth:// URI", scannedUri),
                 Field.Check("touch", "Require touch"),
+                Field.Note(TOUCH_NOTE),
             ),
             confirmLabel = "Add",
             onDismiss = { dialog = null },
         ) { v ->
             if (!v.text("uri").trim().startsWith("otpauth://")) return@FormDialog "The URI must start with otpauth://"
+            DiagLog.log("add from URI: require touch ${if (v.check("touch")) "on" else "off"}")
             vm.oath.addFromUri(v.text("uri"), v.check("touch")); null
         }
 
@@ -235,6 +264,7 @@ fun AccountsScreen(vm: AppViewModel) {
                     "• $label"
                 }),
                 Field.Check("touch", "Require touch for all"),
+                Field.Note(TOUCH_NOTE),
             ),
             confirmLabel = "Add all",
             onDismiss = { dialog = null },
@@ -289,7 +319,8 @@ fun AccountsScreen(vm: AppViewModel) {
     deleteEntry?.let { e ->
         ConfirmDialog(
             "Delete account?",
-            "${e.issuer?.let { "$it: " } ?: ""}${e.name} will be removed from the key. Make sure you have another way to sign in.",
+            "${e.issuer?.let { "$it: " } ?: ""}${e.name} will be removed from the key. Make sure you have another way to sign in." +
+                if (e.credential.isTouchRequired) "\n\nThis account requires touch, so you'll need to touch the key to confirm." else "",
             "Delete",
             onDismiss = { deleteEntry = null },
         ) { vm.oath.delete(e) }
@@ -300,6 +331,7 @@ fun AccountsScreen(vm: AppViewModel) {
 private fun AccountRow(
     e: OathEntry, now: Long, favorite: Boolean, onToggleFavorite: () -> Unit,
     onCalculate: () -> Unit, onCopy: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit,
+    onDetails: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     val code = e.code
@@ -316,6 +348,12 @@ private fun AccountRow(
                 }
                 if (e.issuer != null) Text(e.name, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (e.credential.isTouchRequired) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.TouchApp, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(2.dp))
+                    Text("Touch required", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Spacer(Modifier.height(4.dp))
                 if (valid) Text(
                     code.value.chunked(if (code.value.length == 8) 4 else 3).joinToString(" "),
@@ -344,10 +382,23 @@ private fun AccountRow(
                     DropdownMenuItem(text = { Text(if (favorite) "Unpin" else "Pin to top") },
                         onClick = { menu = false; onToggleFavorite() })
                     DropdownMenuItem(text = { Text("Generate code") }, onClick = { menu = false; onCalculate() })
+                    DropdownMenuItem(text = { Text("Details") }, onClick = { menu = false; onDetails() })
                     DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; onRename() })
                     DropdownMenuItem(text = { Text("Delete") }, onClick = { menu = false; onDelete() })
                 }
             }
         }
     }
+}
+
+/** Account details: what the key reports about it, including whether touch is required. */
+private fun accountDetails(e: OathEntry): net.skorchin.ykmanager.yubi.InfoDialog {
+    val c = e.credential
+    val type = if (c.oathType == OathType.TOTP) "Time-based (TOTP), every ${c.period} seconds" else "Counter-based (HOTP)"
+    val touch = if (c.isTouchRequired) "Yes. The key must be touched to generate each code and to delete this account."
+        else "No. To require it, delete the account and add it again from its QR code with Require touch ticked."
+    return net.skorchin.ykmanager.yubi.InfoDialog(
+        e.issuer ?: e.name,
+        listOfNotNull(e.issuer?.let { "Issuer: $it" }, "Account: ${e.name}", "Type: $type", "Touch required: $touch").joinToString("\n\n"),
+    )
 }
