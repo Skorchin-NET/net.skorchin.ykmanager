@@ -18,8 +18,8 @@ android {
         applicationId = "net.skorchin.ykmanager"
         minSdk = 24
         targetSdk = 36
-        versionCode = 76
-        versionName = "2.51"
+        versionCode = 77
+        versionName = "2.52"
     }
 
     // Release signing material is resolved, in order, from:
