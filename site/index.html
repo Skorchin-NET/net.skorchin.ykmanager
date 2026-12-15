@@ -79,6 +79,7 @@
         "OpenPGP PINs and key details",
         "USB and NFC interface settings",
         "YubiKey Bio fingerprint enrollment",
+        "YubiHSM Auth credentials for YubiHSM 2",
         "Batch setup recipes and key reports"
       ],
       "author": {"@id": "https://fobhelm.com/#org"},
@@ -289,7 +290,7 @@
     <div class="sec-head">
       <p class="kicker">Every application, one app</p>
       <h2>Every YubiKey application, on your phone.</h2>
-      <p class="sub">The menu puts everyday screens (Authenticator codes, Passkeys, Fingerprints) above an Advanced section (Smart card, OpenPGP, OTP slots, Interfaces, Batch setup, Key report), with a one-line explanation under each. Screens the connected key doesn't support stay listed, greyed out with the reason. A YubiKey 5 gets everything; a Security Key gets passkeys and interfaces; a YubiKey Bio adds fingerprint enrollment.</p>
+      <p class="sub">The menu puts everyday screens (Authenticator codes, Passkeys, Fingerprints) above an Advanced section (Smart card, OpenPGP, OTP slots, Interfaces, YubiHSM Auth, Batch setup, Key report), with a one-line explanation under each. Screens the connected key doesn't support stay listed, greyed out with the reason. A YubiKey 5 gets everything; a Security Key gets passkeys and interfaces; a YubiKey Bio adds fingerprint enrollment.</p>
     </div>
     <div class="grid-apps">
       <article class="app-card span2 tall">
@@ -328,7 +329,12 @@
         <h3>Fingerprints (Bio)</h3>
         <p>Enroll, rename and remove fingerprints on YubiKey Bio over USB, which is the only connection that powers the sensor.</p>
       </article>
-      <article class="app-card span2">
+      <article class="app-card">
+        <span class="ms ic">dns</span>
+        <h3>YubiHSM Auth</h3>
+        <p>List, add, generate, import and delete the credentials used to log in to a YubiHSM 2, and change the management key. New in v2.51, not yet tested on a key.</p>
+      </article>
+      <article class="app-card">
         <span class="ms ic">list_alt</span>
         <h3>Key report</h3>
         <p>One read collects every application into a single report. Print it, save it as PDF, or share it as text. It includes configuration only, never PINs, secrets or codes.</p>
