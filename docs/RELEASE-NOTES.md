@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Authenticator: adding an account over NFC no longer fails with "Permission Denial: Tag … is out of date". On some phones (seen on a Galaxy S26 Ultra with Android 17) the tap reached FobHelm through Android instead of FobHelm's own NFC reader, and the key was read a second time while the app resumed, so the first read could no longer be used. FobHelm now waits briefly for that fresh read, and if a read is still out of date it retries on the newer tap or asks you to tap again.
+
 ## v2.52 (versionCode 77)
 
 - Passkeys: saving a Meta passkey (Facebook, Instagram, Messenger) to a YubiKey now works. Instagram refused new passkeys that listed the "smart-card" connection YubiKey firmware 5.8 reports; FobHelm now lists only USB and NFC.
