@@ -313,11 +313,34 @@ class YubiKeyCore(app: Application) {
 
     private fun disableForegroundDispatch(activity: Activity) = NfcForegroundDispatch.disable(activity)
 
-    /** A tag delivered through an NFC intent rather than reader mode; treat it like a tap. */
+    /**
+     * A tag delivered through an NFC intent rather than reader mode; treat it like a tap.
+     *
+     * Delivering the intent pauses the activity, and re-arming reader mode on resume
+     * re-polls the field. If the key is still on the phone it is discovered again and
+     * Android marks the intent's Tag "out of date", so using it fails with a Permission
+     * Denial. Hold the intent tap briefly: a reader-mode tap of the same key in that
+     * window replaces it, and only if none arrives is the intent tag used.
+     */
     fun onNfcIntentTag(tag: android.nfc.Tag, ndefMessage: ByteArray?) {
         usbLog("NFC: tap arrived as a system intent (reader mode was ${if (nfcArmed) "on" else "off"})")
-        onNfcTap(NfcYubiKeyDevice(tag, 30_000, intentTagExecutor), ndefMessage)
+        val held = HeldIntentTap(NfcYubiKeyDevice(tag, 30_000, intentTagExecutor), ndefMessage)
+        synchronized(this) { heldIntentTap = held }
+        timerScope.launch {
+            delay(NfcTags.INTENT_TAP_GRACE_MS)
+            val use = synchronized(this@YubiKeyCore) {
+                if (heldIntentTap === held) { heldIntentTap = null; true } else false
+            }
+            if (use) onNfcTap(held.device, held.ndef, fromIntent = true)
+        }
     }
+
+    private class HeldIntentTap(val device: NfcYubiKeyDevice, val ndef: ByteArray?)
+    private var heldIntentTap: HeldIntentTap? = null
+    private val timerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** A newer tap that a failed action was retried on; its own idle handling is skipped. */
+    @Volatile private var retriedOn: NfcYubiKeyDevice? = null
 
     private val intentTagExecutor: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor()
 
@@ -330,6 +353,7 @@ class YubiKeyCore(app: Application) {
 
     fun close() {
         scope.cancel()
+        timerScope.cancel()
         if (usbStarted) yubiKit.stopUsbDiscovery()
     }
 
@@ -341,9 +365,18 @@ class YubiKeyCore(app: Application) {
      */
     var idleTapHandler: (suspend (NfcYubiKeyDevice, ByteArray?) -> Boolean)? = null
 
-    private fun onNfcTap(device: NfcYubiKeyDevice, intentNdef: ByteArray? = null) {
+    private fun onNfcTap(device: NfcYubiKeyDevice, intentNdef: ByteArray? = null, fromIntent: Boolean = false) {
+        var ndefFromIntent = intentNdef
+        if (!fromIntent) {
+            // A fresh reader-mode tap replaces an intent tap still being held (see onNfcIntentTag).
+            val held = synchronized(this) { heldIntentTap.also { heldIntentTap = null } }
+            if (held != null) {
+                usbLog("NFC: using the reader-mode tap instead of the system intent's tag")
+                if (ndefFromIntent == null) ndefFromIntent = held.ndef
+            }
+        }
         if (usbDevice != null) { usbLog("NFC: tap ignored, a key is attached over USB"); return } // prefer the USB key
-        usbLog("NFC: tap${if (pending != null) " for \"${pending?.first}\"" else ""}")
+        usbLog("NFC: tap${if (pending != null) " for \"${pending?.first}\"" else ""}${if (fromIntent) " (system intent)" else ""}")
         nfcDevice = device
         val action = pending
         pending = null
@@ -351,16 +384,45 @@ class YubiKeyCore(app: Application) {
         _tapPrompt.value = null
         launchJob(device) {
             if (action != null) {
-                runGuarded(action.first) { action.second(device) }
-                refreshAfterNfc(device, afterAction = true)
+                val used = runNfcAction(action, device)
+                refreshAfterNfc(used, afterAction = true)
             } else {
+                if (retriedOn === device) { retriedOn = null; return@launchJob } // already used for an action
                 val handler = idleTapHandler
                 var handled = false
-                if (handler != null) runGuarded("handle the tap") { handled = handler(device, intentNdef) }
+                if (handler != null) runGuarded("handle the tap") { handled = handler(device, ndefFromIntent) }
                 if (!handled) refreshAfterNfc(device, afterAction = false)
             }
             _link.value = Link.NFC
         }
+    }
+
+    /**
+     * Run a waiting action on a tapped key. If Android has meanwhile re-discovered the key
+     * (the tag is "out of date"), run it once more on the newer tap, or ask for another tap,
+     * instead of showing a Permission Denial. Returns the device the action ended up on.
+     */
+    private suspend fun runNfcAction(action: Pair<String, DeviceAction>, device: NfcYubiKeyDevice): NfcYubiKeyDevice {
+        var stale = false
+        runGuarded(action.first) {
+            try {
+                action.second(device)
+            } catch (e: Throwable) {
+                if (NfcTags.isStaleTag(e)) stale = true else throw e
+            }
+        }
+        if (!stale) return device
+        val newer = nfcDevice
+        if (newer != null && newer !== device) {
+            usbLog("NFC: tag was out of date; retrying \"${action.first}\" on the newer tap")
+            retriedOn = newer
+            runGuarded(action.first) { action.second(newer) }
+            return newer
+        }
+        usbLog("NFC: tag was out of date; asking for another tap")
+        nfcDevice = null
+        askForTap(action, "The key was read again by Android before it could be used.")
+        return device
     }
 
     /**
@@ -498,8 +560,8 @@ class YubiKeyCore(app: Application) {
             // Probe first so an action is never started on a key that has gone away.
             val present = runCatching { connect(nfc, SmartCardConnection::class.java) { true } }.getOrDefault(false)
             if (present) {
-                runGuarded(name) { action(nfc) }
-                if (refresh) refreshAfterNfc(nfc, afterAction = true)
+                val used = runNfcAction(name to action, nfc)
+                if (refresh) refreshAfterNfc(used, afterAction = true)
             } else {
                 nfcDevice = null
                 pending = name to action
