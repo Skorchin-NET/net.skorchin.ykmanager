@@ -69,6 +69,7 @@ fun HomeScreen(vm: AppViewModel) {
                 )
             }
         }
+        SecurityAdvisoryCard(vm, k)
         SectionCard {
             SectionTitle("Device")
             Spacer(Modifier.height(6.dp))
