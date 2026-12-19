@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Home: new Key security card shows the Yubico security advisories that apply to the connected key's firmware, such as EUCLEAK (YSA-2024-03) on YubiKey 5 keys before 5.7. Each one shows Yubico's severity, what an attacker would need, when it matters, what you can do, and a link to Yubico's advisory. Mark one as reviewed to fold it away for that key. The list ships with the app and is checked without going online. Firmware can't be updated, so the card explains rather than alarms.
+
 ## v2.53 (versionCode 78)
 
 - Authenticator: adding an account over NFC no longer fails with "Permission Denial: Tag … is out of date". On some phones (seen on a Galaxy S26 Ultra with Android 17) the tap reached FobHelm through Android instead of FobHelm's own NFC reader, and the key was read a second time while the app resumed, so the first read could no longer be used. FobHelm now waits briefly for that fresh read, and if a read is still out of date it retries on the newer tap or asks you to tap again.

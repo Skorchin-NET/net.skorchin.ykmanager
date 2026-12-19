@@ -132,7 +132,24 @@ class AppSettings(context: Context) {
         prefs.edit { putBoolean(KEY_SCP_NFC, v) }
     }
 
+    private val _reviewedAdvisories = MutableStateFlow(
+        prefs.getStringSet(KEY_REVIEWED_ADVISORIES, emptySet())?.toSet() ?: emptySet()
+    )
+    /**
+     * Security advisories the user has marked as reviewed, stored as "<key id>|<advisory id>"
+     * so a reviewed advisory stays hidden only for that key. Nothing else about the key is kept.
+     */
+    val reviewedAdvisories: StateFlow<Set<String>> = _reviewedAdvisories.asStateFlow()
+
+    fun setAdvisoryReviewed(keyId: String, advisoryId: String, reviewed: Boolean) {
+        val entry = "$keyId|$advisoryId"
+        val next = if (reviewed) _reviewedAdvisories.value + entry else _reviewedAdvisories.value - entry
+        _reviewedAdvisories.value = next
+        prefs.edit { putStringSet(KEY_REVIEWED_ADVISORIES, next) }
+    }
+
     companion object {
+        private const val KEY_REVIEWED_ADVISORIES = "reviewed_security_advisories"
         private const val KEY_SCP_NFC = "scp11b_over_nfc"
         /** Activity alias in the manifest that receives NDEF text-record taps. */
         const val NFC_TEXT_ALIAS = "net.skorchin.ykmanager.NdefTextTap"
