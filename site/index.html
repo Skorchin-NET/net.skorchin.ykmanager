@@ -80,6 +80,7 @@
         "USB and NFC interface settings",
         "YubiKey Bio fingerprint enrollment",
         "YubiHSM Auth credentials for YubiHSM 2",
+        "Offline Yubico security advisory check for the connected key",
         "Batch setup recipes and key reports"
       ],
       "author": {"@id": "https://fobhelm.com/#org"},
@@ -504,6 +505,7 @@
       <div><span class="ms">warning</span><h4>Guarded resets</h4><p>Factory reset sits at the bottom of Settings and needs you to type <code>RESET</code>. PIN, PUK and reset-code fields open a numeric keypad and show "N of M tries left", turning red at three or fewer with what happens at zero.</p></div>
       <div><span class="ms">verified</span><h4>Scanned on every push</h4><p>GitHub Actions runs unit tests, OSV-Scanner, Semgrep and Android Lint. Release APKs are signed and come with SHA-256 checksums.</p></div>
       <div><span class="ms">wifi_off</span><h4>Minimal network</h4><p>Only the passkey provider uses the internet, to fetch Google's browser list and a site's <code>assetlinks.json</code>. No user data is sent.</p></div>
+      <div><span class="ms">gpp_maybe</span><h4>Security advisories, offline</h4><p>A Key security card on Home lists the Yubico advisories that apply to the connected key's firmware, such as EUCLEAK on YubiKey 5 before 5.7, with Yubico's severity, what you can do and a link to the advisory. The list ships with the app, so nothing is looked up online.</p></div>
     </div>
   </div>
 </section>
