@@ -89,7 +89,7 @@ Diagnostics: the Passkeys screen keeps a log of the last 15 passkey requests (si
 
 Network use: the provider is the only feature that needs the INTERNET permission. `READ_USER_DICTIONARY` is used only to read Chrome's autofill setting; the user dictionary is never read. It downloads Google's privileged browser list (bundled copy, refreshed at most daily) and, for native app callers, `https://<site>/.well-known/assetlinks.json`. No user data is sent.
 
-Status: the CTAP flow is covered by JVM unit tests against a software authenticator (`app/src/test/.../SoftAuthenticator.kt`), but it has not yet been tested on a phone with a real YubiKey.
+Status: creating passkeys and signing in with them has been tested successfully, more than once, on a phone with a real YubiKey. The CTAP flow is also covered by JVM unit tests against a software authenticator (`app/src/test/.../SoftAuthenticator.kt`).
 
 ## USB and NFC
 
@@ -189,7 +189,7 @@ optional and doesn't unlock any features.
 - YubiHSM Auth
 - Ed25519/X25519 PIV keys
 - OpenPGP key generation and import
-- Hardware testing of the passkey provider across YubiKey generations
+- Hardware testing of the passkey provider across more YubiKey generations and phones
 
 ## Sources
 
