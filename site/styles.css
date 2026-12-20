@@ -136,6 +136,7 @@ tbody tr:hover{background:var(--surface)}
 /* security */
 .grid-sec{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .grid-sec>div{background:var(--bg);padding:28px}
+.grid-sec>div:last-child:nth-child(3n+1){grid-column:1/-1}
 .grid-sec .ms{color:var(--green);font-size:24px;margin-bottom:14px}
 .grid-sec p{font-size:var(--text-sm);color:var(--muted);margin-top:6px}
 
