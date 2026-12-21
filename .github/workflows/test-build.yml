@@ -1,0 +1,110 @@
+name: Test build
+
+# Hardware test build of any branch: the release build (R8, release signing) installed as a
+# separate app, "FobHelm Test" (net.skorchin.ykmanager.test), so it sits next to the Play or
+# GitHub copy and never needs a versionCode bump (docs/CI-CD.md, "Test builds").
+#
+# Run it from Actions > Test build > Run workflow and pick the branch. The zipped APK is attached
+# to the run, and optionally to a draft release fobhelm-test-<branch>-<sha> (deleted by
+# release.yml's after-release job at the next tagged release).
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_release:
+        description: "Also attach the zip to a draft GitHub release (a download link for the phone)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: "17"
+
+jobs:
+  build:
+    name: Build FobHelm Test APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          validate-wrappers: true
+          cache-read-only: true
+
+      - name: Restore release keystore from secrets
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::No KEYSTORE_BASE64 secret; the test build is signed with the debug key."
+          fi
+
+      - name: Build
+        env:
+          YK_KEYSTORE_FILE: ${{ steps.keystore.outputs.present == 'true' && format('{0}/release.jks', runner.temp) || '' }}
+          YK_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          YK_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          YK_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleHwtest --no-daemon --stacktrace
+
+      - name: Check the package and stage the zip
+        id: stage
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          APK=app/build/outputs/apk/hwtest/app-hwtest.apk
+          "$BT/aapt" dump badging "$APK" | grep -E "^(package|application-label):" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q "name='net.skorchin.ykmanager.test'" <("$BT/aapt" dump badging "$APK") || { echo "::error::Test build must use net.skorchin.ykmanager.test"; exit 1; }
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "SHA-256|DN" | tee -a "$GITHUB_STEP_SUMMARY"
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          SAFE=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-40)
+          SHA=${GITHUB_SHA::7}
+          NAME="FobHelm-Test-v$V-$SAFE-$SHA"
+          mkdir -p dist && cp "$APK" "dist/$NAME.apk"
+          (cd dist && zip -q "$NAME.zip" "$NAME.apk" && sha256sum "$NAME.apk" > "$NAME-SHA256SUMS.txt" && rm "$NAME.apk")
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=fobhelm-test-$SAFE-$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.stage.outputs.name }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Attach to a draft release
+        if: inputs.draft_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.stage.outputs.tag }}
+          NAME: ${{ steps.stage.outputs.name }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          gh release delete "$TAG" --yes 2>/dev/null || true
+          gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" \
+            --title "$NAME (test build, not a release)" \
+            --notes "FobHelm Test build of \`$BRANCH\` at $GITHUB_SHA. Installs as a separate app (net.skorchin.ykmanager.test) next to FobHelm. Deleted automatically at the next tagged release."
+          echo "Draft release: $TAG" >> "$GITHUB_STEP_SUMMARY"

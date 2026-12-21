@@ -56,6 +56,24 @@ Each pull request does one thing, so its checks and hardware test cover exactly 
 
 The **PR scope** workflow (`.github/workflows/pr-scope.yml`, script `.github/scripts/check-pr-scope.sh`) checks the first two rules and warns about PRs that add more than 600 lines of app source. It is advisory and not a required check. The `scope-ok` label turns its failures into a report.
 
+## Test builds
+
+Builds for trying a branch on a phone and a real key use the **hwtest** build type: the release build (same R8 shrinking and release signing), installed as a separate app.
+
+| | Release | Test build |
+|---|---|---|
+| App name | FobHelm | FobHelm Test |
+| Package | `net.skorchin.ykmanager` | `net.skorchin.ykmanager.test` |
+| Version | `2.54` | `2.54-test` |
+| Goes to Play | yes | never |
+
+- **Make one:** Actions → **Test build** → Run workflow → pick the branch. The zipped APK is attached to the run and, by default, to a draft release `fobhelm-test-<branch>-<sha>`, which gives you a download link on the phone. Locally: `./gradlew :app:assembleHwtest`.
+- **No versionCode bump.** It's a different app, so it installs next to the Play or GitHub copy at any versionCode. Don't bump `versionCode` for a test build; that's how 72–75 got used up before v2.51.
+- **Separate app, separate state.** Settings, remembered OATH passwords and the passkey-provider switch are its own. Turn on "YubiKey (FobHelm Test)" separately under Passwords, passkeys & accounts.
+- **Both apps answer a plugged-in key.** Android may ask which app to open. Untick Settings → USB → "Open FobHelm when a security key is plugged in" in whichever copy you aren't testing.
+- **Testing the update path** (install over an existing copy with its data) still needs a release-type build with a higher versionCode. Do it once per release, not per test build.
+- Draft test releases are deleted by the after-release job at the next tagged release.
+
 ## Cutting a release
 
 1. Rename `## Unreleased` in `docs/RELEASE-NOTES.md` to `## vX.Y (versionCode N)` (it becomes the release body) and add a fresh, empty `## Unreleased` above it.

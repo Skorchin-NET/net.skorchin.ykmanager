@@ -106,7 +106,7 @@
             android:enabled="@bool/passkey_provider_enabled"
             android:exported="true"
             android:icon="@drawable/ic_passkey_key"
-            android:label="YubiKey (FobHelm)"
+            android:label="@string/passkey_provider_label"
             android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE"
             tools:targetApi="34">
             <intent-filter>

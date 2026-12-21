@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hardware test build (net.skorchin.ykmanager.test): named so it can't be mistaken for the
+     installed release, in the launcher and in Android's passkey provider list. -->
+<resources>
+    <string name="app_name">FobHelm Test</string>
+    <string name="passkey_provider_label">YubiKey (FobHelm Test)</string>
+</resources>
