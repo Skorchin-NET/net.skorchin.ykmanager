@@ -107,7 +107,7 @@ Status: the CTAP flow is covered by JVM unit tests against a software authentica
 
 - Android 7.0+ (API 24) phone
 - Any YubiKey (NFC model for tap-to-connect, or any USB key + OTG adapter); see Supported keys
-- To build: Android Studio (latest), JDK 17. The project uses AGP 9.5.3 (built-in Kotlin, 2.4.21), Gradle 9.9.3, compileSdk 37.1 / targetSdk 36, NDK 29.0.14206865 (for release debug symbols), YubiKit 3.3.0.
+- To build: Android Studio (latest), JDK 17. The project uses AGP 9.5.3 (built-in Kotlin, 2.4.21), Gradle 9.9.4, compileSdk 37.1 / targetSdk 36, NDK 29.0.14206865 (for release debug symbols), YubiKit 3.4.0. `.github/scripts/check-doc-versions.sh` checks these against the build files in CI.
 
 ## Build & install
 
@@ -186,8 +186,6 @@ optional and doesn't unlock any features.
 
 ## Roadmap ideas
 
-- YubiHSM Auth
-- Ed25519/X25519 PIV keys
 - OpenPGP key generation and import
 - Hardware testing of the passkey provider across YubiKey generations
 
