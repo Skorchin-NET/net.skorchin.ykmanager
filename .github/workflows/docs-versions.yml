@@ -1,0 +1,46 @@
+name: Docs versions
+
+# Checks that README.md, docs/CI-CD.md and docs/SECURITY-REVIEW.md name the same Gradle, AGP,
+# Kotlin, YubiKit, NDK and targetSdk versions as the build files
+# (.github/scripts/check-doc-versions.sh). On Dependabot PRs, which can't edit the docs, it only
+# warns; the next run on main then fails until the docs are updated. Not a required check.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "docs/**"
+      - "build.gradle.kts"
+      - "app/build.gradle.kts"
+      - "gradle/wrapper/gradle-wrapper.properties"
+      - ".github/scripts/check-doc-versions.sh"
+      - ".github/workflows/docs-versions.yml"
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "docs/**"
+      - "build.gradle.kts"
+      - "app/build.gradle.kts"
+      - "gradle/wrapper/gradle-wrapper.properties"
+      - ".github/scripts/check-doc-versions.sh"
+      - ".github/workflows/docs-versions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    name: Docs versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare doc versions with the build files
+        env:
+          DOCS_WARN_ONLY: ${{ github.event_name == 'pull_request' && startsWith(github.head_ref, 'dependabot/') && '1' || '' }}
+        run: .github/scripts/check-doc-versions.sh
