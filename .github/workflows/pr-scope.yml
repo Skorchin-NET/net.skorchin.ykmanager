@@ -1,0 +1,41 @@
+name: PR scope
+
+# Keeps pull requests single-purpose (docs/CI-CD.md, "One purpose per pull request"):
+# fails when a Dependabot PR also changes app/site source, or a release PR (versionCode bump)
+# also changes app source; warns when one PR adds a lot of app source. The scope-ok label
+# turns the failures into a report for the rare PR that really needs both.
+# Advisory: not a required check in branch protection.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-scope-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scope:
+    name: PR scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check the PR has one purpose
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          BASE=$(git merge-base "$BASE_SHA" "$HEAD")
+          export BASE
+          .github/scripts/check-pr-scope.sh

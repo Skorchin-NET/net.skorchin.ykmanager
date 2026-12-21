@@ -45,6 +45,17 @@ Cut the release when all of these hold:
 
 A fix that only shows up on hardware after release goes into the next batch unless it causes data loss or locks users out; then ship it on its own as a patch release.
 
+## One purpose per pull request
+
+Each pull request does one thing, so its checks and hardware test cover exactly that change and a revert takes back only that change.
+
+- **Dependency bumps stay on their own.** Don't push feature or fix commits onto a Dependabot branch (as happened with the YubiKit 3.4.0 bump, #96). Merge the bump, then open a new PR for the code change. If the new version needs code changes to build, those belong in the bump PR; add the `scope-ok` label.
+- **Release PRs only bump the version and move the notes.** Fixes are merged in their own PRs first and listed under `## Unreleased` (as #93 did not: it bundled three fixes with v2.51).
+- **One feature per PR.** A PR that adds several features (such as #89: YubiHSM Auth, PIV key types, CTAP 2.3 and SCP11b) is hard to hardware-test and to revert one piece of. Split it by feature.
+- **Plugin bumps get tried before merging.** The Kotlin Compose plugin 2.5.0 bump was merged and reverted twice (#26/#27, #79/#90); Dependabot now ignores 2.5.0 (#94). For Gradle plugin bumps, wait for a green **Build & unit test** and try the CI debug APK before merging.
+
+The **PR scope** workflow (`.github/workflows/pr-scope.yml`, script `.github/scripts/check-pr-scope.sh`) checks the first two rules and warns about PRs that add more than 600 lines of app source. It is advisory and not a required check. The `scope-ok` label turns its failures into a report.
+
 ## Cutting a release
 
 1. Rename `## Unreleased` in `docs/RELEASE-NOTES.md` to `## vX.Y (versionCode N)` (it becomes the release body) and add a fresh, empty `## Unreleased` above it.
