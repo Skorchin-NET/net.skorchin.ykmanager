@@ -21,13 +21,13 @@ import androidx.core.content.edit
  * [FidoFeature] reuses it, under its own preferences file, for read-only passkey-list
  * tokens (CTAP 2.3 PCMR), which are not PINs and can't sign in or change anything.
  */
-class AccessKeyStore(context: Context, prefsName: String = "oath_access_keys") {
+class AccessKeyStore(context: Context, prefsName: String = "oath_access_keys") : ReadOnlyTokens.Store {
     private val prefs = context.applicationContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
 
     /** Every stored entry name (device IDs, or FIDO key identifiers for read-only tokens). */
-    fun names(): Set<String> = prefs.all.keys.toSet()
+    override fun names(): Set<String> = prefs.all.keys.toSet()
 
-    fun get(deviceId: String): ByteArray? {
+    override fun get(deviceId: String): ByteArray? {
         val stored = prefs.getString(deviceId, null) ?: return null
         return runCatching {
             val blob = Base64.decode(stored, Base64.NO_WRAP)
@@ -43,7 +43,7 @@ class AccessKeyStore(context: Context, prefsName: String = "oath_access_keys") {
         }
     }
 
-    fun put(deviceId: String, key: ByteArray) {
+    override fun put(deviceId: String, key: ByteArray) {
         runCatching {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, secretKey())
@@ -54,9 +54,9 @@ class AccessKeyStore(context: Context, prefsName: String = "oath_access_keys") {
 
     fun contains(deviceId: String) = prefs.contains(deviceId)
 
-    fun remove(deviceId: String) { prefs.edit { remove(deviceId) } }
+    override fun remove(deviceId: String) { prefs.edit { remove(deviceId) } }
 
-    fun clear() { prefs.edit { clear() } }
+    override fun clear() { prefs.edit { clear() } }
 
     private fun secretKey(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

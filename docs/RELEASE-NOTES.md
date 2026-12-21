@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- FIDO: keys that don't report a maximum PIN length no longer show "Max PIN length 63". YubiKit fills in the CTAP default when the key sends nothing, so every key showed the row.
+
 ## v2.54 (versionCode 80)
 
 - Home: new Key security card shows the Yubico security advisories that apply to the connected key's firmware, such as EUCLEAK (YSA-2024-03) on YubiKey 5 keys before 5.7. Each one shows Yubico's severity, what an attacker would need, when it matters, what you can do, and a link to Yubico's advisory. Mark one as reviewed to fold it away for that key. The list ships with the app and is checked without going online. Firmware can't be updated, so the card explains rather than alarms.
