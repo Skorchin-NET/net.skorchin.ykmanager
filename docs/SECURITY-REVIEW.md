@@ -53,6 +53,11 @@ independent third-party audit or a penetration test.
 **Network**
 - Only `passkey/CallerVerifier` uses the network: HTTPS GET of a relying party's `/.well-known/assetlinks.json` and Google's privileged-browser list on `gstatic.com`, with 8 s timeouts, redirects disabled (as the Asset Links spec requires), an 8 KB/response cap, system CA trust, and caching. Cleartext traffic is blocked by platform default (targetSdk 36).
 
+**Encrypted NFC (SCP11b)**
+- Opt-in ("Encrypt NFC traffic" in Settings, off by default). When on, smart card sessions (PIV, OATH, OpenPGP, YubiHSM Auth, Management, FIDO over CCID) on NFC with firmware 5.7.2+ use SCP11b; USB stays plain because the cable is local. Logic and tests: `yubi/ScpChannel.kt`, `ScpChannelTest`.
+- Trust model: the key's SCP11b public key comes from the leaf (last) certificate the key's own Security Domain returns. The chain is **not** verified against a CA, which matches `ykman --scp11b` without `--scp-ca`. This stops passive eavesdropping on the NFC link, but an active relay that answers in the key's place could present its own certificate. Checking the chain against Yubico's SCP11 CA, or pinning the certificate per serial number on first use, would close that gap.
+- The parameters are cached per serial number for the app session. Keys that report no serial are read every time, so two such keys never share parameters.
+
 **Build**
 - Signed release with a dedicated keystore kept outside the repository (`keystore.properties` is git-ignored). R8 shrinks and obfuscates the release build; the mapping file ships in the App Bundle and as a release asset, so crash reports stay readable (see CI-CD.md, "Release builds: R8 and debug symbols"). The source is public (GPL-3.0), so obfuscation is about size, not secrecy.
 

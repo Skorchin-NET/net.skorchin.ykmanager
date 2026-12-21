@@ -4,6 +4,8 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 ## Unreleased
 
+- Encrypt NFC traffic (SCP11b): keys that don't report a serial number no longer reuse another key's encryption details, which made the second key fail to connect. The SCP11b setup moved into its own tested helper.
+
 ## v2.54 (versionCode 80)
 
 - Home: new Key security card shows the Yubico security advisories that apply to the connected key's firmware, such as EUCLEAK (YSA-2024-03) on YubiKey 5 keys before 5.7. Each one shows Yubico's severity, what an attacker would need, when it matters, what you can do, and a link to Yubico's advisory. Mark one as reviewed to fold it away for that key. The list ships with the app and is checked without going online. Firmware can't be updated, so the card explains rather than alarms.
