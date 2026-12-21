@@ -52,7 +52,7 @@
       </div>`, `<span class="fab">${ms('qr_code_scanner')}</span>`),
 
     passkeys: () => shell(bar('Passkeys') + `<div class="body">
-      <div class="card"><h5>Passkey provider</h5>${ir('Status', 'On · Chrome ready')}<div class="hint">FobHelm appears as "YubiKey" in Android's sign-in sheet.</div></div>
+      <div class="card"><h5>Passkey provider</h5>${ir('Status', 'On · Chrome ready')}<div class="hint">FobHelm appears as "YubiKey (FobHelm)" in Android's sign-in sheet.</div></div>
       <div class="card"><h5>FIDO2</h5>${ir('Versions', 'FIDO_2_1, FIDO_2_0, U2F_V2')}${ir('AAGUID', 'a25342c0-3cdc-4414…')}${ir('PIN', 'Set')}${tries(8, 8)}${ir('Min PIN length', '6')}${ir('Passkeys stored', '4')}${ir('Free passkey slots', '96')}
         <div class="btnrow"><span class="ob">Change PIN</span><span class="ob">Security settings</span></div></div>
       <div class="card"><h5>Passkeys on this key</h5>
@@ -66,6 +66,14 @@
         <div class="btnrow"><span class="ob">Export</span><span class="ob">Delete</span></div></div>
       <div class="card"><h5>9c · Digital signature</h5><div class="hint">Empty</div><div class="btnrow"><span class="fb">Generate</span><span class="ob">Import</span></div></div>
       <div class="card"><h5>9d · Key management</h5><div class="hint">Empty</div></div></div>`),
+
+    hsm: () => shell(bar('YubiHSM Auth') + `<div class="body">
+      <div class="card"><h5>YubiHSM Auth</h5>${ir('Management key', '8 of 8 tries left')}${ir('Credentials', '2 of 32')}
+        <div class="btnrow"><span class="ob">Add from password</span><span class="ob">Generate EC P-256</span></div></div>
+      <div class="card"><h5>hsm-admin</h5>${ir('Type', 'AES-128 (symmetric)')}${ir('Touch required', 'yes')}${tries(8, 8)}
+        <div class="btnrow"><span class="ob">Change password</span><span class="ob">Delete</span></div></div>
+      <div class="card"><h5>hsm-ops</h5>${ir('Type', 'EC P-256 (asymmetric)')}${ir('Touch required', 'no')}${tries(8, 8)}
+        <div class="btnrow"><span class="ob">Save public key</span><span class="ob">Delete</span></div></div></div>`),
 
     slots: () => shell(bar('OTP slots') + `<div class="body">
       <div class="card"><h5>Slot 1 · short touch <span class="slot-tag">Programmed</span></h5>
@@ -93,14 +101,14 @@
         ${[['home', 'Home', '', 1], ['password', 'Authenticator codes', 'OATH · TOTP and HOTP'], ['fingerprint', 'Passkeys', 'FIDO2 · sign-in without passwords'], ['fingerprint', 'Fingerprints', 'YubiKey Bio only', 0, 1]]
           .map(([i, t, sub, on, off]) => `<div class="di${on ? ' on' : ''}${off ? ' off' : ''}">${ms(i)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span></div>`).join('')}
         <div class="dsec">Advanced</div>
-        ${[['badge', 'Smart card', 'PIV certificates and keys'], ['lock', 'OpenPGP', 'Signing, encryption and SSH keys'], ['key', 'OTP slots', 'Yubico OTP, static password, challenge-response'], ['apps', 'Interfaces', 'Turn applications on or off for USB and NFC'], ['playlist_add_check', 'Batch setup', 'Recipes to set up many keys the same way'], ['list_alt', 'Key report', 'Everything on this key, to print or share']]
+        ${[['badge', 'Smart card', 'PIV certificates and keys'], ['lock', 'OpenPGP', 'Signing, encryption and SSH keys'], ['dns', 'YubiHSM Auth', 'Credentials for YubiHSM 2 sessions'], ['key', 'OTP slots', 'Yubico OTP, static password, challenge-response'], ['apps', 'Interfaces', 'Turn applications on or off for USB and NFC'], ['playlist_add_check', 'Batch setup', 'Recipes to set up many keys the same way'], ['list_alt', 'Key report', 'Everything on this key, to print or share']]
           .map(([i, t, sub]) => `<div class="di">${ms(i)}<span>${t}<small>${sub}</small></span></div>`).join('')}
         <div class="dline"></div><div class="di">${ms('settings')}Settings</div><div class="di">${ms('help')}Help &amp; troubleshooting</div><div class="di">${ms('info')}About &amp; legal</div></div>`),
 
     nfc: (left) => shell(`<div class="prog"><i></i></div>` + bar('Authenticator codes', 'nfc', ms('more_vert')) + `<div class="body">
       <div class="search">${ms('search')}Search</div>${accounts.slice(0, 5).map((a) => accRow(a, left)).join('')}</div>`,
       `<div class="sheet-scrim"></div><div class="sheet nfcsheet"><div class="grab"></div><div class="nfcwave"><i></i><i></i><i></i>${ms('contactless')}</div>
-        <h6>Hold your YubiKey to the phone</h6><p>No YubiKey on USB, so reading accounts needs an NFC tap.</p>
+        <h6>Hold your key to the phone</h6><p>Hold your key against the back of the phone to read accounts.</p>
         <div class="hint">Hold it flat against the middle of the back of the phone, near the camera on most phones, until it is read. Remove a thick or metal case if nothing happens.</div>
         <div class="btnrow"><span class="ob">Cancel</span><span class="fb">Try USB again</span></div></div>`),
 
@@ -114,7 +122,7 @@
 
     sheet: () => `<div class="scr">${status}<div class="site"><div class="lg">github</div><div class="f">Username or email</div><div class="pb">Sign in with a passkey</div></div>
       <div class="sheet-scrim"></div><div class="sheet"><div class="grab"></div><h6>Use your saved passkey for github.com?</h6><div class="sd">Choose a passkey</div>
-        <div class="opt"><span class="oi"><img src="assets/icon.png" alt=""></span><span><b>YubiKey</b><small>alex · FobHelm</small></span></div>
+        <div class="opt"><span class="oi"><img src="assets/icon.png" alt=""></span><span><b>YubiKey (FobHelm)</b><small>alex</small></span></div>
         <div class="opt dim"><span class="oi" style="background:#4a4458;color:#e8def8">${ms('key')}</span><span><b>Google Password Manager</b><small>No passkeys for this site</small></span></div>
         <div class="opt dim"><span class="oi" style="background:#4a4458;color:#e8def8">${ms('qr_code_2')}</span><span><b>Use another device</b><small>Scan a QR code</small></span></div>
       </div></div>`,
@@ -126,6 +134,7 @@
     passkeys: 'Check FIDO2 PIN status and free slots, then unlock to list and delete the passkeys stored on the key.',
     piv: 'Smart card shows PIN tries as a bar that turns red at three or fewer. Every PIV slot shows its certificate, key type, origin and PIN/touch policy. Generate, import, export or delete from here.',
     slots: 'FobHelm identifies each OTP slot from its behavior, because YubiKeys never return a slot\'s secret or configuration.',
+    hsm: 'YubiHSM Auth (new in v2.51, not yet tested on a key) keeps YubiHSM 2 login credentials on the key. Each one has its own password, and changing it needs firmware 5.8.',
     recipe: 'Recipes preview each step against the connected key before anything is written. Steps that are already set are skipped.',
     drawer: 'Everyday screens sit above an Advanced section, each with a one-line explanation. Screens the key doesn’t support stay listed, greyed out with the reason.',
     help: 'Help & troubleshooting shows live USB status, each read attempt with its timing and any error, and the phone settings that block YubiKeys.',
