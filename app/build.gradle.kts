@@ -82,6 +82,17 @@ android {
                 "proguard-rules.pro"
             )
         }
+        // Hardware test builds: the release build (same R8 and signing) installed as a separate
+        // app, "FobHelm Test" (net.skorchin.ykmanager.test), next to the Play or GitHub copy.
+        // It never goes to Play, so test builds don't need versionCode bumps and don't use up
+        // codes the next release needs. Build with ./gradlew :app:assembleHwtest, or run the
+        // "Test build" workflow on a branch. Resources in app/src/hwtest/ rename the app.
+        create("hwtest") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            matchingFallbacks += listOf("release")
+        }
     }
 
     compileOptions {

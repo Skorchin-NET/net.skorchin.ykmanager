@@ -6,6 +6,7 @@ Each `## vX.Y` section is copied into the GitHub Release body by `.github/workfl
 
 - FIDO: keys that don't report a maximum PIN length no longer show "Max PIN length 63". YubiKit fills in the CTAP default when the key sends nothing, so every key showed the row.
 - Encrypt NFC traffic (SCP11b): keys that don't report a serial number no longer reuse another key's encryption details, which made the second key fail to connect. The SCP11b setup moved into its own tested helper.
+- Test builds now install as a separate app, "FobHelm Test", next to FobHelm instead of replacing it. Android's passkey provider list names it "YubiKey (FobHelm Test)".
 
 ## v2.54 (versionCode 80)
 

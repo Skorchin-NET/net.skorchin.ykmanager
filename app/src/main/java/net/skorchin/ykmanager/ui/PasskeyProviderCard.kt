@@ -21,10 +21,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import net.skorchin.ykmanager.R
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetPublicKeyCredentialOption
 import androidx.credentials.exceptions.GetCredentialCancellationException
@@ -104,7 +106,7 @@ fun PasskeyProviderCard() {
             SmallButton(if (enabled == true) "Provider settings" else "Turn on") { openProviderSettings(context) }
         }
         if (enabled != true) {
-            Hint("In the list that opens, switch on \"YubiKey (FobHelm)\". Some phones call it Additional services.")
+            Hint("In the list that opens, switch on \"${stringResource(R.string.passkey_provider_label)}\". Some phones call it Additional services.")
         }
         Spacer(Modifier.height(8.dp))
         if (chrome.isEmpty()) {
