@@ -18,6 +18,7 @@ name: Release build
 #   PLAY_SERVICE_ACCOUNT_JSON   Google Play Console API service-account JSON
 # Optional repository variable
 #   PLAY_TRACK          internal | alpha | beta | production (default: no upload)
+#   PLAY_FALLBACK_TRACK track used if a production upload is refused (default: alpha)
 #
 # After a tagged release is published, the "after-release" job redeploys the site (pages.yml
 # stamps the new version and date into it) and deletes draft test releases (fobhelm-test-*).
@@ -225,6 +226,10 @@ jobs:
           path: dist
 
       - name: Upload bundle to Play Console
+        id: upload
+        # A production upload is refused until Google grants production access;
+        # the next step then sends the same bundle to the closed test instead.
+        continue-on-error: ${{ (github.event_name == 'workflow_dispatch' && inputs.play_track || vars.PLAY_TRACK) == 'production' }}
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -233,6 +238,24 @@ jobs:
           track: ${{ github.event_name == 'workflow_dispatch' && inputs.play_track || vars.PLAY_TRACK }}
           status: draft
           releaseName: v${{ needs.build.outputs.version_name }}
+
+      - name: Fall back to the closed test if production was refused
+        if: steps.upload.outcome == 'failure'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: net.skorchin.ykmanager
+          releaseFiles: dist/FobHelm-v${{ needs.build.outputs.version_name }}-playstore.aab
+          track: ${{ vars.PLAY_FALLBACK_TRACK || 'alpha' }}
+          status: draft
+          releaseName: v${{ needs.build.outputs.version_name }}
+
+      - name: Report the track used
+        if: always()
+        run: |
+          if [ "${{ steps.upload.outcome }}" = "failure" ]; then
+            echo "::warning::Production upload was refused; v${{ needs.build.outputs.version_name }} went to the ${{ vars.PLAY_FALLBACK_TRACK || 'alpha' }} track as a draft."
+          fi
 
   after-release:
     name: Update site and remove test drafts
