@@ -18,9 +18,6 @@ import com.yubico.yubikit.core.fido.FidoConnection
 import com.yubico.yubikit.core.otp.OtpConnection
 import com.yubico.yubikit.core.smartcard.SmartCardConnection
 import com.yubico.yubikit.core.smartcard.scp.ScpKeyParams
-import com.yubico.yubikit.core.smartcard.scp.Scp11KeyParams
-import com.yubico.yubikit.core.smartcard.scp.ScpKid
-import com.yubico.yubikit.core.smartcard.scp.SecurityDomainSession
 import com.yubico.yubikit.fido.ctap.Ctap2Session
 import com.yubico.yubikit.management.Capability
 import com.yubico.yubikit.management.DeviceInfo
@@ -324,19 +321,15 @@ class YubiKeyCore(app: Application) {
      */
     fun onNfcIntentTag(tag: android.nfc.Tag, ndefMessage: ByteArray?) {
         usbLog("NFC: tap arrived as a system intent (reader mode was ${if (nfcArmed) "on" else "off"})")
-        val held = HeldIntentTap(NfcYubiKeyDevice(tag, 30_000, intentTagExecutor), ndefMessage)
-        synchronized(this) { heldIntentTap = held }
+        val held = IntentTapHold.Tap(NfcYubiKeyDevice(tag, 30_000, intentTagExecutor), ndefMessage)
+        intentTapHold.hold(held)
         timerScope.launch {
             delay(NfcTags.INTENT_TAP_GRACE_MS)
-            val use = synchronized(this@YubiKeyCore) {
-                if (heldIntentTap === held) { heldIntentTap = null; true } else false
-            }
-            if (use) onNfcTap(held.device, held.ndef, fromIntent = true)
+            if (intentTapHold.claimAfterGrace(held)) onNfcTap(held.device, held.ndef, fromIntent = true)
         }
     }
 
-    private class HeldIntentTap(val device: NfcYubiKeyDevice, val ndef: ByteArray?)
-    private var heldIntentTap: HeldIntentTap? = null
+    private val intentTapHold = IntentTapHold<NfcYubiKeyDevice>()
     private val timerScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** A newer tap that a failed action was retried on; its own idle handling is skipped. */
@@ -369,7 +362,7 @@ class YubiKeyCore(app: Application) {
         var ndefFromIntent = intentNdef
         if (!fromIntent) {
             // A fresh reader-mode tap replaces an intent tap still being held (see onNfcIntentTag).
-            val held = synchronized(this) { heldIntentTap.also { heldIntentTap = null } }
+            val held = intentTapHold.takeForReaderTap()
             if (held != null) {
                 usbLog("NFC: using the reader-mode tap instead of the system intent's tag")
                 if (ndefFromIntent == null) ndefFromIntent = held.ndef
@@ -790,31 +783,10 @@ class YubiKeyCore(app: Application) {
 
     /** Settings hook: whether NFC smart card traffic should be encrypted with SCP11b. */
     var scpEnabled: () -> Boolean = { false }
-    private var scpCache: Pair<Int?, Scp11KeyParams>? = null
+    private val scp = ScpChannel(enabled = { scpEnabled() }, keyInfo = { _keyInfo.value })
 
-    /**
-     * SCP11b parameters for an NFC smart card connection when the setting is on and the key
-     * supports it (firmware 5.7.2+), otherwise null. The key's SCP11b public key is read from
-     * its Security Domain and verified only by chain shape, the same trust model ykman uses
-     * without an explicit CA. Over USB the channel is local, so plain APDUs are kept.
-     */
-    fun scpFor(conn: SmartCardConnection): ScpKeyParams? {
-        if (!scpEnabled() || conn.transport != Transport.NFC) return null
-        val info = _keyInfo.value
-        if (info?.version?.isAtLeast(5, 7, 2) != true) return null
-        scpCache?.let { (serial, p) -> if (serial == info.serial) return p }
-        return try {
-            val sd = SecurityDomainSession(conn)
-            val ref = sd.keyInformation.keys.firstOrNull { it.kid == ScpKid.SCP11b }
-                ?: throw UserFacingException("This key has no SCP11b key. Turn off \"Encrypt NFC traffic\" in Settings.")
-            val certs = sd.getCertificateBundle(ref)
-            if (certs.isEmpty()) throw UserFacingException("The key's SCP11b certificate is missing. Turn off \"Encrypt NFC traffic\" in Settings.")
-            Scp11KeyParams(ref, certs.last().publicKey).also { scpCache = info.serial to it }
-        } catch (e: UserFacingException) { throw e
-        } catch (e: Exception) {
-            throw UserFacingException("Couldn't set up the encrypted NFC channel (${e.message}). Turn off \"Encrypt NFC traffic\" in Settings to continue.")
-        }
-    }
+    /** SCP11b parameters for an NFC smart card connection, or null for a plain channel (see [ScpChannel]). */
+    fun scpFor(conn: SmartCardConnection): ScpKeyParams? = scp.paramsFor(conn)
 
     suspend fun <T> smartCard(device: YubiKeyDevice, block: (SmartCardConnection) -> T): T {
         if (!device.supportsConnection(SmartCardConnection::class.java)) {

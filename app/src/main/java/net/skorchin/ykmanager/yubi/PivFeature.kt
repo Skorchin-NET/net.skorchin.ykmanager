@@ -16,12 +16,9 @@ import com.yubico.yubikit.piv.TouchPolicy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.bouncycastle.asn1.DERNull
-import org.bouncycastle.asn1.nist.NISTObjectIdentifiers
 import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier
 import org.bouncycastle.asn1.x509.BasicConstraints
-import org.bouncycastle.asn1.x509.DigestInfo
 import org.bouncycastle.asn1.x509.Extension
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo
 import org.bouncycastle.cert.X509v3CertificateBuilder
@@ -100,48 +97,15 @@ private class PivSigner(
 ) : ContentSigner {
     private val buffer = ByteArrayOutputStream()
 
-    private val sigAlgName = when (keyType) {
-        KeyType.ECCP384 -> "SHA384WITHECDSA"
-        KeyType.ECCP256 -> "SHA256WITHECDSA"
-        KeyType.ED25519 -> "Ed25519"
-        KeyType.MLDSA44 -> "ML-DSA-44"
-        KeyType.MLDSA65 -> "ML-DSA-65"
-        KeyType.MLDSA87 -> "ML-DSA-87"
-        else -> "SHA256WITHRSA"
-    }
+    private val sigAlgName = PivKeyTypes.signatureAlgorithm(keyType)
 
     override fun getAlgorithmIdentifier(): AlgorithmIdentifier =
         DefaultSignatureAlgorithmIdentifierFinder().find(sigAlgName)
 
     override fun getOutputStream(): OutputStream = buffer
 
-    override fun getSignature(): ByteArray {
-        val data = buffer.toByteArray()
-        return when (keyType) {
-            KeyType.ECCP256 -> session.rawSignOrDecrypt(slot, keyType, sha("SHA-256", data))
-            KeyType.ECCP384 -> session.rawSignOrDecrypt(slot, keyType, sha("SHA-384", data))
-            // Ed25519 and ML-DSA sign the whole message (no pre-hash), with an empty context.
-            KeyType.ED25519, KeyType.MLDSA44, KeyType.MLDSA65, KeyType.MLDSA87 ->
-                session.rawSignOrDecrypt(slot, keyType, data)
-            else -> {
-                // RSA PKCS#1 v1.5: 00 01 FF..FF 00 || DigestInfo(SHA-256)
-                val digestInfo = DigestInfo(
-                    AlgorithmIdentifier(NISTObjectIdentifiers.id_sha256, DERNull.INSTANCE),
-                    sha("SHA-256", data)
-                ).encoded
-                val len = keyType.params.bitLength / 8
-                val padded = ByteArray(len)
-                padded[0] = 0; padded[1] = 1
-                val psEnd = len - digestInfo.size - 1
-                for (i in 2 until psEnd) padded[i] = 0xff.toByte()
-                padded[psEnd] = 0
-                digestInfo.copyInto(padded, psEnd + 1)
-                session.rawSignOrDecrypt(slot, keyType, padded)
-            }
-        }
-    }
-
-    private fun sha(alg: String, d: ByteArray) = MessageDigest.getInstance(alg).digest(d)
+    override fun getSignature(): ByteArray =
+        session.rawSignOrDecrypt(slot, keyType, PivKeyTypes.signingInput(keyType, buffer.toByteArray()))
 }
 
 class PivFeature(private val core: YubiKeyCore) {
@@ -178,7 +142,7 @@ class PivFeature(private val core: YubiKeyCore) {
                 mgmtKeyDerived = pivman.hasDerivedKey && !pivman.keyStored,
                 canAttest = s.supports(PivSession.FEATURE_ATTESTATION),
                 canMoveKey = s.supports(PivSession.FEATURE_MOVE_KEY),
-                keyTypes = supportedKeyTypes(s),
+                keyTypes = PivKeyTypes.supported { s.supports(it) },
                 tdesSupported = s.supports(PivSession.FEATURE_TDES_KEY),
             )
         }
@@ -236,19 +200,6 @@ class PivFeature(private val core: YubiKeyCore) {
         } catch (e: com.yubico.yubikit.core.application.InvalidPinException) {
             throw UserFacingException("Wrong PIN. ${e.attemptsRemaining} attempt(s) remaining.")
         }
-    }
-
-    /** What the connected key can hold: 25519 and larger RSA from 5.7, ML-DSA/ML-KEM on the PQC-ready key. */
-    private fun supportedKeyTypes(s: PivSession): List<KeyType> = buildList {
-        add(KeyType.ECCP256)
-        if (s.supports(PivSession.FEATURE_P384)) add(KeyType.ECCP384)
-        if (s.supports(PivSession.FEATURE_CV25519)) { add(KeyType.ED25519); add(KeyType.X25519) }
-        if (s.supports(PivSession.FEATURE_RSA_GENERATION)) {
-            add(KeyType.RSA2048)
-            if (s.supports(PivSession.FEATURE_RSA3072_RSA4096)) { add(KeyType.RSA3072); add(KeyType.RSA4096) }
-        }
-        if (s.supports(PivSession.FEATURE_MLDSA)) { add(KeyType.MLDSA44); add(KeyType.MLDSA65); add(KeyType.MLDSA87) }
-        if (s.supports(PivSession.FEATURE_MLKEM)) { add(KeyType.MLKEM512); add(KeyType.MLKEM768); add(KeyType.MLKEM1024) }
     }
 
     fun generate(
@@ -551,25 +502,8 @@ class PivFeature(private val core: YubiKeyCore) {
     }
 
     companion object {
-        /** Key types that can sign (and so get a self-signed certificate or CSR). */
-        fun canSign(t: KeyType) = t != KeyType.X25519 && t != KeyType.MLKEM512 && t != KeyType.MLKEM768 && t != KeyType.MLKEM1024
-
-        fun keyLabel(t: KeyType): String = when (t) {
-            KeyType.ECCP256 -> "ECC P-256"
-            KeyType.ECCP384 -> "ECC P-384"
-            KeyType.ED25519 -> "Ed25519"
-            KeyType.X25519 -> "X25519 (key agreement only)"
-            KeyType.RSA1024 -> "RSA 1024"
-            KeyType.RSA2048 -> "RSA 2048"
-            KeyType.RSA3072 -> "RSA 3072"
-            KeyType.RSA4096 -> "RSA 4096"
-            KeyType.MLDSA44 -> "ML-DSA-44 (post-quantum)"
-            KeyType.MLDSA65 -> "ML-DSA-65 (post-quantum)"
-            KeyType.MLDSA87 -> "ML-DSA-87 (post-quantum)"
-            KeyType.MLKEM512 -> "ML-KEM-512 (post-quantum, encryption only)"
-            KeyType.MLKEM768 -> "ML-KEM-768 (post-quantum, encryption only)"
-            KeyType.MLKEM1024 -> "ML-KEM-1024 (post-quantum, encryption only)"
-        }
+        fun canSign(t: KeyType) = PivKeyTypes.canSign(t)
+        fun keyLabel(t: KeyType): String = PivKeyTypes.label(t)
 
         const val DEFAULT_MGMT_KEY = "010203040506070801020304050607080102030405060708"
 
