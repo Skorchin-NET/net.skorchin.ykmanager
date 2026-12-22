@@ -64,7 +64,7 @@ Builds for trying a branch on a phone and a real key use the **hwtest** build ty
 |---|---|---|
 | App name | FobHelm | FobHelm Test |
 | Package | `net.skorchin.ykmanager` | `net.skorchin.ykmanager.test` |
-| Version | `2.54` | `2.54-test` |
+| Version | `2.55` | `2.55-test` |
 | Goes to Play | yes | never |
 
 - **Make one:** Actions → **Test build** → Run workflow → pick the branch. The zipped APK is attached to the run and, by default, to a draft release `fobhelm-test-<branch>-<sha>`, which gives you a download link on the phone. Locally: `./gradlew :app:assembleHwtest`.
