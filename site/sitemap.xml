@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://fobhelm.com/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <image:image><image:loc>https://fobhelm.com/assets/og.jpg</image:loc></image:image>
     <image:image><image:loc>https://fobhelm.com/assets/shots/home.webp</image:loc></image:image>
     <image:image><image:loc>https://fobhelm.com/assets/shots/accounts.webp</image:loc></image:image>
@@ -12,18 +12,18 @@
   </url>
   <url>
     <loc>https://fobhelm.com/privacy.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://fobhelm.com/setup.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://fobhelm.com/requirements.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://fobhelm.com/support.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
 </urlset>
