@@ -67,8 +67,8 @@
         "https://fobhelm.com/assets/shots/passkeys.webp",
         "https://fobhelm.com/assets/shots/smart-card.webp"
       ],
-      "downloadUrl": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest",
-      "installUrl": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=net.skorchin.ykmanager",
+      "installUrl": "https://play.google.com/store/apps/details?id=net.skorchin.ykmanager",
       "codeRepository": "https://github.com/Skorchin-NET/net.skorchin.ykmanager",
       "releaseNotes": "https://github.com/Skorchin-NET/net.skorchin.ykmanager/blob/main/docs/RELEASE-NOTES.md",
       "featureList": [
@@ -142,10 +142,10 @@
   },
   {
    "@type": "Question",
-   "name": "When will FobHelm be on Google Play?",
+   "name": "Is FobHelm on Google Play?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "FobHelm is in a Google Play closed test now. Sign up on this page with your Google account email to join the test."
+    "text": "Yes. FobHelm is on Google Play for phones and tablets with Android 7.0 or later. Signed APKs are also on GitHub Releases."
    }
   },
   {
@@ -184,7 +184,7 @@
       <a href="#recipes">Batch setup</a>
       <a href="#keys">Supported keys</a>
       <a href="#faq">FAQ</a>
-      <a href="#beta">Join beta</a>
+      <a href="#play">Google Play</a>
     </nav>
     <a class="btn btn-sm btn-primary" href="#download">Download</a>
   </div>
@@ -200,14 +200,14 @@
       <h1>Your entire YubiKey,<br>managed from Android.</h1>
       <p class="lede">FobHelm (formerly YK Manager) does what desktop YubiKey Manager does, from your phone. Plug in over USB or tap over NFC to manage OATH codes, passkeys, PIV certificates, OTP slots, OpenPGP and device settings, with no computer needed.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest">
-          <span class="ms">download</span> Download APK
+        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=net.skorchin.ykmanager" target="_blank" rel="noopener">
+          <span class="ms">shop</span> Get it on Google Play
         </a>
         <a class="btn btn-ghost" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager">
           <span class="ms">code</span> View source on GitHub
         </a>
       </div>
-      <a class="beta-link" href="#beta"><span class="ms">how_to_reg</span>Join the Google Play beta.</a>
+      <a class="apk-link" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest"><span class="ms">download</span>Or download the signed APK</a>
       <ul class="facts">
         <li><span class="ms">android</span>Android 7.0+</li>
         <li><span class="ms">usb</span>USB-C / OTG</li>
@@ -232,48 +232,22 @@
   </div>
 </section>
 
-<!-- BETA SIGNUP -->
-<section class="section beta" id="beta">
+<!-- GOOGLE PLAY. Older posts link to /#beta, the closed-test signup that used to be here. -->
+<div id="beta"></div>
+<section class="section play" id="play">
   <div class="wrap split">
     <div>
-      <p class="kicker">Google Play closed test</p>
-      <h2>Help bring FobHelm to Google Play.</h2>
-      <p class="sub">Before a new app can launch on Google Play, it needs a closed test with at least 12 testers who keep it installed for 14 days. Sign up with the Google account email you use on your Android phone, then join the FobHelm Testers Google Group with that same account. Group members get access to the test on Google Play.</p>
-      <div class="perk"><span class="ms">bug_report</span><div><b>Help shape FobHelm before it launches.</b><span>Your bug reports and feedback go straight into the next build.</span></div></div>
-      <ul class="checks">
-        <li><span class="ms">check_circle</span>Install the test build from Google Play and keep it for at least 14 days.</li>
-        <li><span class="ms">check_circle</span>Try it with your YubiKey over USB or NFC and report anything that breaks.</li>
-        <li><span class="ms">check_circle</span>Your email is used only for the test and is never shared or shown publicly.</li>
-      </ul>
-    </div>
-    <div class="beta-card">
-      <form id="betaForm" novalidate>
-        <h3>Join the tester list</h3>
-        <label for="bName">Name</label>
-        <input id="bName" name="name" type="text" autocomplete="name" maxlength="80" required>
-        <label for="bEmail">Google account email</label>
-        <input id="bEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@gmail.com">
-        <small class="hint">Use the account signed in to Google Play on your phone.</small>
-        <label for="bDevice">Phone model <span class="optional">(optional)</span></label>
-        <input id="bDevice" name="device" type="text" maxlength="80" placeholder="Pixel 9, Galaxy S25…">
-        <div class="hp" aria-hidden="true"><label for="bWebsite">Website</label><input id="bWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        <label class="check"><input id="bAgree" type="checkbox" required> <span>I'll install the test build and keep it for at least 14 days.</span></label>
-        <button class="btn btn-primary" type="submit" id="betaBtn"><span class="ms">how_to_reg</span> Sign up to test</button>
-        <p class="form-msg" id="betaMsg" role="status" aria-live="polite"></p>
-      </form>
-      <div class="beta-next" id="betaNext" hidden>
-        <h3>Two more steps</h3>
-        <ol>
-          <li><b>Join the tester group.</b> Sign in with the same Google account and tap <b>Join group</b>. Only group members can install the test.
-            <a class="btn btn-primary btn-sm" href="https://groups.google.com/g/fobhelm-testers" target="_blank" rel="noopener"><span class="ms">group_add</span> Join FobHelm Testers</a></li>
-          <li><b>Opt in on Google Play.</b> Tap <b>Become a tester</b>, then install FobHelm from Play and keep it for 14 days.
-            <a class="btn btn-ghost btn-sm" href="https://play.google.com/apps/testing/net.skorchin.ykmanager" target="_blank" rel="noopener"><span class="ms">shop</span> Open the Play opt-in page</a></li>
-        </ol>
-        <small class="hint">If Play says the test isn't available yet, it's still in Google's review. We'll email you when it opens.</small>
+      <p class="kicker">Now on Google Play</p>
+      <h2>FobHelm is live on Google Play.</h2>
+      <p class="sub">The beta is over and there's no signup. Install FobHelm from Google Play on any phone or tablet with Android 7.0 or later, and Play keeps it up to date.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=net.skorchin.ykmanager" target="_blank" rel="noopener"><span class="ms">shop</span> Get it on Google Play</a>
       </div>
+    </div>
+    <div>
       <form class="ios-card" id="iosForm" novalidate>
         <h3><span class="ms">phone_iphone</span> On an iPhone?</h3>
-        <p>FobHelm is Android-only right now. Leave your email if you'd use an iPhone version, and we'll let you know if one is built. This list is separate from the Android test.</p>
+        <p>FobHelm is Android-only right now. Leave your email if you'd use an iPhone version, and we'll let you know if one is built.</p>
         <label for="iEmail" class="sr-only">Email</label>
         <div class="ios-row">
           <input id="iEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@icloud.com">
@@ -527,7 +501,7 @@
       <details class="faq-item"><summary><h3>Does it work over NFC as well as USB?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. FobHelm uses a plugged-in key first and only asks for an NFC tap when no key is on USB or the USB key can&#x27;t be read. Fingerprint enrollment on YubiKey Bio needs USB, because only USB powers the sensor.</p></details>
       <details class="faq-item"><summary><h3>Can I use passkeys stored on my YubiKey to sign in on Android?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes, on Android 14 and later. FobHelm registers as a Credential Manager passkey provider, so "YubiKey (FobHelm)" appears in the sign-in sheet. You can enter the FIDO2 PIN before the tap, so one NFC tap handles both the PIN and the signature.</p></details>
       <details class="faq-item"><summary><h3>Does FobHelm store my PINs or passwords?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. The FIDO2 PIN is held in memory only for the key it was entered on and is never stored. If you choose to remember an OATH password, only a derived access key is kept, protected by Android Keystore and excluded from backups. Key reports never include PINs, secrets or codes.</p></details>
-      <details class="faq-item"><summary><h3>When will FobHelm be on Google Play?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>FobHelm is in a Google Play closed test now. Sign up on this page with your Google account email to join the test.</p></details>
+      <details class="faq-item"><summary><h3>Is FobHelm on Google Play?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. <a href="https://play.google.com/store/apps/details?id=net.skorchin.ykmanager" target="_blank" rel="noopener">Get FobHelm on Google Play</a> for phones and tablets with Android 7.0 or later. Signed APKs are also on GitHub Releases.</p></details>
       <details class="faq-item"><summary><h3>Is FobHelm open source?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes. The source code is on GitHub, and signed APKs with SHA-256 checksums are published on GitHub Releases. It installs on Android 7.0 and up.</p></details>
       <details class="faq-item"><summary><h3>Is FobHelm made by Yubico?</h3><span class="ms" aria-hidden="true">expand_more</span></summary><p>No. FobHelm is an independent app built on Yubico&#x27;s open-source YubiKit SDK. It is not affiliated with or endorsed by Yubico.</p></details>
     </div>
@@ -539,13 +513,14 @@
   <div class="wrap dl-in">
     <img src="assets/icon.png" alt="" width="72" height="72" class="dl-icon">
     <h2>Get FobHelm v2.48</h2>
-    <p class="sub">Download the signed APK (about 5.6 MB) from GitHub Releases. It installs on Android 7.0 and up. An Android App Bundle and SHA-256 checksums are included with each release.</p>
+    <p class="sub">Install it from Google Play, or download the signed APK (about 5.6 MB) from GitHub Releases. It runs on Android 7.0 and up. An Android App Bundle and SHA-256 checksums are included with each release.</p>
     <div class="cta-row center">
-      <a class="btn btn-primary" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest"><span class="ms">download</span> Download APK</a>
+      <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=net.skorchin.ykmanager" target="_blank" rel="noopener"><span class="ms">shop</span> Get it on Google Play</a>
+      <a class="btn btn-ghost" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/releases/latest"><span class="ms">download</span> Download APK</a>
       <a class="btn btn-ghost" href="https://github.com/Skorchin-NET/net.skorchin.ykmanager/blob/main/docs/RELEASE-NOTES.md"><span class="ms">history</span> Release notes</a>
       <a class="btn btn-ghost" href="https://github.com/sponsors/Skorchin-NET"><span class="ms">favorite</span> Sponsor</a>
     </div>
-    <pre class="verify"><span class="c"># verify your download</span>
+    <pre class="verify"><span class="c"># verify an APK download</span>
 sha256sum -c FobHelm-v2.48-SHA256SUMS.txt</pre>
   </div>
 </section>
@@ -567,6 +542,6 @@ sha256sum -c FobHelm-v2.48-SHA256SUMS.txt</pre>
   <p id="lbCap"></p>
 </dialog>
 <script src="screens.js"></script>
-<script src="beta.js" defer></script>
+<script src="interest.js" defer></script>
 </body>
 </html>
